@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>谁被咬到 – Game cá mập cắn răng ôn tiếng Trung</title>
+<meta name="description" content="Game 谁被咬到 – cá mập cắn răng: trò chơi ôn tiếng Trung cho lớp học, 12–15 câu hỏi, có ô bị cắn, suýt cắn, may mắn. Giáo viên tự soạn câu hỏi, có pinyin tự động.">
+<meta name="robots" content="index, follow">
+<meta name="claude:search" content="Trò chơi lớp học 谁被咬到 (ai bị cắn): chú cá mập há miệng với 12–15 chiếc răng đánh số. Học sinh chọn một chiếc răng để mở câu hỏi tiếng Trung, rồi mở kết quả: an toàn, bị cắn, suýt bị cắn hoặc may mắn. Mỗi ván các ô đặc biệt được xáo ngẫu nhiên; giáo viên quản lý nhiều bộ câu hỏi theo bài. Giống trò cá sấu cắn tay, tông hồng đào và xanh ngọc.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sea:#f7f0e6;--sea2:#efe2d0;--ink:#4a2f35;--card:#fffdf9;--soft:#8a6a70;--line:#eadccb;--pink:#c9737e;--teal:#7fa894;--sun:#e6a6ac}
+:root,:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--sea),var(--sea2));color:var(--ink);font:16px/1.5 "Baloo 2","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.b{min-height:44px;padding:0 18px;border-radius:99px;border:0;font-weight:800;font-size:16px;background:var(--card);color:var(--ink);box-shadow:0 4px 0 rgba(74,47,53,.15)}
+.b.main{background:var(--pink);color:#fff}
+.b.ghost{background:transparent;box-shadow:none;border:2px solid var(--line)}
+.b:disabled{opacity:.45;cursor:not-allowed}
+.b:active:not(:disabled){transform:translateY(2px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;max-width:1100px;margin:0 auto;padding:14px 16px 0}
+.top h1{margin:0;font:900 clamp(30px,5vw,46px)/1.05 "Noto Sans SC",sans-serif}
+.top h1 small{display:block;font:700 15px "Baloo 2",sans-serif;color:var(--soft)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.status{max-width:1100px;margin:10px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700}
+.status span{background:var(--card);border-radius:99px;padding:2px 12px}
+.setpick{min-height:40px;border-radius:99px;border:2px solid var(--teal);background:var(--card);padding:0 12px;font-weight:700;max-width:100%}
+</style>
+<header class="top">
+  <h1>谁被咬到？<small>Ai sẽ bị cá mập cắn?</small></h1>
+  <div class="btns">
+    <a class="b" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">← Kho trò chơi</a>
+    <button class="b main" id="newRound">Ván mới</button>
+    <button class="b sound" id="pyBtn" aria-pressed="false">Pinyin: Tắt</button>
+    <button class="b sound" id="snd" aria-pressed="true">Âm thanh: Bật</button>
+    <button class="b" id="openEdit">Soạn câu hỏi</button>
+  </div>
+</header>
+<div class="status">
+  <select class="setpick" id="setPick" aria-label="Chọn bộ câu hỏi"></select>
+  <span id="left"></span>
+</div>
+
+<style>
+.stage{max-width:1000px;margin:0 auto;padding:4px 8px 30px}
+#shark{width:100%;height:auto;display:block}
+.tooth{cursor:pointer;transition:transform .15s,opacity .3s}
+.tooth:hover{transform:translateY(-3px)}
+.tooth.lo:hover{transform:translateY(3px)}
+.tooth.used{opacity:.22;pointer-events:none}
+.tooth text{font:800 22px "Baloo 2",sans-serif;fill:#b8707a;pointer-events:none}
+.shake{animation:shake .5s}
+@keyframes shake{20%{transform:translateX(-14px) rotate(-2deg)}40%{transform:translateX(12px) rotate(2deg)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
+#mouthIn{transform-origin:400px 270px;transition:transform .16s cubic-bezier(.6,0,.9,.4)}
+#upper{transition:transform .16s cubic-bezier(.6,0,.9,.4)}
+.tooth.lo{transition:transform .16s cubic-bezier(.6,0,.9,.4),opacity .3s}
+.closed #mouthIn{transform:scaleY(.5)}.closed #upper{transform:translateY(14px)}.closed .tooth.lo,.closed .tooth.lo:hover{transform:translateY(var(--dy))}
+.half #mouthIn{transform:scaleY(.8)}.half #upper{transform:translateY(7px)}.half .tooth.lo,.half .tooth.lo:hover{transform:translateY(calc(var(--dy) * .5))}
+.flash{animation:flash .5s}@keyframes flash{30%{filter:brightness(1.25) saturate(1.4)}}
+.sound{min-width:44px}
+</style>
+<main class="stage">
+  <svg id="shark" viewBox="0 0 800 600" role="img" aria-label="Cá mập há miệng với các răng đánh số">
+    <g opacity=".6"><circle cx="70" cy="120" r="10" fill="none" stroke="#fff" stroke-width="3"/><circle cx="740" cy="170" r="8" fill="none" stroke="#fff" stroke-width="3"/><circle cx="720" cy="90" r="5" fill="none" stroke="#fff" stroke-width="3"/></g>
+    <path d="M40 600 Q30 480 70 400 Q60 500 90 600Z" fill="#7fa894"/>
+    <path d="M760 600 Q775 470 730 390 Q745 500 715 600Z" fill="#7fa894"/>
+    <path d="M400 60 L440 -10 L470 75Z" fill="#7fa894"/>
+    <path d="M90 360 L10 470 L150 440Z M710 360 L790 470 L650 440Z" fill="#7fa894"/>
+    <ellipse cx="400" cy="310" rx="330" ry="250" fill="#a1c2b1"/>
+    <path d="M150 330 Q400 600 650 330 Q600 560 400 560 Q200 560 150 330Z" fill="#f4efeb"/>
+    <g fill="#f4efeb" opacity=".9"><circle cx="300" cy="95" r="9"/><circle cx="360" cy="80" r="9"/><circle cx="440" cy="80" r="9"/><circle cx="500" cy="95" r="9"/></g>
+    <circle cx="290" cy="170" r="42" fill="#fff"/><circle cx="510" cy="170" r="42" fill="#fff"/>
+    <circle cx="298" cy="176" r="18" fill="#4a2f35"/><circle cx="502" cy="176" r="18" fill="#4a2f35"/>
+    <circle cx="304" cy="169" r="6" fill="#fff"/><circle cx="508" cy="169" r="6" fill="#fff"/>
+    <ellipse cx="215" cy="225" rx="30" ry="15" fill="#e6a6ac"/><ellipse cx="585" cy="225" rx="30" ry="15" fill="#e6a6ac"/>
+    <path d="M150 200 Q140 230 150 260 M170 195 Q160 230 170 265 M650 200 Q660 230 650 260 M630 195 Q640 230 630 265" stroke="#5e8a73" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <g id="mouthIn"><path d="M170 270 Q400 230 630 270 Q400 620 170 270Z" fill="#c9737e"/>
+    <ellipse cx="400" cy="410" rx="120" ry="35" fill="#e6a6ac"/></g>
+    <g id="lower"></g>
+    <g id="upper"></g>
+  </svg>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(247,240,230,.75);backdrop-filter:blur(4px);display:none;place-items:center;padding:16px;z-index:5}
+.ov.show{display:grid}
+.box{background:var(--card);border-radius:26px;padding:24px;width:min(720px,100%);max-height:92vh;overflow:auto;box-shadow:0 10px 30px rgba(74,47,53,.18)}
+.tag{display:inline-block;background:var(--sun);color:#4a2f35;font-weight:800;border-radius:99px;padding:2px 14px}
+.q{font:700 clamp(24px,4.4vw,40px)/1.35 "Noto Sans SC","Baloo 2",sans-serif;margin:14px 0 6px}
+.res{display:none;text-align:center;border-radius:20px;padding:16px;margin-top:14px;color:#fff}
+.res.show{display:block;animation:pop .45s}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}}
+.res b{display:block;font:900 clamp(38px,8vw,64px)/1.1 "Noto Sans SC",sans-serif}
+.res span{font-weight:700;font-size:19px}
+.r-safe{background:#6f9f86}.r-bite{background:#b5596a}.r-near{background:#d48d95}.r-luck{background:linear-gradient(135deg,#d48d95,#7fa894)}
+.ans{display:none;margin-top:12px;border-left:6px solid var(--teal);padding:4px 14px;font:700 clamp(19px,3.2vw,28px)/1.4 "Noto Sans SC","Baloo 2",sans-serif}
+.ans.show{display:block}
+.ans small{display:block;font:700 14px "Baloo 2",sans-serif;color:var(--soft)}
+.act{display:flex;justify-content:flex-end;margin-top:18px}
+.act .b{min-width:200px;min-height:54px;font-size:19px}
+</style>
+<div class="ov" id="qOv" role="dialog" aria-modal="true" aria-labelledby="qText">
+  <div class="box">
+    <span class="tag" id="qNum"></span>
+    <div class="q" id="qText"></div>
+    <div class="qpy" id="qPy"></div>
+    <div class="res" id="qRes"></div>
+    <div class="ans" id="qAns"></div>
+    <div class="act"><button class="b main" id="qBtn">Mở kết quả</button></div>
+  </div>
+</div>
+
+<style>
+.ed .box{width:min(900px,100%);padding:0;display:flex;flex-direction:column;max-height:94vh}
+.ed header,.ed footer{padding:16px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ed header{border-bottom:2px solid var(--line)}
+.ed footer{border-top:2px solid var(--line);justify-content:space-between}
+.ed h2{margin:0;font-size:24px;flex:1 1 auto}
+.ed .body{overflow:auto;padding:16px 20px;flex:1}
+.field{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.field label{font-weight:800;width:100%}
+.in{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:6px 12px;font-size:16px;flex:1 1 200px}
+.in:focus{border-color:var(--teal);outline:none}
+.in.bad{border-color:#b5596a;background:#fbeef0}
+.rows{display:grid;gap:8px}
+.r{display:grid;grid-template-columns:36px minmax(0,1.4fr) minmax(0,1fr) 44px;gap:8px;align-items:start}
+.r .n{padding-top:10px}
+.r .n{font-weight:800;text-align:center;color:var(--soft)}
+.r .x{width:44px;height:44px;border-radius:12px;border:0;background:transparent;font-size:22px;color:var(--soft)}
+.r .x:hover{background:var(--line)}
+.hd{font-size:13px;font-weight:800;color:var(--soft)}
+@media(max-width:600px){.r{grid-template-columns:28px minmax(0,1fr) 44px}.r .ca{grid-column:2}.hd{display:none}}
+.count{font-weight:800}
+.count.ok{color:#5e8a73}.count.no{color:#b5596a}
+details{margin-top:16px;border:2px dashed var(--line);border-radius:14px;padding:10px 14px}
+summary{font-weight:800;cursor:pointer}
+details textarea{width:100%;min-height:160px;margin-top:8px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:10px;font:15px/1.6 "Noto Sans SC","Baloo 2",sans-serif}
+.hint{color:var(--soft);font-size:14px;margin:4px 0}
+.cell{display:grid;gap:2px}
+.py{font-size:14px;color:#5e8a73;min-height:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-left:4px}
+.py:empty{display:none}
+.ins{border:0;background:#e3efe8;color:#3f6b56;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800;min-height:28px}
+.qpy{font-size:clamp(17px,2.8vw,24px);color:#5e8a73;font-weight:600;margin-top:-4px}
+.qpy:empty{display:none}
+.q:empty{display:none}
+.note{background:#f3ebe0;border-radius:12px;padding:8px 12px;font-size:14px;color:var(--soft);margin:0 0 14px}
+.wm{position:fixed;right:12px;bottom:10px;font:700 14px "Noto Sans SC",sans-serif;opacity:.55;pointer-events:none}
+</style>
+<div class="ov ed" id="eOv" role="dialog" aria-modal="true" aria-labelledby="eT">
+  <div class="box">
+    <header>
+      <h2 id="eT">Soạn câu hỏi</h2>
+      <button class="b ghost" id="eClose">Đóng</button>
+    </header>
+    <div class="body">
+      <div class="field">
+        <label for="eSet">Bộ câu hỏi đang sửa</label>
+        <select class="in" id="eSet"></select>
+        <button class="b ghost" id="eNew">+ Bộ mới</button>
+        <button class="b ghost" id="eDup">Nhân bản</button>
+        <button class="b ghost" id="eDel">Xóa bộ</button>
+      </div>
+      <div class="field">
+        <label for="eName">Tên bộ (VD: HSK 4 – Bài 3)</label>
+        <input class="in" id="eName" maxlength="60">
+      </div>
+      <p class="note">Gõ chữ Hán là pinyin tự hiện bên dưới. Bấm "Chèn pinyin" để thêm vào ô đáp án. Pinyin tự động có thể sai ở chữ đa âm (多音字) và thanh nhẹ, hãy đọc lại trước khi lưu.</p>
+      <div class="r hd" aria-hidden="true"><span></span><span>Câu hỏi</span><span>Đáp án (không bắt buộc)</span><span></span></div>
+      <div class="rows" id="eRows"></div>
+      <p><button class="b ghost" id="eAdd">+ Thêm câu</button></p>
+      <details id="bulk">
+        <summary>Dán nhanh nhiều câu</summary>
+        <p class="hint">Mỗi dòng 1 câu: <b>Câu hỏi | Đáp án</b>. Bấm "Đưa vào bảng" sẽ thay toàn bộ câu trong bảng.</p>
+        <textarea id="bTxt" spellcheck="false"></textarea>
+        <p><button class="b ghost" id="bGo">Đưa vào bảng</button> <button class="b ghost" id="bCopy">Chép bộ này ra để dán máy khác</button> <span class="hint" id="bMsg"></span></p>
+      </details>
+    </div>
+    <footer>
+      <span class="count" id="eCount"></span>
+      <button class="b main" id="eSave">Lưu và chơi</button>
+    </footer>
+  </div>
+</div>
+<div class="wm">淑英所属</div>
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+
+<script>
+{
+  const SAMPLE = [
+    ["“你好”的拼音是什么？","nǐ hǎo"],
+    ["Đọc và dịch: 我是学生。","Wǒ shì xuésheng. – Tôi là học sinh."],
+    ["“谢谢”是什么意思？","cảm ơn (xièxie)"],
+    ["“Con mèo” tiếng Trung là gì?","猫 māo"],
+    ["一、二、三，下一个数字是什么？","四 sì"],
+    ["“老师”的拼音是什么？","lǎoshī"],
+    ["Dịch sang tiếng Trung: Hôm nay thứ mấy?","今天星期几？ Jīntiān xīngqī jǐ?"],
+    ["“苹果”是什么意思？","quả táo (píngguǒ)"],
+    ["Đặt một câu với “喜欢”.","VD: 我喜欢喝茶。 Wǒ xǐhuan hē chá."],
+    ["“再见”的拼音和意思？","zàijiàn – tạm biệt"],
+    ["Nói “Tôi tên là…” bằng tiếng Trung.","我叫…… Wǒ jiào……"],
+    ["“水”的拼音和意思？","shuǐ – nước"]
+  ].map(([q,a]) => ({q,a}));
+  const MIN = 12, MAX = 15, KEY = "shark-sets-v2", OLD = "shark-bite-questions";
+  const $ = id => document.getElementById(id);
+  const uid = () => Math.random().toString(36).slice(2,9);
+
+  // ---------- data ----------
+  let store = {cur:null, sets:[]};
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
+  function parseLines(txt){
+    return txt.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+      const i = l.indexOf("|");
+      return i < 0 ? {q:l, a:""} : {q:l.slice(0,i).trim(), a:l.slice(i+1).trim()};
+    });
+  }
+  function load(){
+    try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && Array.isArray(s.sets) && s.sets.length) store = s; }catch(e){}
+    if(!store.sets.length){
+      store.sets.push({id:"mau", name:"Mẫu HSK 1", qs:SAMPLE});
+      try{ const old = localStorage.getItem(OLD); if(old){ const p = parseLines(old); if(p.length>=MIN) store.sets.unshift({id:uid(), name:"Bộ của tôi", qs:p.slice(0,MAX)}); } }catch(e){}
+      store.cur = store.sets[0].id; save();
+    }
+    if(!store.sets.some(s => s.id===store.cur)) store.cur = store.sets[0].id;
+  }
+  const curSet = () => store.sets.find(s => s.id===store.cur);
+  const playable = s => s.qs.filter(x => x.q.trim()).length;
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  function py(t){
+    const P = window.pinyinPro;
+    if(!P || !t) return "";
+    const runs = String(t).match(/[㐀-鿿]+/g);
+    if(!runs) return "";
+    try{ return runs.map(r => P.pinyin(r, {toneType:"symbol"})).join(" · "); }catch(e){ return ""; }
+  }
+  let showPy = false;
+  try{ showPy = localStorage.getItem("shark-py") === "on"; }catch(e){}
+  function pyLabel(){ $("pyBtn").textContent = "Pinyin: " + (showPy ? "Bật" : "Tắt"); $("pyBtn").setAttribute("aria-pressed", showPy); }
+
+  // ---------- game ----------
+  const svg = $("shark"), upper = $("upper"), lower = $("lower");
+  let qs = [], order = [], special = {}, used = new Set(), cur = -1, revealed = false;
+  const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+  function drawPicker(){
+    $("setPick").innerHTML = store.sets.map(s => {
+      const n = playable(s), ok = n>=MIN && n<=MAX;
+      return `<option value="${esc(s.id)}"${s.id===store.cur?" selected":""}${ok?"":" disabled"}>Bộ: ${esc(s.name)} (${n} câu${ok?"":" – chưa đủ"})</option>`;
+    }).join("");
+  }
+  function newRound(){
+    let s = curSet();
+    if(playable(s)<MIN || playable(s)>MAX){ s = store.sets.find(x => playable(x)>=MIN && playable(x)<=MAX) || {qs:SAMPLE}; if(s.id) store.cur = s.id; }
+    qs = s.qs.filter(x => x.q.trim());
+    const n = qs.length;
+    order = shuffle([...Array(n).keys()]);
+    const p = shuffle([...Array(n).keys()]).slice(0,3);
+    special = {[p[0]]:"bite",[p[1]]:"near",[p[2]]:"luck"};
+    used = new Set();
+    svg.classList.remove("closed","half","shake","flash");
+    drawPicker(); drawTeeth();
+  }
+
+  const NS = "http://www.w3.org/2000/svg";
+  function tooth(num, x, y, w, h, isUp){
+    const g = document.createElementNS(NS,"g");
+    g.setAttribute("class","tooth"+(isUp?"":" lo")+(used.has(num-1)?" used":""));
+    g.setAttribute("tabindex","0"); g.setAttribute("role","button");
+    g.setAttribute("aria-label","Răng số "+num);
+    g.dataset.i = num-1;
+    const r = w*0.45;
+    const d = isUp
+      ? `M${x} ${y} h${w} v${h-r} q0 ${r} ${-w/2} ${r} q${-w/2} 0 ${-w/2} ${-r}Z`
+      : `M${x} ${y+h} h${w} v${-(h-r)} q0 ${-r} ${-w/2} ${-r} q${-w/2} 0 ${-w/2} ${r}Z`;
+    g.innerHTML = `<path d="${d}" fill="#fffaf5" stroke="#8a6a70" stroke-width="2.5"/><text x="${x+w/2}" y="${isUp ? y+h-14 : y+30}" text-anchor="middle">${num}</text>`;
+    return g;
+  }
+  function drawTeeth(){
+    upper.innerHTML = ""; lower.innerHTML = "";
+    const n = qs.length, up = Math.ceil(n/2), lo = n-up;
+    let num = 1;
+    const us = 390/up;
+    for(let k=0;k<up;k++){
+      const x = 205 + k*us + 2.5, t = (x+(us-5)/2-170)/460;
+      upper.appendChild(tooth(num++, x, 266 - 80*t*(1-t), us-5, 56, true));
+    }
+    const ls = 300/lo;
+    for(let k=0;k<lo;k++){
+      const x = 250 + k*ls + 2.5, t = (x+(ls-5)/2-170)/460;
+      const y = 270 + 700*t*(1-t) - 58, g = tooth(num++, x, y, ls-5, 52, false);
+      g.style.setProperty("--dy", (316 - y) + "px");
+      lower.appendChild(g);
+    }
+    $("left").textContent = `Còn ${n-used.size}/${n} răng`;
+  }
+
+  let ac, nb, soundOn = true;
+  try{ soundOn = localStorage.getItem("shark-sound") !== "off"; }catch(e){}
+  function ctx(){ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume(); return ac; }
+  function tone(f, t, d, type, v, f2){
+    const c = ctx(), o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + t;
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if(f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + d + .02);
+  }
+  function noise(t, d, v, freq, type){
+    const c = ctx(), t0 = c.currentTime + t;
+    if(!nb){ nb = c.createBuffer(1, c.sampleRate, c.sampleRate); const a = nb.getChannelData(0); for(let i=0;i<a.length;i++) a[i] = Math.random()*2-1; }
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = nb; f.type = type; f.frequency.value = freq;
+    g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start(t0); src.stop(t0 + d + .02);
+  }
+  const SFX = {
+    pick(){ tone(520,0,.09,"sine",.22,980); },
+    roll(){ [392,440,494,523,587,659].forEach((f,i) => tone(f, i*.13, .22, "sine", .09)); },
+    safe(){ tone(523,0,.15,"triangle",.22); tone(659,.1,.15,"triangle",.22); tone(784,.2,.3,"triangle",.24); },
+    chomp(){ noise(0,.3,1,500,"lowpass"); tone(170,0,.28,"square",.28,45); noise(.03,.1,.25,1500,"bandpass"); },
+    wah(){ [392,370,349,330].forEach((f,i) => tone(f, i*.3, i===3?.8:.27, "sawtooth", .08, i===3?290:0)); },
+    near(){ noise(0,.4,.35,1100,"bandpass"); tone(260,0,.35,"sine",.16,820); tone(660,.5,.12,"triangle",.2); tone(880,.62,.25,"triangle",.2); },
+    luck(){ [523,659,784,1047,1319].forEach((f,i) => tone(f, i*.08, .32, "triangle", .18)); [2093,2637,3136,2637].forEach((f,i) => tone(f, .5+i*.07, .16, "sine", .07)); }
+  };
+  function sfx(n){ if(!soundOn) return; try{ SFX[n](); }catch(e){} }
+  $("snd").textContent = "Âm thanh: " + (soundOn ? "Bật" : "Tắt");
+  $("snd").setAttribute("aria-pressed", soundOn);
+  $("snd").addEventListener("click", () => {
+    soundOn = !soundOn;
+    try{ localStorage.setItem("shark-sound", soundOn ? "on" : "off"); }catch(e){}
+    $("snd").textContent = "Âm thanh: " + (soundOn ? "Bật" : "Tắt");
+    $("snd").setAttribute("aria-pressed", soundOn);
+    if(soundOn) sfx("pick");
+  });
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  const RES = {
+    safe:["安全！","An toàn, qua lượt!"],
+    bite:["被咬到了！","Ôi không! Bị cá mập cắn rồi!"],
+    near:["差点被咬！","Suýt bị cắn, hú hồn!"],
+    luck:["幸运！","Chúc mừng, bạn may mắn!"]
+  };
+  function openQ(i){
+    if(special[i] === "bite"){ biteNow(i); return; }
+    cur = i; revealed = false;
+    const q = qs[order[i]];
+    $("qNum").textContent = "Răng số " + (i+1);
+    $("qText").textContent = q.q;
+    $("qPy").textContent = showPy ? py(q.q) : "";
+    $("qRes").className = "res";
+    const a = $("qAns"); a.className = "ans";
+    a.innerHTML = q.a ? `<small>Đáp án</small>${esc(q.a)}` : "";
+    $("qBtn").textContent = "Mở kết quả";
+    $("qBtn").disabled = false;
+    $("qOv").classList.add("show");
+    $("qBtn").focus();
+    sfx("pick");
+  }
+  let busy = false;
+  function showResult(type){
+    const r = $("qRes");
+    r.innerHTML = `<b>${RES[type][0]}</b><span>${RES[type][1]}</span>`;
+    r.className = "res show r-" + type;
+    if($("qAns").innerHTML) $("qAns").classList.add("show");
+    $("qBtn").textContent = "Tiếp tục →";
+    $("qBtn").disabled = false;
+    $("qOv").classList.add("show");
+    $("qBtn").focus();
+  }
+  async function chompAnim(){
+    svg.classList.add("closed"); await wait(140);
+    sfx("chomp"); svg.classList.add("shake","flash");
+    await wait(1100);
+    svg.classList.remove("closed"); await wait(350);
+    svg.classList.remove("shake","flash");
+  }
+  async function biteNow(i){
+    if(busy) return;
+    busy = true; cur = i; revealed = true; used.add(i);
+    await chompAnim();
+    $("qNum").textContent = "Răng số " + (i+1);
+    $("qText").textContent = ""; $("qPy").textContent = "";
+    $("qAns").className = "ans"; $("qAns").innerHTML = "";
+    showResult("bite"); sfx("wah");
+    busy = false;
+  }
+  async function step(){
+    if(busy) return;
+    if(revealed){ $("qOv").classList.remove("show"); drawTeeth(); return; }
+    busy = true; revealed = true; used.add(cur);
+    const type = special[cur] || "safe";
+    $("qBtn").disabled = true; $("qBtn").textContent = "...";
+    sfx("roll"); await wait(850);
+    if(type === "bite"){
+      $("qOv").classList.remove("show"); await wait(250);
+      await chompAnim();
+      showResult(type); sfx("wah");
+    } else if(type === "near"){
+      $("qOv").classList.remove("show"); await wait(250);
+      sfx("near"); svg.classList.add("half","shake"); await wait(220);
+      svg.classList.remove("half"); await wait(500);
+      svg.classList.remove("shake");
+      showResult(type);
+    } else {
+      showResult(type); sfx(type);
+    }
+    busy = false;
+  }
+  svg.addEventListener("click", e => { const t = e.target.closest(".tooth"); if(t && !busy) openQ(+t.dataset.i); });
+  svg.addEventListener("keydown", e => { const t = e.target.closest(".tooth"); if(t && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); openQ(+t.dataset.i); } });
+  $("qBtn").addEventListener("click", step);
+  $("qOv").addEventListener("click", e => { if(e.target.id==="qOv" && revealed) step(); });
+  pyLabel();
+  $("pyBtn").addEventListener("click", () => {
+    showPy = !showPy; pyLabel();
+    try{ localStorage.setItem("shark-py", showPy ? "on" : "off"); }catch(e){}
+  });
+  $("newRound").addEventListener("click", () => { if(!busy){ newRound(); sfx("safe"); } });
+  $("setPick").addEventListener("change", e => { store.cur = e.target.value; save(); newRound(); });
+
+  // ---------- editor ----------
+  let draft = null, delArm = false;
+  const eRows = $("eRows");
+  function openEdit(id){
+    const s = store.sets.find(x => x.id===(id||store.cur)) || store.sets[0];
+    draft = {id:s.id, name:s.name, qs:s.qs.map(x => ({...x}))};
+    while(draft.qs.length < MIN) draft.qs.push({q:"",a:""});
+    delArm = false; $("eDel").textContent = "Xóa bộ";
+    $("eSet").innerHTML = store.sets.map(x => `<option value="${esc(x.id)}"${x.id===draft.id?" selected":""}>${esc(x.name)}</option>`).join("");
+    $("eName").value = draft.name;
+    $("bMsg").textContent = "";
+    drawRows();
+    $("eOv").classList.add("show");
+    document.querySelector(".ed .body").scrollTop = 0;
+  }
+  function pyHtml(t, btn){
+    const p = py(t);
+    return p ? `<span>${esc(p)}</span>${btn ? '<button class="ins" type="button">Chèn pinyin</button>' : ""}` : "";
+  }
+  function drawRows(){
+    eRows.innerHTML = draft.qs.map((x,i) => `
+      <div class="r" data-i="${i}">
+        <span class="n">${i+1}</span>
+        <div class="cell"><input class="in qi" value="${esc(x.q)}" placeholder="Câu hỏi" aria-label="Câu hỏi ${i+1}"><div class="py">${pyHtml(x.q, false)}</div></div>
+        <div class="cell ca"><input class="in ai" value="${esc(x.a)}" placeholder="Đáp án" aria-label="Đáp án ${i+1}"><div class="py">${pyHtml(x.a, true)}</div></div>
+        <button class="x" aria-label="Xóa câu ${i+1}" title="Xóa câu">✕</button>
+      </div>`).join("");
+    check();
+  }
+  function check(){
+    const n = draft.qs.filter(x => x.q.trim()).length;
+    const ok = n>=MIN && n<=MAX && draft.name.trim();
+    const c = $("eCount");
+    c.className = "count " + (ok?"ok":"no");
+    c.textContent = !draft.name.trim() ? "Hãy đặt tên cho bộ câu hỏi"
+      : n<MIN ? `${n}/${MIN} câu – cần thêm ${MIN-n} câu`
+      : n>MAX ? `${n} câu – tối đa ${MAX}, bớt ${n-MAX} câu`
+      : `${n} câu ✓ đủ để chơi (${n} răng)`;
+    $("eSave").disabled = !ok;
+    $("eAdd").disabled = draft.qs.length >= MAX;
+  }
+  function commit(){
+    const s = store.sets.find(x => x.id===draft.id);
+    s.name = draft.name.trim() || s.name;
+    s.qs = draft.qs.filter(x => x.q.trim()).map(x => ({q:x.q.trim(), a:x.a.trim()}));
+    save();
+  }
+  eRows.addEventListener("input", e => {
+    const r = e.target.closest(".r"); if(!r) return;
+    const x = draft.qs[+r.dataset.i];
+    const isQ = e.target.classList.contains("qi");
+    if(isQ) x.q = e.target.value; else x.a = e.target.value;
+    e.target.nextElementSibling.innerHTML = pyHtml(e.target.value, !isQ);
+    check();
+  });
+  eRows.addEventListener("click", e => {
+    if(e.target.classList.contains("ins")){
+      const r = e.target.closest(".r"), inp = r.querySelector("input.ai"), x = draft.qs[+r.dataset.i];
+      const p = py(inp.value); if(!p) return;
+      if(!inp.value.includes(p)){ x.a = inp.value = inp.value.trim() + " (" + p + ")"; }
+      inp.nextElementSibling.innerHTML = pyHtml(inp.value, true);
+      return;
+    }
+    if(!e.target.classList.contains("x")) return;
+    draft.qs.splice(+e.target.closest(".r").dataset.i, 1);
+    drawRows();
+  });
+  $("eAdd").addEventListener("click", () => {
+    draft.qs.push({q:"",a:""}); drawRows();
+    eRows.lastElementChild.querySelector(".qi").focus();
+  });
+  $("eName").addEventListener("input", e => { draft.name = e.target.value; check(); });
+  $("eSet").addEventListener("change", e => { commitIfNamed(); openEdit(e.target.value); });
+  function commitIfNamed(){ if(draft.name.trim()) commit(); }
+  $("eNew").addEventListener("click", () => {
+    commitIfNamed();
+    const s = {id:uid(), name:"Bộ mới " + (store.sets.length+1), qs:[]};
+    store.sets.push(s); save(); openEdit(s.id);
+    $("eName").select();
+  });
+  $("eDup").addEventListener("click", () => {
+    commitIfNamed();
+    const src = store.sets.find(x => x.id===draft.id);
+    const s = {id:uid(), name:src.name + " (bản sao)", qs:src.qs.map(x => ({...x}))};
+    store.sets.push(s); save(); openEdit(s.id);
+  });
+  $("eDel").addEventListener("click", () => {
+    if(store.sets.length===1){ $("eDel").textContent = "Cần giữ ít nhất 1 bộ"; return; }
+    if(!delArm){ delArm = true; $("eDel").textContent = "Bấm lần nữa để xóa"; return; }
+    store.sets = store.sets.filter(x => x.id!==draft.id);
+    if(store.cur===draft.id) store.cur = store.sets[0].id;
+    save(); openEdit(store.cur);
+  });
+  $("eSave").addEventListener("click", () => {
+    commit(); store.cur = draft.id; save();
+    $("eOv").classList.remove("show"); newRound();
+  });
+  $("eClose").addEventListener("click", () => { commitIfNamed(); $("eOv").classList.remove("show"); drawPicker(); });
+  $("bGo").addEventListener("click", () => {
+    const p = parseLines($("bTxt").value);
+    if(!p.length){ $("bMsg").textContent = "Chưa có dòng nào."; return; }
+    draft.qs = p.slice(0, MAX);
+    $("bMsg").textContent = p.length>MAX ? `Chỉ lấy ${MAX} câu đầu.` : `Đã đưa ${p.length} câu vào bảng.`;
+    drawRows();
+  });
+  $("bCopy").addEventListener("click", async () => {
+    const t = draft.qs.filter(x => x.q.trim()).map(x => x.a ? x.q+" | "+x.a : x.q).join("\n");
+    $("bTxt").value = t;
+    try{ await navigator.clipboard.writeText(t); $("bMsg").textContent = "Đã chép, dán vào máy khác ở ô này."; }
+    catch(e){ $("bMsg").textContent = "Nội dung đã hiện trong ô, hãy bôi đen và sao chép."; }
+  });
+  $("openEdit").addEventListener("click", () => openEdit());
+  document.addEventListener("keydown", e => {
+    if(e.key!=="Escape") return;
+    if($("eOv").classList.contains("show")) $("eClose").click();
+    else if($("qOv").classList.contains("show") && revealed) step();
+  });
+
+  load(); newRound();
+}
+</script>
+</body>
+</html>
