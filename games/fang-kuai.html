@@ -47,7 +47,7 @@ button{cursor:pointer}
     <button class="b" id="restartBtn">Chơi lại</button>
     <button class="b" id="readBtn">Đọc câu</button>
     <button class="b" id="pyBtn" aria-pressed="false">Pinyin</button>
-    <button class="b" id="hintBtn" aria-pressed="true">Hiện chữ ở ô</button>
+    <button class="b" id="hintBtn">Gợi ý: 2–3 từ</button>
     <button class="b" id="sndBtn" aria-pressed="true">Âm thanh</button>
     <button class="b" id="editBtn">Soạn câu</button>
   </div>
@@ -77,9 +77,10 @@ button{cursor:pointer}
 .slot .p{font-size:13px;color:#5e8a73;font-weight:700}
 .slot.cur{border-color:var(--sun)}
 .slot.done{background:#dcebe2;border-color:#a1c2b1}
-.slot.hide .w{color:transparent;text-shadow:0 0 0 transparent}
-.slot.hide .w::after{content:"?";color:var(--soft)}
-.slot.hide.done .w{color:inherit}.slot.hide.done .w::after{content:""}
+.slot.hide{background:#faf5ee;border:3px dashed #e3d3c0}
+.slot.hide.cur{border-color:var(--sun)}
+.slot.hide:not(.done) .w{color:var(--soft)}
+.slot.hide.done{background:#dcebe2;border:3px solid #a1c2b1}
 .piece,.lock{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
 .piece{top:0;z-index:2;transition:left .12s}
 .lock{bottom:8px;left:0;right:0;animation:pop .35s}
@@ -189,10 +190,11 @@ textarea.in{width:100%;min-height:170px;font:17px/1.7 "Noto Sans SC","Baloo 2",s
   const parse = txt => txt.split("\n").map(l => l.trim()).filter(Boolean).map(split);
   const validLine = ws => ws.length >= 2 && ws.length <= MAXW;
 
-  let store = {cur:null, sets:[]}, prefs = {py:false, hint:true, snd:true};
+  let store = {cur:null, sets:[]}, prefs = {py:false, hint:"part", snd:true};
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify({store, prefs})); }catch(e){} }
   try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.store && d.store.sets.length){ store = d.store; prefs = {...prefs, ...d.prefs}; } }catch(e){}
   if(!store.sets.length){ store.sets.push({id:"mau", name:"Câu mẫu", txt:SAMPLE, speed:"10"}); store.cur = "mau"; }
+  if(typeof prefs.hint !== "string") prefs.hint = "part";
   if(!store.sets.some(s => s.id===store.cur)) store.cur = store.sets[0].id;
   const curSet = () => store.sets.find(s => s.id===store.cur);
   const goodLines = s => parse(s.txt).filter(validLine);
@@ -233,7 +235,7 @@ textarea.in{width:100%;min-height:170px;font:17px/1.7 "Noto Sans SC","Baloo 2",s
     [[0,0],[0,1],[0,2],[0,3]], [[0,0],[0,1],[1,0],[1,1]], [[0,0],[0,1],[0,2],[1,1]],
     [[0,0],[1,0],[2,0],[2,1]], [[0,1],[1,1],[2,1],[2,0]], [[0,1],[0,2],[1,0],[1,1]]
   ];
-  let lines = [], li = 0, words = [], filled = [], queue = [], piece = null;
+  let lines = [], li = 0, words = [], filled = [], shown = new Set(), queue = [], piece = null;
   let score = 0, combo = 0, running = false, over = false, last = 0, fast = false, waiting = false;
   let fallTime = 10;
 
@@ -262,6 +264,8 @@ textarea.in{width:100%;min-height:170px;font:17px/1.7 "Noto Sans SC","Baloo 2",s
   }
   function setupLine(){
     words = lines[li]; filled = words.map(() => false);
+    const k = words.length <= 3 ? 1 : words.length <= 5 ? 2 : 3;
+    shown = new Set([...words.keys()].sort(() => Math.random() - .5).slice(0, k));
     queue = [...words.keys()]; for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]];}
     piece = null;
     field.style.gridTemplateColumns = `repeat(${words.length},minmax(0,1fr))`;
@@ -271,7 +275,8 @@ textarea.in{width:100%;min-height:170px;font:17px/1.7 "Noto Sans SC","Baloo 2",s
     drawSlots(); stats();
   }
   function drawSlots(){
-    slotsEl.innerHTML = words.map((w,i) => `<div class="slot${filled[i]?" done":""}${prefs.hint?"":" hide"}${piece&&piece.col===i?" cur":""}" data-i="${i}"><i>${i+1}</i><span class="w">${esc(w)}</span>${prefs.py&&(prefs.hint||filled[i])?`<span class="p">${esc(py(w))}</span>`:""}</div>`).join("");
+    const vis = i => prefs.hint==="all" || (prefs.hint==="part" && shown.has(i));
+    slotsEl.innerHTML = words.map((w,i) => `<div class="slot${filled[i]?" done":""}${vis(i)?"":" hide"}${piece&&piece.col===i?" cur":""}" data-i="${i}"><i>${i+1}</i><span class="w">${vis(i)||filled[i]?esc(w):"?"}</span>${prefs.py&&(vis(i)||filled[i])?`<span class="p">${esc(py(w))}</span>`:""}</div>`).join("");
   }
   function stats(){
     $("score").textContent = score; $("combo").textContent = combo;
@@ -386,9 +391,8 @@ textarea.in{width:100%;min-height:170px;font:17px/1.7 "Noto Sans SC","Baloo 2",s
 
   function toggles(){
     $("pyBtn").setAttribute("aria-pressed", prefs.py);
-    $("hintBtn").setAttribute("aria-pressed", prefs.hint);
     $("sndBtn").setAttribute("aria-pressed", prefs.snd);
-    $("hintBtn").textContent = prefs.hint ? "Hiện chữ ở ô" : "Ẩn chữ ở ô";
+    $("hintBtn").textContent = {part:"Gợi ý: 2–3 từ", all:"Gợi ý: Hiện hết", none:"Gợi ý: Ẩn hết"}[prefs.hint];
     $("sndBtn").textContent = prefs.snd ? "Âm thanh: Bật" : "Âm thanh: Tắt";
   }
   function refreshLabels(){
@@ -397,7 +401,7 @@ textarea.in{width:100%;min-height:170px;font:17px/1.7 "Noto Sans SC","Baloo 2",s
     field.querySelectorAll(".lock").forEach(l => { const w = words[+l.parentNode.dataset.i]; l.querySelector(".lab").outerHTML = labHtml(w); });
   }
   $("pyBtn").addEventListener("click", () => { prefs.py = !prefs.py; save(); toggles(); refreshLabels(); });
-  $("hintBtn").addEventListener("click", () => { prefs.hint = !prefs.hint; save(); toggles(); drawSlots(); markCur(); });
+  $("hintBtn").addEventListener("click", () => { prefs.hint = {part:"all", all:"none", none:"part"}[prefs.hint]; save(); toggles(); drawSlots(); markCur(); });
   $("sndBtn").addEventListener("click", () => { prefs.snd = !prefs.snd; save(); toggles(); if(prefs.snd) sfx("ok"); });
   $("setPick").addEventListener("change", e => { store.cur = e.target.value; save(); running = false; loadSet(); });
 
