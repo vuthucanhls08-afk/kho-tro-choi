@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小火车 – Sắp xếp câu tiếng Trung</title>
+<meta name="description" content="Game 小火车: sắp xếp các từ theo đúng trật tự câu tiếng Trung để đoàn tàu xuất phát. Chủ đề mùa xuân, có pinyin, đọc câu, giáo viên tự soạn câu.">
+<meta name="claude:search" content="Trò chơi sắp xếp từ thành câu tiếng Trung với đoàn tàu nhỏ: học sinh bấm từng từ để xếp lên các toa theo đúng thứ tự, kiểm tra đúng thì tàu kéo còi chạy sang ga tiếp theo. Khung cảnh mùa xuân với hoa anh đào, cánh hoa rơi, đồi xanh. Có pinyin, đọc câu, giáo viên soạn nhiều bộ câu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f8f1e7;--bg2:#f1e6d6;--ink:#4a2f35;--card:#fffdf9;--soft:#8a6a70;--line:#eadccb;--pink:#c9737e;--blossom:#f2b8c0;--leaf:#8fbf9a;--teal:#7fa894;--ok:#6f9f86;--bad:#b5596a}
+:root,:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--bg),var(--bg2));color:var(--ink);font:16px/1.5 "Baloo 2","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.b{min-height:44px;padding:0 16px;border-radius:99px;border:0;font-weight:800;font-size:15px;background:var(--card);color:var(--ink);box-shadow:0 4px 0 rgba(74,47,53,.13);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.b.main{background:var(--pink);color:#fff}
+.b.go{background:var(--ok);color:#fff;font-size:18px;min-width:130px}
+.b.ghost{background:transparent;box-shadow:none;border:2px solid var(--line)}
+.b[aria-pressed=true]{background:#e3efe8;color:#3f6b56}
+.b:disabled{opacity:.45;cursor:not-allowed}
+.b:active:not(:disabled){transform:translateY(2px)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1180px;margin:0 auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font:900 clamp(30px,5vw,44px)/1.05 "Noto Sans SC",sans-serif;color:var(--pink)}
+.top h1 small{display:block;font:700 15px "Baloo 2",sans-serif;color:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.stats{max-width:1180px;margin:10px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.st{background:var(--card);border-radius:16px;padding:4px 14px;font-weight:700;box-shadow:0 3px 0 rgba(74,47,53,.08)}
+.st b{font-size:20px;color:var(--pink)}
+.prog{flex:1 1 200px;height:12px;background:#efe4d6;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blossom),var(--leaf));border-radius:99px;transition:width .5s}
+.setpick{min-height:42px;border-radius:99px;border:2px solid var(--teal);background:var(--card);padding:0 12px;font-weight:700;max-width:100%}
+</style>
+<header class="top">
+  <h1>小火车<small>Xếp đúng câu, tàu xuất phát!</small></h1>
+  <div class="tools">
+    <a class="b" href="../index.html">← Kho trò chơi</a>
+    <button class="b" id="pyBtn" aria-pressed="false">Pinyin</button>
+    <button class="b" id="rndBtn" aria-pressed="false">Thứ tự câu: Lần lượt</button>
+    <button class="b" id="readBtn">Đọc câu</button>
+    <button class="b" id="sndBtn" aria-pressed="true">Âm thanh: Bật</button>
+    <button class="b" id="editBtn">Soạn câu</button>
+  </div>
+</header>
+<div class="stats">
+  <select class="setpick" id="setPick" aria-label="Chọn bộ câu"></select>
+  <span class="st">Ga <b id="station">1/1</b></span>
+  <span class="st">Điểm <b id="score">0</b></span>
+  <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+</div>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:12px 16px 24px}
+.title{text-align:center;font:900 clamp(24px,4vw,36px)/1.2 "Noto Sans SC",sans-serif;margin:4px 0 10px;min-height:1.2em}
+.title.ok{color:var(--ok)}.title.bad{color:var(--bad)}
+.scene{position:relative;height:clamp(260px,40vh,400px);border-radius:28px;overflow:hidden;background:linear-gradient(#dff0f3 0%,#f6efe6 70%);box-shadow:0 8px 24px rgba(74,47,53,.1)}
+.sun{position:absolute;right:9%;top:8%;width:clamp(50px,8vw,90px);aspect-ratio:1;border-radius:50%;background:#fbe3a6;box-shadow:0 0 40px #fbe3a6}
+.cloud{position:absolute;height:34px;width:110px;background:#fff;border-radius:40px;opacity:.9;animation:drift 40s linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:50px;height:50px;left:16px;top:-24px}.cloud::after{width:38px;height:38px;left:52px;top:-16px}
+@keyframes drift{from{transform:translateX(-10vw)}to{transform:translateX(110vw)}}
+.hill{position:absolute;bottom:18%;border-radius:50% 50% 0 0;background:#b9dcc0}
+.hill.h2{background:#a3cfae}
+.ground{position:absolute;left:0;right:0;bottom:0;height:24%;background:#cfe6c9}
+.track{position:absolute;left:0;right:0;bottom:12%;height:16px;background:repeating-linear-gradient(90deg,#9b7b6e 0 10px,transparent 10px 44px);}
+.track::before{content:"";position:absolute;left:0;right:0;top:2px;height:5px;background:#8a8f99;border-radius:3px}
+.tree{position:absolute;bottom:14%;width:clamp(120px,20vw,230px);pointer-events:none}
+.tree.l{left:-2%}.tree.r{right:-2%;transform:scaleX(-1)}
+.petal{position:absolute;top:-20px;width:12px;height:10px;background:var(--blossom);border-radius:10px 0 10px 0;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(-80px,440px) rotate(540deg)}}
+</style>
+<main class="wrap">
+  <div class="title" id="title">小火车，准备出发！</div>
+  <div class="scene" id="scene">
+    <div class="sun"></div>
+    <div class="cloud" style="top:12%;animation-duration:55s"></div>
+    <div class="cloud" style="top:26%;animation-duration:70s;animation-delay:-30s;transform:scale(.8)"></div>
+    <div class="hill" style="left:-10%;width:60%;height:38%"></div>
+    <div class="hill h2" style="right:-15%;width:65%;height:44%"></div>
+    <div class="ground"></div>
+    <svg class="tree l" viewBox="0 0 200 220" aria-hidden="true">
+      <path d="M100 220 L96 130 Q70 100 40 90 M97 140 Q130 110 160 105 M98 160 Q80 150 60 150" stroke="#8b6656" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <g fill="#f2b8c0"><circle cx="40" cy="80" r="30"/><circle cx="80" cy="60" r="34"/><circle cx="125" cy="62" r="32"/><circle cx="160" cy="95" r="28"/><circle cx="60" cy="140" r="22"/><circle cx="100" cy="95" r="30"/></g>
+      <g fill="#e6a6ac"><circle cx="58" cy="92" r="14"/><circle cx="118" cy="80" r="16"/><circle cx="150" cy="112" r="12"/><circle cx="88" cy="48" r="12"/></g>
+      <g fill="#fff" opacity=".8"><circle cx="70" cy="62" r="4"/><circle cx="135" cy="58" r="4"/><circle cx="45" cy="78" r="3"/><circle cx="165" cy="92" r="3"/><circle cx="100" cy="100" r="4"/></g>
+    </svg>
+    <svg class="tree r" viewBox="0 0 200 220" aria-hidden="true">
+      <path d="M100 220 L96 130 Q70 100 40 90 M97 140 Q130 110 160 105" stroke="#8b6656" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <g fill="#f2b8c0"><circle cx="45" cy="85" r="28"/><circle cx="85" cy="62" r="32"/><circle cx="130" cy="70" r="30"/><circle cx="160" cy="100" r="24"/><circle cx="105" cy="100" r="28"/></g>
+      <g fill="#e6a6ac"><circle cx="62" cy="96" r="12"/><circle cx="120" cy="86" r="14"/><circle cx="90" cy="52" r="11"/></g>
+      <g fill="#fff" opacity=".8"><circle cx="75" cy="66" r="4"/><circle cx="138" cy="66" r="4"/><circle cx="160" cy="98" r="3"/></g>
+    </svg>
+    <div class="track"></div>
+    <div id="petals"></div>
+    <div class="train" id="train"></div>
+  </div>
+
+<style>
+.train{position:absolute;left:50%;bottom:calc(12% + 10px);display:flex;align-items:flex-end;gap:6px;transform:translateX(-50%) scale(var(--s,1));transform-origin:50% 100%;z-index:2}
+.train.go{transition:transform 2.6s cubic-bezier(.5,0,.8,.6);transform:translateX(80vw) scale(var(--s,1))}
+.train.enter{transition:transform 1.4s cubic-bezier(.2,.7,.3,1)}
+.train.shake{animation:tshake .5s}
+@keyframes tshake{25%{margin-left:-10px}50%{margin-left:10px}75%{margin-left:-6px}}
+.car{position:relative;flex:0 1 auto;padding-bottom:12px;cursor:pointer}
+.car .body{height:clamp(58px,9vw,84px);min-width:clamp(52px,7vw,72px);padding:2px clamp(6px,1.2vw,12px)!important;background:#fff6f2;border:3px solid #e6a6ac;border-radius:12px 12px 8px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;text-align:center}
+.car .roof{height:9px;margin:0 6px -2px;background:#d48d95;border-radius:8px 8px 0 0}
+.car .w{font:700 clamp(15px,2.4vw,26px)/1.15 "Noto Sans SC",sans-serif;word-break:keep-all}
+.car .p{font-size:12px;color:#5e8a73;font-weight:700;line-height:1.1}
+.car .n{font:800 18px "Baloo 2";color:#d9c2b8}
+.car.empty .body{border-style:dashed;background:rgba(255,253,249,.7)}
+.car.full .body{background:#fff}
+.car.right .body{border-color:var(--ok);background:#e3f0e7}
+.car.wrong .body{border-color:var(--bad);background:#fbe9ec;animation:tshake .4s}
+.wh{position:absolute;bottom:0;width:18px;height:18px;border-radius:50%;background:#6b5560;border:3px solid #c9b3a8}
+.wh.w1{left:14%}.wh.w2{right:14%}
+.car::after{content:"";position:absolute;right:-8px;bottom:18px;width:10px;height:5px;background:#8a6a70;border-radius:2px}
+.loco{flex:0 0 auto;width:clamp(96px,14vw,150px)}
+.smoke{position:absolute;right:clamp(64px,10vw,100px);top:-30px;width:18px;height:18px;border-radius:50%;background:#fff;opacity:0}
+.train.go .smoke,.train.puff .smoke{animation:puff 1s ease-out infinite}
+.smoke.s2{animation-delay:.35s!important}.smoke.s3{animation-delay:.7s!important}
+@keyframes puff{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(-40px,-50px) scale(2.2)}}
+
+.pool{margin-top:16px;min-height:96px;border:3px dashed #ead3d6;border-radius:24px;background:rgba(255,253,249,.7);display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;padding:14px}
+.chip{min-height:64px;min-width:64px;padding:4px 18px;border-radius:16px;border:0;background:#fff;box-shadow:0 5px 0 #f0d3d7;font:700 clamp(20px,3vw,32px)/1.2 "Noto Sans SC",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .12s}
+.chip:hover{transform:translateY(-3px)}
+.chip small{font:700 13px "Baloo 2";color:#5e8a73}
+.chip.used{visibility:hidden}
+.pool .empty{color:var(--soft);font-weight:700}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.wm{position:fixed;right:12px;bottom:10px;font:700 14px "Noto Sans SC",sans-serif;opacity:.55;pointer-events:none}
+</style>
+  <div class="pool" id="pool"></div>
+  <div class="acts">
+    <button class="b" id="undoBtn">↶ Rút lại</button>
+    <button class="b" id="shufBtn">Xáo từ</button>
+    <button class="b" id="restartBtn">Chơi lại</button>
+    <button class="b go" id="checkBtn">✓ Kiểm tra</button>
+    <button class="b main" id="nextBtn" hidden>Ga tiếp →</button>
+  </div>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(248,241,231,.75);backdrop-filter:blur(4px);display:none;place-items:center;padding:16px;z-index:9}
+.ov.show{display:grid}
+.ed{background:var(--card);border-radius:24px;width:min(900px,100%);max-height:94vh;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(74,47,53,.18)}
+.ed header,.ed footer{padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ed header{border-bottom:2px solid var(--line)}.ed footer{border-top:2px solid var(--line);justify-content:space-between}
+.ed h2{margin:0;font-size:24px;flex:1}
+.ed .body{overflow:auto;padding:16px 20px}
+.f2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.f2 label{font-weight:800;width:100%}
+.in{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:6px 12px;font-size:16px;flex:1 1 200px}
+.in:focus{border-color:var(--teal);outline:none}
+textarea.in{width:100%;min-height:170px;font:17px/1.7 "Noto Sans SC","Baloo 2",sans-serif}
+.note{background:#f3ebe0;border-radius:12px;padding:8px 12px;font-size:14px;color:var(--soft);margin:0 0 10px}
+.pv{display:grid;gap:8px;margin-top:12px}
+.pv .ln{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#faf5ee;border-radius:12px;padding:8px 10px}
+.pv .ln i{font-style:normal;font-weight:800;color:var(--soft);width:24px}
+.pv .ch{background:#fff;border:2px solid var(--line);border-radius:10px;padding:0 10px;font:700 17px/1.6 "Noto Sans SC",sans-serif;text-align:center}
+.pv .ch small{display:block;font:700 12px "Baloo 2";color:#5e8a73;line-height:1.1;padding-bottom:3px}
+.pv .ln.bad{background:#fbeef0}
+.pv .er{color:var(--bad);font-weight:700;font-size:14px}
+.count{font-weight:800}.count.ok{color:#5e8a73}.count.no{color:var(--bad)}
+</style>
+<div class="ov" id="eOv" role="dialog" aria-modal="true" aria-labelledby="eT">
+  <div class="ed">
+    <header><h2 id="eT">Soạn câu</h2><button class="b ghost" id="eClose">Đóng</button></header>
+    <div class="body">
+      <div class="f2">
+        <label for="eSet">Bộ câu đang sửa</label>
+        <select class="in" id="eSet"></select>
+        <button class="b ghost" id="eNew">+ Bộ mới</button>
+        <button class="b ghost" id="eDup">Nhân bản</button>
+        <button class="b ghost" id="eDel">Xóa bộ</button>
+      </div>
+      <div class="f2">
+        <label for="eName">Tên bộ (VD: HSK 2 – Bài 5)</label>
+        <input class="in" id="eName" maxlength="60">
+      </div>
+      <label for="eTxt" style="font-weight:800">Các câu (mỗi dòng 1 câu, tách từng toa bằng dấu /)</label>
+      <p class="note">VD: <b>妈妈 / 给 / 我 / 买 / 了 / 一本书</b>. Mỗi câu 2–8 toa, viết theo đúng thứ tự, game sẽ tự xáo trộn. Bên dưới hiện trước các toa kèm pinyin tự động. Pinyin có thể sai ở chữ đa âm, hãy đọc lại.</p>
+      <textarea class="in" id="eTxt" spellcheck="false"></textarea>
+      <div class="pv" id="ePv"></div>
+    </div>
+    <footer><span class="count" id="eCount"></span><button class="b main" id="eSave">Lưu và chơi</button></footer>
+  </div>
+</div>
+<div class="wm">淑英所属</div>
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const uid = () => Math.random().toString(36).slice(2,9);
+  const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const SAMPLE = [
+    "春天 / 来 / 了",
+    "我 / 喜欢 / 春天",
+    "妈妈 / 给 / 我 / 买 / 了 / 一本书",
+    "公园里 / 的 / 花 / 都 / 开 / 了",
+    "我们 / 坐 / 火车 / 去 / 北京",
+    "小鸟 / 在 / 树上 / 唱歌"
+  ].join("\n");
+  const KEY = "huoche-sets", MAXW = 8;
+  const split = l => l.split("/").map(w => w.trim()).filter(Boolean);
+  const valid = ws => ws.length >= 2 && ws.length <= MAXW;
+
+  let store = {cur:null, sets:[]}, prefs = {py:false, rnd:false, snd:true};
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify({store, prefs})); }catch(e){} }
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.store && d.store.sets.length){ store = d.store; prefs = {...prefs, ...d.prefs}; } }catch(e){}
+  if(!store.sets.length){ store.sets.push({id:"mau", name:"Câu mẫu mùa xuân", txt:SAMPLE}); store.cur = "mau"; }
+  if(!store.sets.some(s => s.id===store.cur)) store.cur = store.sets[0].id;
+  const curSet = () => store.sets.find(s => s.id===store.cur);
+  const goodLines = s => s.txt.split("\n").map(l => l.trim()).filter(Boolean).map(split).filter(valid);
+
+  function py(t){
+    const P = window.pinyinPro; if(!P || !t) return "";
+    const runs = String(t).match(/[\u3400-\u9fff]+/g); if(!runs) return "";
+    try{ return runs.map(r => P.pinyin(r, {toneType:"symbol"})).join(" "); }catch(e){ return ""; }
+  }
+
+  // ---------- sound ----------
+  let ac;
+  function tone(f, t, d, type, v, f2){
+    try{
+      ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume();
+      const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + t;
+      o.type = type; o.frequency.setValueAtTime(f, t0); if(f2) o.frequency.linearRampToValueAtTime(f2, t0+d);
+      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0+.03); g.gain.setValueAtTime(v, t0+d*.7); g.gain.exponentialRampToValueAtTime(.0001, t0+d);
+      o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+d+.02);
+    }catch(e){}
+  }
+  const SFX = {
+    pick(){ tone(620,0,.08,"sine",.12,820); },
+    back(){ tone(520,0,.08,"sine",.1,380); },
+    bad(){ tone(330,0,.18,"triangle",.12,260); tone(262,.17,.25,"triangle",.1,220); },
+    whistle(){ [[0,.45],[.55,.75]].forEach(([t,d]) => { tone(587,t,d,"sine",.12,600); tone(740,t,d,"sine",.08,750); }); [1.4,1.65,1.9,2.15].forEach(t => tone(140,t,.12,"triangle",.07,90)); }
+  };
+  const sfx = n => { if(prefs.snd) SFX[n](); };
+  function speak(t){
+    if(!prefs.snd || !window.speechSynthesis) return;
+    try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "zh-CN"; u.rate = .85; speechSynthesis.speak(u); }catch(e){}
+  }
+
+  // ---------- petals ----------
+  $("petals").innerHTML = Array.from({length:14}, (_,i) =>
+    `<span class="petal" style="left:${(i*7.3+5)%100}%;animation-duration:${7+(i%5)*1.6}s;animation-delay:${-i*1.1}s;transform:scale(${.6+(i%3)*.25})"></span>`).join("");
+
+  // ---------- game ----------
+  const LOCO = `<svg class="loco" viewBox="0 0 150 110" aria-hidden="true">
+    <rect x="8" y="34" width="62" height="50" rx="8" fill="#a1c2b1"/><rect x="2" y="26" width="74" height="12" rx="6" fill="#7fa894"/>
+    <rect x="18" y="44" width="40" height="26" rx="6" fill="#fff6f2"/><rect x="24" y="49" width="12" height="16" rx="3" fill="#bfe1ea"/><rect x="40" y="49" width="12" height="16" rx="3" fill="#bfe1ea"/>
+    <rect x="66" y="50" width="70" height="34" rx="14" fill="#e6a6ac"/><rect x="66" y="58" width="70" height="6" fill="#d48d95"/>
+    <rect x="102" y="24" width="16" height="28" rx="4" fill="#8a6a70"/><rect x="98" y="18" width="24" height="9" rx="4" fill="#c9737e"/>
+    <circle cx="138" cy="70" r="7" fill="#fbe3a6" stroke="#e8c9a0" stroke-width="3"/>
+    <path d="M136 84 L150 100 L120 100Z" fill="#c9737e"/>
+    <circle cx="30" cy="92" r="13" fill="#6b5560" stroke="#c9b3a8" stroke-width="4"/><circle cx="82" cy="94" r="11" fill="#6b5560" stroke="#c9b3a8" stroke-width="4"/><circle cx="112" cy="94" r="11" fill="#6b5560" stroke="#c9b3a8" stroke-width="4"/>
+    <rect x="30" y="90" width="82" height="5" rx="2" fill="#c9b3a8"/>
+  </svg><span class="smoke"></span><span class="smoke s2"></span><span class="smoke s3"></span>`;
+  const train = $("train"), pool = $("pool"), title = $("title");
+  let lines = [], order = [], si = 0, words = [], chips = [], placed = [], score = 0, tries = 0, solved = false;
+
+  function drawPicker(){
+    $("setPick").innerHTML = store.sets.map(s => {
+      const n = goodLines(s).length;
+      return `<option value="${esc(s.id)}"${s.id===store.cur?" selected":""}${n?"":" disabled"}>Bộ: ${esc(s.name)} (${n} câu)</option>`;
+    }).join("");
+  }
+  function loadSet(){
+    let s = curSet();
+    if(!goodLines(s).length){ s = store.sets.find(x => goodLines(x).length) || {txt:SAMPLE}; if(s.id) store.cur = s.id; }
+    lines = goodLines(s);
+    order = [...lines.keys()]; if(prefs.rnd) shuffle(order);
+    si = 0; score = 0;
+    drawPicker(); setupLine(true);
+  }
+  function setupLine(first){
+    words = lines[order[si]];
+    do { chips = shuffle(words.map((w,i) => ({w, i}))); } while(words.length > 1 && chips.every((c,k) => c.w===words[k]));
+    placed = []; tries = 0; solved = false;
+    title.className = "title"; title.textContent = first ? "小火车，准备出发！" : "下一站，出发！";
+    $("checkBtn").hidden = false; $("nextBtn").hidden = true;
+    drawTrain(); drawPool(); stats();
+  }
+  function stats(){
+    $("station").textContent = `${si+1}/${lines.length}`;
+    $("score").textContent = score;
+    $("progBar").style.width = (100 * (si + (solved?1:0)) / lines.length) + "%";
+  }
+  function drawTrain(state){
+    const cars = words.map((_,k) => {
+      const c = placed[k] !== undefined ? chips[placed[k]] : null;
+      const cls = !c ? "empty" : state ? (state[k] ? "right" : "wrong") : "full";
+      return `<div class="car ${cls}" data-k="${k}"><div class="roof"></div><div class="body">${c ? `<span class="w">${esc(c.w)}</span>${prefs.py?`<span class="p">${esc(py(c.w))}</span>`:""}` : `<span class="n">${k+1}</span>`}</div><span class="wh w1"></span><span class="wh w2"></span></div>`;
+    }).join("");
+    train.innerHTML = cars + `<div style="position:relative">${LOCO}</div>`;
+    fit();
+  }
+  function fit(){ train.style.setProperty("--s", Math.min(1, $("scene").clientWidth * .94 / train.scrollWidth).toFixed(3)); }
+  new ResizeObserver(fit).observe($("scene"));
+  function drawPool(){
+    pool.innerHTML = chips.map((c,j) => `<button class="chip${placed.includes(j)?" used":""}" data-j="${j}">${esc(c.w)}${prefs.py?`<small>${esc(py(c.w))}</small>`:""}</button>`).join("");
+  }
+  pool.addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if(!b || solved) return;
+    const j = +b.dataset.j; if(placed.includes(j)) return;
+    const k = [...words.keys()].find(k => placed[k] === undefined); if(k === undefined) return;
+    placed[k] = j; sfx("pick"); drawTrain(); drawPool();
+    if(title.classList.contains("bad")){ title.className = "title"; title.textContent = "再试一次！"; }
+  });
+  train.addEventListener("click", e => {
+    const c = e.target.closest(".car"); if(!c || solved) return;
+    const k = +c.dataset.k; if(placed[k] === undefined) return;
+    placed[k] = undefined; sfx("back"); drawTrain(); drawPool();
+  });
+  $("undoBtn").addEventListener("click", () => {
+    if(solved) return;
+    for(let k = words.length-1; k >= 0; k--) if(placed[k] !== undefined){ placed[k] = undefined; sfx("back"); break; }
+    drawTrain(); drawPool();
+  });
+  $("shufBtn").addEventListener("click", () => {
+    if(solved) return;
+    const keep = placed.map(j => j===undefined ? undefined : chips[j]);
+    shuffle(chips);
+    placed = keep.map(c => c ? chips.indexOf(c) : undefined);
+    drawPool(); drawTrain();
+  });
+  $("checkBtn").addEventListener("click", () => {
+    if(solved) return;
+    if(words.some((_,k) => placed[k] === undefined)){
+      title.className = "title bad"; title.textContent = "Còn toa trống, xếp hết các từ nhé!";
+      train.classList.remove("shake"); void train.offsetWidth; train.classList.add("shake"); return;
+    }
+    const st = words.map((w,k) => chips[placed[k]].w === w);
+    if(st.every(Boolean)) depart();
+    else {
+      tries++; drawTrain(st); sfx("bad");
+      title.className = "title bad"; title.textContent = "Chưa đúng! Bấm vào toa đỏ để gỡ ra xếp lại.";
+    }
+  });
+  function depart(){
+    solved = true; score += tries === 0 ? 10 : tries === 1 ? 6 : 3;
+    drawTrain(words.map(() => true)); stats();
+    title.className = "title ok"; title.textContent = "太棒了！出发！";
+    $("checkBtn").hidden = true;
+    const full = words.join("");
+    sfx("whistle");
+    setTimeout(() => speak(full), 900);
+    setTimeout(() => { train.classList.add("puff"); train.classList.remove("enter"); train.classList.add("go"); }, 700);
+    setTimeout(() => {
+      if(si >= lines.length-1){ title.textContent = `全部到站！Hoàn thành ${lines.length} ga · ${score} điểm`; $("nextBtn").textContent = "Chơi lại từ đầu"; }
+      else { title.textContent = full + "。"; $("nextBtn").textContent = "Ga tiếp →"; }
+      $("nextBtn").hidden = false; $("nextBtn").focus();
+    }, 3300);
+  }
+  function bringIn(){
+    train.classList.remove("go","puff","enter");
+    train.style.transition = "none"; train.style.transform = "translateX(-160vw)";
+    void train.offsetWidth;
+    train.style.transition = ""; train.style.transform = "";
+    train.classList.add("enter");
+  }
+  $("nextBtn").addEventListener("click", () => {
+    if(si >= lines.length-1){ loadSet(); }
+    else { si++; setupLine(false); }
+    bringIn();
+  });
+  $("restartBtn").addEventListener("click", () => { loadSet(); bringIn(); });
+  $("readBtn").addEventListener("click", () => speak(words.join("")));
+
+  function toggles(){
+    $("pyBtn").setAttribute("aria-pressed", prefs.py);
+    $("rndBtn").setAttribute("aria-pressed", prefs.rnd);
+    $("rndBtn").textContent = "Thứ tự câu: " + (prefs.rnd ? "Ngẫu nhiên" : "Lần lượt");
+    $("sndBtn").setAttribute("aria-pressed", prefs.snd);
+    $("sndBtn").textContent = "Âm thanh: " + (prefs.snd ? "Bật" : "Tắt");
+  }
+  $("pyBtn").addEventListener("click", () => { prefs.py = !prefs.py; save(); toggles(); drawPool(); drawTrain(solved ? words.map(() => true) : undefined); });
+  $("rndBtn").addEventListener("click", () => { prefs.rnd = !prefs.rnd; save(); toggles(); loadSet(); bringIn(); });
+  $("sndBtn").addEventListener("click", () => { prefs.snd = !prefs.snd; save(); toggles(); if(prefs.snd) sfx("pick"); });
+  $("setPick").addEventListener("change", e => { store.cur = e.target.value; save(); loadSet(); bringIn(); });
+
+  // ---------- editor ----------
+  let draft = null, delArm = false;
+  function openEdit(id){
+    const s = store.sets.find(x => x.id===(id||store.cur)) || store.sets[0];
+    draft = {...s}; delArm = false; $("eDel").textContent = "Xóa bộ";
+    $("eSet").innerHTML = store.sets.map(x => `<option value="${esc(x.id)}"${x.id===s.id?" selected":""}>${esc(x.name)}</option>`).join("");
+    $("eName").value = s.name; $("eTxt").value = s.txt;
+    preview(); $("eOv").classList.add("show");
+  }
+  function preview(){
+    const ls = $("eTxt").value.split("\n").map(l => l.trim()).filter(Boolean);
+    let good = 0;
+    $("ePv").innerHTML = ls.map((l,i) => {
+      const ws = split(l), ok = valid(ws); if(ok) good++;
+      return `<div class="ln${ok?"":" bad"}"><i>${i+1}</i>${ws.map(w => `<span class="ch">${esc(w)}${py(w)?`<small>${esc(py(w))}</small>`:""}</span>`).join("")}${ok?"":`<span class="er">${ws.length<2?"Cần ít nhất 2 toa (tách bằng /)":"Tối đa 8 toa"}</span>`}</div>`;
+    }).join("");
+    const bad = ls.length - good, c = $("eCount"), named = $("eName").value.trim();
+    c.className = "count " + (named && good && !bad ? "ok" : "no");
+    c.textContent = !named ? "Hãy đặt tên cho bộ câu" : !good ? "Chưa có câu hợp lệ" : `${good} câu sẵn sàng` + (bad ? ` · ${bad} dòng lỗi sẽ bị bỏ qua` : " ✓");
+    $("eSave").disabled = !(named && good);
+  }
+  function commit(){
+    const s = store.sets.find(x => x.id===draft.id); if(!s) return;
+    if($("eName").value.trim()) s.name = $("eName").value.trim();
+    s.txt = $("eTxt").value; save();
+  }
+  $("eTxt").addEventListener("input", preview);
+  $("eName").addEventListener("input", preview);
+  $("eSet").addEventListener("change", e => { commit(); openEdit(e.target.value); });
+  $("eNew").addEventListener("click", () => { commit(); const s = {id:uid(), name:"Bộ mới "+(store.sets.length+1), txt:""}; store.sets.push(s); save(); openEdit(s.id); $("eName").select(); });
+  $("eDup").addEventListener("click", () => { commit(); const src = store.sets.find(x => x.id===draft.id); const s = {...src, id:uid(), name:src.name+" (bản sao)"}; store.sets.push(s); save(); openEdit(s.id); });
+  $("eDel").addEventListener("click", () => {
+    if(store.sets.length===1){ $("eDel").textContent = "Cần giữ ít nhất 1 bộ"; return; }
+    if(!delArm){ delArm = true; $("eDel").textContent = "Bấm lần nữa để xóa"; return; }
+    store.sets = store.sets.filter(x => x.id!==draft.id); if(store.cur===draft.id) store.cur = store.sets[0].id;
+    save(); openEdit(store.cur);
+  });
+  $("eSave").addEventListener("click", () => { commit(); store.cur = draft.id; save(); $("eOv").classList.remove("show"); loadSet(); bringIn(); });
+  $("eClose").addEventListener("click", () => { commit(); $("eOv").classList.remove("show"); drawPicker(); });
+  $("editBtn").addEventListener("click", () => openEdit());
+  document.addEventListener("keydown", e => { if(e.key==="Escape" && $("eOv").classList.contains("show")) $("eClose").click(); });
+
+  toggles(); loadSet();
+}
+</script>
+</body>
+</html>
