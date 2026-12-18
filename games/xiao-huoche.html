@@ -61,6 +61,14 @@ button{cursor:pointer}
 
 <style>
 .wrap{max-width:1180px;margin:0 auto;padding:12px 16px 24px}
+.picker{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:flex-end;margin-bottom:6px}
+.picker .grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:800;color:var(--soft)}
+.tpick{width:86px;height:56px;border-radius:14px;border:3px solid var(--line);background:var(--card);padding:4px;display:grid;place-items:center}
+.tpick svg{width:100%;height:100%}
+.tpick[aria-pressed=true]{border-color:var(--pink);box-shadow:0 0 0 3px #f6dde0}
+.cpick{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);padding:0}
+.cpick[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.k1{fill:var(--c1)}.k2{fill:var(--c2)}.k3{fill:var(--c3)}
 .title{text-align:center;font:900 clamp(24px,4vw,36px)/1.2 "Noto Sans SC",sans-serif;margin:4px 0 10px;min-height:1.2em}
 .title.ok{color:var(--ok)}.title.bad{color:var(--bad)}
 .scene{position:relative;height:clamp(260px,40vh,400px);border-radius:28px;overflow:hidden;background:linear-gradient(#dff0f3 0%,#f6efe6 70%);box-shadow:0 8px 24px rgba(74,47,53,.1)}
@@ -80,6 +88,10 @@ button{cursor:pointer}
 @keyframes fall{to{transform:translate(-80px,440px) rotate(540deg)}}
 </style>
 <main class="wrap">
+  <div class="picker">
+    <div class="grp">Kiểu tàu: <span id="typePick" style="display:flex;gap:8px"></span></div>
+    <div class="grp">Màu: <span id="colorPick" style="display:flex;gap:8px"></span></div>
+  </div>
   <div class="title" id="title">小火车，准备出发！</div>
   <div class="scene" id="scene">
     <div class="sun"></div>
@@ -106,14 +118,21 @@ button{cursor:pointer}
   </div>
 
 <style>
+.train,.tpick{--c1:#e6a6ac;--c2:#c9737e;--c3:#a1c2b1}
 .train{position:absolute;left:50%;bottom:calc(12% + 10px);display:flex;align-items:flex-end;gap:6px;transform:translateX(-50%) scale(var(--s,1));transform-origin:50% 100%;z-index:2}
 .train.go{transition:transform 2.6s cubic-bezier(.5,0,.8,.6);transform:translateX(80vw) scale(var(--s,1))}
 .train.enter{transition:transform 1.4s cubic-bezier(.2,.7,.3,1)}
 .train.shake{animation:tshake .5s}
 @keyframes tshake{25%{margin-left:-10px}50%{margin-left:10px}75%{margin-left:-6px}}
 .car{position:relative;flex:0 1 auto;padding-bottom:12px;cursor:pointer}
-.car .body{height:clamp(58px,9vw,84px);min-width:clamp(52px,7vw,72px);padding:2px clamp(6px,1.2vw,12px)!important;background:#fff6f2;border:3px solid #e6a6ac;border-radius:12px 12px 8px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;text-align:center}
-.car .roof{height:9px;margin:0 6px -2px;background:#d48d95;border-radius:8px 8px 0 0}
+.car .body{height:clamp(58px,9vw,84px);min-width:clamp(52px,7vw,72px);padding:2px clamp(6px,1.2vw,12px)!important;background:#fffaf6;border:3px solid var(--c1);border-radius:12px 12px 8px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;text-align:center}
+.car .roof{height:9px;margin:0 6px -2px;background:var(--c2);border-radius:8px 8px 0 0}
+.t-bullet .car .roof{display:none}
+.t-bullet .car .body{border-radius:16px;box-shadow:inset 0 -9px 0 var(--c1)}
+.t-bullet .wh{width:12px;height:12px;border-width:2px}
+.t-tram .car .roof{height:7px;margin:0 2px -2px;border-radius:4px}
+.t-tram .car .body{border-radius:6px;box-shadow:inset 0 8px 0 var(--c1)}
+.train:not(.t-steam) .smoke{display:none}
 .car .w{font:700 clamp(15px,2.4vw,26px)/1.15 "Noto Sans SC",sans-serif;word-break:keep-all}
 .car .p{font-size:12px;color:#5e8a73;font-weight:700;line-height:1.1}
 .car .n{font:800 18px "Baloo 2";color:#d9c2b8}
@@ -125,6 +144,7 @@ button{cursor:pointer}
 .wh.w1{left:14%}.wh.w2{right:14%}
 .car::after{content:"";position:absolute;right:-8px;bottom:18px;width:10px;height:5px;background:#8a6a70;border-radius:2px}
 .loco{flex:0 0 auto;width:clamp(96px,14vw,150px)}
+.t-bullet .loco{width:clamp(110px,16vw,170px)}
 .smoke{position:absolute;right:clamp(64px,10vw,100px);top:-30px;width:18px;height:18px;border-radius:50%;background:#fff;opacity:0}
 .train.go .smoke,.train.puff .smoke{animation:puff 1s ease-out infinite}
 .smoke.s2{animation-delay:.35s!important}.smoke.s3{animation-delay:.7s!important}
@@ -216,7 +236,7 @@ textarea.in{width:100%;min-height:170px;font:17px/1.7 "Noto Sans SC","Baloo 2",s
   const split = l => l.split("/").map(w => w.trim()).filter(Boolean);
   const valid = ws => ws.length >= 2 && ws.length <= MAXW;
 
-  let store = {cur:null, sets:[]}, prefs = {py:false, rnd:false, snd:true};
+  let store = {cur:null, sets:[]}, prefs = {py:false, rnd:false, snd:true, train:"steam", color:"pink"};
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify({store, prefs})); }catch(e){} }
   try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.store && d.store.sets.length){ store = d.store; prefs = {...prefs, ...d.prefs}; } }catch(e){}
   if(!store.sets.length){ store.sets.push({id:"mau", name:"Câu mẫu mùa xuân", txt:SAMPLE}); store.cur = "mau"; }
@@ -245,6 +265,8 @@ textarea.in{width:100%;min-height:170px;font:17px/1.7 "Noto Sans SC","Baloo 2",s
     pick(){ tone(620,0,.08,"sine",.12,820); },
     back(){ tone(520,0,.08,"sine",.1,380); },
     bad(){ tone(330,0,.18,"triangle",.12,260); tone(262,.17,.25,"triangle",.1,220); },
+    bullet(){ tone(659,0,.5,"sine",.12); tone(523,.5,.8,"sine",.12); [1.4,1.6,1.8].forEach(t => tone(200,t,.1,"sine",.05,120)); },
+    tram(){ [0,.25,.7,.95].forEach(t => { tone(1320,t,.22,"sine",.08); tone(1980,t,.18,"sine",.04); }); },
     whistle(){ [[0,.45],[.55,.75]].forEach(([t,d]) => { tone(587,t,d,"sine",.12,600); tone(740,t,d,"sine",.08,750); }); [1.4,1.65,1.9,2.15].forEach(t => tone(140,t,.12,"triangle",.07,90)); }
   };
   const sfx = n => { if(prefs.snd) SFX[n](); };
@@ -258,16 +280,41 @@ textarea.in{width:100%;min-height:170px;font:17px/1.7 "Noto Sans SC","Baloo 2",s
     `<span class="petal" style="left:${(i*7.3+5)%100}%;animation-duration:${7+(i%5)*1.6}s;animation-delay:${-i*1.1}s;transform:scale(${.6+(i%3)*.25})"></span>`).join("");
 
   // ---------- game ----------
-  const LOCO = `<svg class="loco" viewBox="0 0 150 110" aria-hidden="true">
-    <rect x="8" y="34" width="62" height="50" rx="8" fill="#a1c2b1"/><rect x="2" y="26" width="74" height="12" rx="6" fill="#7fa894"/>
-    <rect x="18" y="44" width="40" height="26" rx="6" fill="#fff6f2"/><rect x="24" y="49" width="12" height="16" rx="3" fill="#bfe1ea"/><rect x="40" y="49" width="12" height="16" rx="3" fill="#bfe1ea"/>
-    <rect x="66" y="50" width="70" height="34" rx="14" fill="#e6a6ac"/><rect x="66" y="58" width="70" height="6" fill="#d48d95"/>
-    <rect x="102" y="24" width="16" height="28" rx="4" fill="#8a6a70"/><rect x="98" y="18" width="24" height="9" rx="4" fill="#c9737e"/>
-    <circle cx="138" cy="70" r="7" fill="#fbe3a6" stroke="#e8c9a0" stroke-width="3"/>
-    <path d="M136 84 L150 100 L120 100Z" fill="#c9737e"/>
-    <circle cx="30" cy="92" r="13" fill="#6b5560" stroke="#c9b3a8" stroke-width="4"/><circle cx="82" cy="94" r="11" fill="#6b5560" stroke="#c9b3a8" stroke-width="4"/><circle cx="112" cy="94" r="11" fill="#6b5560" stroke="#c9b3a8" stroke-width="4"/>
-    <rect x="30" y="90" width="82" height="5" rx="2" fill="#c9b3a8"/>
-  </svg><span class="smoke"></span><span class="smoke s2"></span><span class="smoke s3"></span>`;
+  const WHEELS = (xs, y, r) => xs.map(x => `<circle cx="${x}" cy="${y}" r="${r}" fill="#6b5560" stroke="#c9b3a8" stroke-width="4"/>`).join("");
+  const LOCOS = {
+    steam: {name:"Tàu hơi nước", box:"0 0 150 110", svg:`
+      <rect x="8" y="34" width="62" height="50" rx="8" class="k3"/><rect x="2" y="26" width="74" height="12" rx="6" class="k2"/>
+      <rect x="18" y="44" width="40" height="26" rx="6" fill="#fffaf6"/><rect x="24" y="49" width="12" height="16" rx="3" fill="#bfe1ea"/><rect x="40" y="49" width="12" height="16" rx="3" fill="#bfe1ea"/>
+      <rect x="66" y="50" width="70" height="34" rx="14" class="k1"/><rect x="66" y="58" width="70" height="6" class="k2"/>
+      <rect x="102" y="24" width="16" height="28" rx="4" fill="#8a6a70"/><rect x="98" y="18" width="24" height="9" rx="4" class="k2"/>
+      <circle cx="138" cy="70" r="7" fill="#fbe3a6" stroke="#e8c9a0" stroke-width="3"/>
+      <path d="M136 84 L150 100 L120 100Z" class="k2"/>
+      ${WHEELS([30],92,13)}${WHEELS([82,112],94,11)}<rect x="30" y="90" width="82" height="5" rx="2" fill="#c9b3a8"/>`},
+    bullet: {name:"Tàu cao tốc", box:"0 0 170 110", svg:`
+      <path d="M4 42 Q4 32 14 32 L104 32 Q148 34 166 74 Q168 88 152 88 L14 88 Q4 88 4 78Z" fill="#fffaf6" stroke="var(--c1)" stroke-width="4"/>
+      <path d="M6 68 L160 68 Q164 74 163 80 L6 80Z" class="k1"/>
+      <path d="M16 42 L104 42 Q128 44 140 58 L16 58Z" fill="#5c6b7a"/>
+      <g fill="#bfe1ea"><rect x="22" y="45" width="16" height="10" rx="3"/><rect x="44" y="45" width="16" height="10" rx="3"/><rect x="66" y="45" width="16" height="10" rx="3"/></g>
+      <path d="M106 45 Q126 47 134 56 L106 56Z" fill="#bfe1ea"/>
+      <circle cx="152" cy="76" r="4" fill="#fbe3a6"/>
+      ${WHEELS([28,48,110,130],94,7)}`},
+    tram: {name:"Tàu điện", box:"0 0 150 110", svg:`
+      <path d="M50 26 L70 6 L90 26 M60 16 L80 16" stroke="#8a6a70" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <rect x="20" y="24" width="100" height="10" rx="5" class="k2"/>
+      <rect x="10" y="32" width="128" height="54" rx="10" class="k1"/>
+      <rect x="10" y="70" width="128" height="8" class="k2"/>
+      <g fill="#fffaf6"><rect x="20" y="40" width="24" height="22" rx="4"/><rect x="50" y="40" width="24" height="22" rx="4"/><rect x="80" y="40" width="24" height="22" rx="4"/></g>
+      <rect x="110" y="40" width="22" height="26" rx="4" fill="#bfe1ea"/>
+      <circle cx="132" cy="76" r="4" fill="#fbe3a6"/>
+      ${WHEELS([34,110],94,10)}`}
+  };
+  const THEMES = {
+    pink:["#e6a6ac","#c9737e","#a1c2b1","Hồng đào"], mint:["#a1c2b1","#6f9f86","#e6a6ac","Xanh ngọc"],
+    sun:["#f3d27a","#d9a441","#8fbf9a","Vàng nắng"], lav:["#c9b3d6","#9a7fb0","#f2b8c0","Tím oải hương"],
+    sky:["#9fcde0","#5f9fbf","#f3d27a","Xanh trời"]
+  };
+  const locoSvg = (t, cls) => `<svg class="${cls}" viewBox="${LOCOS[t].box}" aria-hidden="true">${LOCOS[t].svg}</svg>`;
+  const LOCO_EXTRA = `<span class="smoke"></span><span class="smoke s2"></span><span class="smoke s3"></span>`;
   const train = $("train"), pool = $("pool"), title = $("title");
   let lines = [], order = [], si = 0, words = [], chips = [], placed = [], score = 0, tries = 0, solved = false;
 
@@ -304,7 +351,7 @@ textarea.in{width:100%;min-height:170px;font:17px/1.7 "Noto Sans SC","Baloo 2",s
       const cls = !c ? "empty" : state ? (state[k] ? "right" : "wrong") : "full";
       return `<div class="car ${cls}" data-k="${k}"><div class="roof"></div><div class="body">${c ? `<span class="w">${esc(c.w)}</span>${prefs.py?`<span class="p">${esc(py(c.w))}</span>`:""}` : `<span class="n">${k+1}</span>`}</div><span class="wh w1"></span><span class="wh w2"></span></div>`;
     }).join("");
-    train.innerHTML = cars + `<div style="position:relative">${LOCO}</div>`;
+    train.innerHTML = cars + `<div style="position:relative">${locoSvg(prefs.train, "loco")}${LOCO_EXTRA}</div>`;
     fit();
   }
   function fit(){ train.style.setProperty("--s", Math.min(1, $("scene").clientWidth * .94 / train.scrollWidth).toFixed(3)); }
@@ -355,7 +402,7 @@ textarea.in{width:100%;min-height:170px;font:17px/1.7 "Noto Sans SC","Baloo 2",s
     title.className = "title ok"; title.textContent = "太棒了！出发！";
     $("checkBtn").hidden = true;
     const full = words.join("");
-    sfx("whistle");
+    sfx(prefs.train==="steam" ? "whistle" : prefs.train);
     setTimeout(() => speak(full), 900);
     setTimeout(() => { train.classList.add("puff"); train.classList.remove("enter"); train.classList.add("go"); }, 700);
     setTimeout(() => {
@@ -379,6 +426,23 @@ textarea.in{width:100%;min-height:170px;font:17px/1.7 "Noto Sans SC","Baloo 2",s
   $("restartBtn").addEventListener("click", () => { loadSet(); bringIn(); });
   $("readBtn").addEventListener("click", () => speak(words.join("")));
 
+  function applyLook(){
+    const [c1,c2,c3] = THEMES[prefs.color] || THEMES.pink;
+    [train, ...document.querySelectorAll(".tpick")].forEach(el => { el.style.setProperty("--c1",c1); el.style.setProperty("--c2",c2); el.style.setProperty("--c3",c3); });
+    train.classList.remove("t-steam","t-bullet","t-tram"); train.classList.add("t-" + prefs.train);
+    document.querySelectorAll(".tpick").forEach(b => b.setAttribute("aria-pressed", b.dataset.t===prefs.train));
+    document.querySelectorAll(".cpick").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===prefs.color));
+  }
+  $("typePick").innerHTML = Object.keys(LOCOS).map(t => `<button class="tpick" data-t="${t}" title="${LOCOS[t].name}" aria-label="${LOCOS[t].name}">${locoSvg(t,"")}</button>`).join("");
+  $("colorPick").innerHTML = Object.entries(THEMES).map(([k,v]) => `<button class="cpick" data-c="${k}" title="${v[3]}" aria-label="Màu ${v[3]}" style="background:linear-gradient(135deg,${v[0]} 50%,${v[2]} 50%)"></button>`).join("");
+  $("typePick").addEventListener("click", e => {
+    const b = e.target.closest(".tpick"); if(!b) return;
+    prefs.train = b.dataset.t; save(); applyLook(); drawTrain(solved ? words.map(() => true) : undefined); sfx("pick");
+  });
+  $("colorPick").addEventListener("click", e => {
+    const b = e.target.closest(".cpick"); if(!b) return;
+    prefs.color = b.dataset.c; save(); applyLook(); sfx("pick");
+  });
   function toggles(){
     $("pyBtn").setAttribute("aria-pressed", prefs.py);
     $("rndBtn").setAttribute("aria-pressed", prefs.rnd);
@@ -433,7 +497,8 @@ textarea.in{width:100%;min-height:170px;font:17px/1.7 "Noto Sans SC","Baloo 2",s
   $("editBtn").addEventListener("click", () => openEdit());
   document.addEventListener("keydown", e => { if(e.key==="Escape" && $("eOv").classList.contains("show")) $("eClose").click(); });
 
-  toggles(); loadSet();
+  if(!LOCOS[prefs.train]) prefs.train = "steam";
+  toggles(); applyLook(); loadSet();
 }
 </script>
 </body>
