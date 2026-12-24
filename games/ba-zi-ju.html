@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把字句情景游戏 – Game câu chữ 把</title>
+<meta name="description" content="Game tình huống câu chữ 把 cho lớp tiếng Trung: 4 bối cảnh dọn phòng, phân loại đồ vật, nấu canh trứng cà chua, Tết Việt Nam. Đọc câu rồi kéo đồ vật vào đúng chỗ, hoặc xem hành động rồi ghép câu.">
+<meta name="claude:search" content="Trò chơi luyện câu chữ 把 tiếng Trung với 4 khung cảnh minh họa: phòng ngủ học sinh, phân loại đồ vật và rác tái chế, bếp nấu canh trứng cà chua và rau xào, nhà truyền thống Việt Nam ngày Tết có hoa đào, bánh chưng, cây quất. Học sinh đọc câu và kéo đồ vật vào đúng vị trí, hoặc xem hành động rồi ghép lại câu. Có pinyin, nghĩa tiếng Việt, đọc câu, chấm sao.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff8ee;--ink:#4a2f35;--card:#fffdf8;--soft:#8a6a70;--line:#f0dfc8;--red:#e63946;--teal:#1f9d8b;--blue:#2f7fd1;--acc:#ff7a59}
+:root,:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(#fff8ee,#ffeedd);color:var(--ink);font:16px/1.5 "Baloo 2","Noto Sans SC",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.b{min-height:42px;padding:0 14px;border-radius:99px;border:0;font-weight:800;font-size:15px;background:var(--card);box-shadow:0 3px 0 rgba(74,47,53,.12);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.b[aria-pressed=true]{background:#d9f3ee;color:#13695d}
+.b.main{background:var(--teal);color:#fff}
+.b:active{transform:translateY(2px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1320px;margin:0 auto;padding:12px 16px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font:900 clamp(26px,4vw,40px)/1.05 "Noto Sans SC",sans-serif;color:#b8452f}
+.top h1 small{display:block;font:700 14px "Baloo 2";color:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.modes{display:flex;justify-content:center;margin:10px auto 0;gap:4px;background:var(--card);border-radius:99px;padding:4px;width:max-content;max-width:calc(100% - 32px);box-shadow:0 3px 0 rgba(74,47,53,.08)}
+.modes button{border:0;background:transparent;border-radius:99px;padding:6px 16px;font:800 15px "Baloo 2";min-height:42px}
+.modes button span{font-family:"Noto Sans SC";font-size:17px;margin-right:6px}
+.modes button[aria-pressed=true]{background:var(--teal);color:#fff}
+.scenes{max-width:1320px;margin:10px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sc{border:3px solid transparent;border-radius:18px;background:var(--card);padding:6px 10px;display:flex;align-items:center;gap:10px;text-align:left;box-shadow:0 3px 0 rgba(74,47,53,.1);min-height:60px}
+.sc svg{width:42px;height:42px;flex:none}
+.sc b{display:block;font:800 18px/1.15 "Noto Sans SC"}
+.sc small{font-weight:700;color:var(--soft);font-size:13px}
+.sc[aria-pressed=true]{border-color:var(--acc);background:#fff1e6}
+@media(max-width:700px){.scenes{grid-template-columns:repeat(2,minmax(0,1fr))}.sc svg{width:32px;height:32px}.sc b{font-size:16px}}
+</style>
+<header class="top">
+  <h1>把字句情景游戏<small>Game tình huống câu chữ 把</small></h1>
+  <div class="tools">
+    <a class="b" href="../index.html">← Kho trò chơi</a>
+    <button class="b" id="tPy">Pinyin</button>
+    <button class="b" id="tVi">Tiếng Việt</button>
+    <button class="b" id="tHide">Ẩn vị trí</button>
+    <button class="b" id="tAuto">Tự đọc câu</button>
+    <button class="b" id="tSnd">Âm thanh</button>
+    <button class="b" id="tShuf">Xáo câu</button>
+    <button class="b" id="tFull">Toàn màn hình</button>
+  </div>
+</header>
+<div class="modes" role="group" aria-label="Chế độ chơi">
+  <button id="m1" aria-pressed="true"><span>句子挑战</span>Đọc câu, làm hành động</button>
+  <button id="m2" aria-pressed="false"><span>看动作说句子</span>Xem hành động, ghép câu</button>
+</div>
+<nav class="scenes" id="sceneTabs" aria-label="Chọn bối cảnh"></nav>
+
+<style>
+.wrap{max-width:1320px;margin:0 auto;padding:12px 16px 24px}
+.stage{position:relative;margin:0 auto;width:min(100%,calc((100svh - 500px) * 16 / 9));min-width:min(100%,560px);user-select:none;-webkit-user-select:none;border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(74,47,53,.15);background:#fff;aspect-ratio:16/9}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.spots{position:absolute;inset:0}
+.spot{position:absolute;border-radius:14px;transition:background .15s,box-shadow .15s}
+.spot.hot{background:rgba(255,255,255,.35);box-shadow:0 0 0 3px #ffd166 inset}
+.spot.ok{animation:okp .6s}
+@keyframes okp{40%{background:rgba(108,197,108,.4)}}
+.spot.no{animation:nop .5s}
+@keyframes nop{30%{background:rgba(230,57,70,.3)}}
+.tag{position:absolute;left:50%;transform:translateX(-50%);background:rgba(255,250,240,.95);border:2px solid #f0d3a8;border-radius:12px;padding:0 8px;font:700 clamp(11px,1.45vw,20px)/1.35 "Noto Sans SC";white-space:nowrap;text-align:center;pointer-events:none;box-shadow:0 2px 6px rgba(74,47,53,.15)}
+.tag small{display:block;font:600 clamp(9px,1vw,13px)/1.1 "Baloo 2";color:#5e8a73;padding-bottom:2px}
+.hide .tag{display:none}
+.card{position:relative;margin:0 auto 10px;width:min(100%,980px);padding:4px 64px 6px!important;background:rgba(255,252,245,.96);border:3px solid #ffcf8a;border-radius:20px;padding:8px 18px 10px;text-align:center;box-shadow:0 6px 18px rgba(74,47,53,.15);z-index:3}
+.card .num{position:absolute;left:-3px;top:-14px;background:var(--acc);color:#fff;border-radius:99px;padding:0 12px;font:800 14px/1.8 "Baloo 2"}
+.card .zh{font:700 clamp(20px,3vw,38px)/1.25 "Noto Sans SC"}
+.card .zh .ba{color:var(--red)}.card .zh .si{color:var(--teal)}.card .zh .pl{color:var(--blue)}
+.card .py{font-size:clamp(13px,1.6vw,20px);color:#8a5a3a;font-weight:600}
+.card .vi{font-size:clamp(12px,1.4vw,17px);color:var(--soft);font-weight:600}
+.card .spk{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#ffe2a8;font-size:20px}
+.prog{position:absolute;right:62px;top:10px;font:800 13px "Baloo 2";color:var(--soft)}
+.fly{position:absolute;z-index:4;pointer-events:none;transition:left .9s cubic-bezier(.3,.7,.3,1),top .9s cubic-bezier(.3,.7,.3,1),transform .9s}
+.fly svg{width:100%;height:100%}
+.ghost{position:fixed;z-index:20;pointer-events:none;width:84px;height:84px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+.ghost svg{width:100%;height:100%}
+</style>
+<main class="wrap">
+    <div class="card" id="card">
+      <span class="num" id="cNum"></span><span class="prog" id="cProg"></span>
+      <div class="zh" id="cZh"></div><div class="py" id="cPy"></div><div class="vi" id="cVi"></div>
+      <button class="spk" id="cSpk" aria-label="Đọc câu">🔊</button>
+    </div>
+  <div class="stage" id="stage">
+    <svg id="scene" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+    <div class="spots" id="spots"></div>
+  </div>
+
+<style>
+.tray{margin:10px auto 0;max-width:1320px;background:var(--card);border-radius:22px;padding:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 4px 12px rgba(74,47,53,.08)}
+.items{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 600px}
+.it{width:clamp(70px,7.4vw,96px);border:2px solid var(--line);border-radius:16px;background:#fffaf2;padding:4px 2px 2px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.it svg{width:70%;aspect-ratio:1;display:block;margin:0 auto}
+.it b{display:block;font:700 clamp(14px,1.4vw,18px)/1.2 "Noto Sans SC"}
+.it small{display:block;font:600 12px/1.1 "Baloo 2";color:#5e8a73;min-height:13px}
+.it.sel{border-color:var(--acc);box-shadow:0 0 0 3px #ffd9c8}
+.it.done{opacity:.25;pointer-events:none}
+.it.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.side{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;flex:1 1 100%}
+.side p{margin:0 auto 0 0;font-size:14px;color:var(--soft);font-weight:600}
+.build{flex:1 1 100%;display:flex;flex-direction:column;gap:10px}
+.ans,.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:62px;border-radius:16px;padding:8px}
+.ans{border:3px dashed #f0cfa0;background:#fffdf7}
+.ans.bad{border-color:var(--red);animation:sh .4s}
+.ans.good{border-color:#6cc56c;background:#effaef}
+.chip{border:0;border-radius:14px;background:#fff;box-shadow:0 4px 0 #f0d3a8;min-height:52px;padding:2px 16px;font:700 clamp(18px,2.2vw,26px)/1.2 "Noto Sans SC";display:flex;flex-direction:column;align-items:center;justify-content:center}
+.chip small{font:600 12px "Baloo 2";color:#5e8a73}
+.chip.used{visibility:hidden}
+.bacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wm{position:fixed;right:12px;bottom:10px;font:700 14px "Noto Sans SC";opacity:.55;pointer-events:none}
+</style>
+  <div class="tray" id="tray">
+    <div class="items" id="items"></div>
+    <div class="build" id="build" hidden>
+      <div class="ans" id="ans" aria-label="Câu em ghép"></div>
+      <div class="pool" id="pool"></div>
+      <div class="bacts">
+        <button class="b" id="bUndo">↶ Rút lại</button>
+        <button class="b" id="bShow">Xem đáp án</button>
+        <button class="b" id="bReplay">Xem lại hành động</button>
+        <button class="b main" id="bCheck">✓ Kiểm tra</button>
+      </div>
+    </div>
+    <div class="side">
+      <p id="hint">Kéo đồ vật vào đúng chỗ trong tranh, hoặc chạm đồ vật rồi chạm chỗ.</p>
+      <button class="b" id="bShuf">Xáo đồ vật</button>
+      <button class="b" id="bRestart">Chơi lại</button>
+      <button class="b main" id="bNext">Câu tiếp →</button>
+    </div>
+  </div>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(255,248,238,.7);backdrop-filter:blur(4px);display:none;place-items:center;z-index:30;padding:16px}
+.ov.show{display:grid}
+.res{background:#fffdf8;border-radius:26px;padding:22px 26px;width:min(460px,100%);text-align:center;box-shadow:0 12px 34px rgba(74,47,53,.2)}
+.res h2{margin:0;font:900 40px/1.2 "Noto Sans SC";color:#b8452f}
+.stars{font-size:52px;color:#f4b740;letter-spacing:6px}
+.res p{margin:6px 0 14px;color:var(--soft);font-weight:700}
+.res .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+.fx i{position:absolute;top:-20px;width:12px;height:10px;border-radius:3px;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(720deg)}}
+</style>
+<div class="ov" id="resOv" role="dialog" aria-modal="true" aria-labelledby="resT">
+  <div class="res">
+    <h2 id="resT">完成挑战！</h2>
+    <div class="stars" id="resStars"></div>
+    <p id="resTxt"></p>
+    <div class="row"><button class="b" id="rAgain">Chơi lại</button><button class="b main" id="rNext">Bối cảnh tiếp →</button></div>
+  </div>
+</div>
+<div class="fx" id="fx"></div>
+<div class="wm">淑英所属</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+/* ================= ICONS (viewBox 0 0 100 100) ================= */
+const I = {
+bag:`<path d="M34 30Q34 12 50 12Q66 12 66 30" stroke="#c0392b" stroke-width="7" fill="none"/><rect x="18" y="28" width="64" height="62" rx="14" fill="#ff6b6b"/><rect x="28" y="56" width="44" height="24" rx="7" fill="#ffd166"/><rect x="18" y="40" width="64" height="5" fill="#e05252"/>`,
+book:`<rect x="22" y="16" width="58" height="70" rx="6" fill="#2f7fd1"/><rect x="28" y="16" width="56" height="70" rx="6" fill="#6fb3ff"/><rect x="38" y="30" width="36" height="9" rx="3" fill="#fff"/><rect x="38" y="44" width="26" height="6" rx="3" fill="#fff" opacity=".8"/>`,
+pencil:`<rect x="10" y="36" width="80" height="34" rx="14" fill="#a77bff"/><rect x="10" y="48" width="80" height="6" fill="#7d52e0"/><circle cx="80" cy="51" r="5" fill="#ffd166"/><rect x="24" y="24" width="8" height="18" rx="2" fill="#ffb84d"/><rect x="38" y="22" width="8" height="20" rx="2" fill="#4dc3ff"/>`,
+clothes:`<path d="M30 18L42 12Q50 22 58 12L70 18L88 36L75 47L68 40V88H32V40L25 47L12 36Z" fill="#ff9f43"/><circle cx="50" cy="52" r="4" fill="#fff"/><circle cx="50" cy="66" r="4" fill="#fff"/>`,
+shoes:`<path d="M6 66V46Q18 46 26 54L48 60Q62 62 62 74H6Z" fill="#fff" stroke="#2f7fd1" stroke-width="4"/><path d="M34 80V60Q46 60 54 68L76 74Q90 76 90 88H34Z" fill="#fff" stroke="#2f7fd1" stroke-width="4"/><path d="M34 84H90" stroke="#2f7fd1" stroke-width="5"/>`,
+bear:`<circle cx="30" cy="26" r="11" fill="#c98b52"/><circle cx="70" cy="26" r="11" fill="#c98b52"/><circle cx="50" cy="40" r="24" fill="#d9a066"/><ellipse cx="50" cy="76" rx="26" ry="20" fill="#d9a066"/><ellipse cx="50" cy="48" rx="10" ry="7" fill="#f5d6a8"/><circle cx="41" cy="36" r="3.5" fill="#4a2f35"/><circle cx="59" cy="36" r="3.5" fill="#4a2f35"/><circle cx="50" cy="45" r="3" fill="#4a2f35"/><path d="M38 64Q50 72 62 64" stroke="#ff6b6b" stroke-width="5" fill="none"/>`,
+cup:`<path d="M66 40Q86 40 86 56Q86 72 66 72" stroke="#3fb67a" stroke-width="8" fill="none"/><rect x="22" y="26" width="46" height="62" rx="9" fill="#3fb67a"/><rect x="22" y="26" width="46" height="10" rx="5" fill="#8fe0b3"/>`,
+ball:`<circle cx="50" cy="52" r="36" fill="#fff" stroke="#4a2f35" stroke-width="4"/><path d="M50 36L62 45L58 60H42L38 45Z" fill="#4a2f35"/><path d="M50 36V18M62 45L82 40M58 60L70 78M42 60L30 78M38 45L18 40" stroke="#4a2f35" stroke-width="3"/>`,
+hat:`<path d="M22 66Q22 28 50 28Q78 28 78 66Z" fill="#ff6b6b"/><path d="M8 66H92Q92 76 50 76Q8 76 8 66Z" fill="#e05252"/><circle cx="50" cy="26" r="6" fill="#ffd166"/>`,
+apple:`<path d="M50 30Q30 20 20 42Q14 70 34 86Q44 92 50 86Q56 92 66 86Q86 70 80 42Q70 20 50 30Z" fill="#e63946"/><path d="M50 30Q50 18 58 12" stroke="#7a4a2a" stroke-width="5" fill="none"/><path d="M54 22Q70 12 74 24Q62 30 54 22Z" fill="#4c9a2a"/><ellipse cx="34" cy="46" rx="6" ry="10" fill="#fff" opacity=".4"/>`,
+banana:`<path d="M14 40Q24 84 74 80Q90 76 88 66Q60 74 42 58Q30 46 26 30Z" fill="#ffd23f"/><path d="M24 30L30 26" stroke="#7a4a2a" stroke-width="6"/><path d="M42 58Q60 72 86 68" stroke="#e6b800" stroke-width="3" fill="none"/>`,
+carrot:`<path d="M30 34L76 58Q80 66 72 70L22 50Q16 40 30 34Z" transform="rotate(30 50 50)" fill="#ff8c2b"/><path d="M22 30Q14 14 26 12Q30 22 32 26Q34 10 44 14Q40 24 36 30" fill="#4c9a2a"/>`,
+cucumber:`<rect x="12" y="38" width="76" height="26" rx="13" transform="rotate(-25 50 51)" fill="#4c9a2a"/><g fill="#8fd16a"><circle cx="34" cy="56" r="2.5"/><circle cx="50" cy="48" r="2.5"/><circle cx="66" cy="40" r="2.5"/></g>`,
+milk:`<path d="M30 30L40 16H60L70 30V88H30Z" fill="#fff" stroke="#2f7fd1" stroke-width="4"/><rect x="30" y="46" width="40" height="24" fill="#6fb3ff"/><text x="50" y="64" font-size="14" text-anchor="middle" fill="#fff" font-family="Noto Sans SC" font-weight="700">牛奶</text>`,
+egg:`<ellipse cx="50" cy="54" rx="26" ry="34" fill="#fff4dc" stroke="#e8c48a" stroke-width="3"/><ellipse cx="40" cy="42" rx="6" ry="10" fill="#fff" opacity=".8"/>`,
+paper:`<path d="M24 14H62L78 30V86H24Z" fill="#fff" stroke="#9aa5b1" stroke-width="3"/><path d="M62 14V30H78" fill="#e6ebf0"/><path d="M34 44H68M34 56H68M34 68H58" stroke="#9aa5b1" stroke-width="4"/>`,
+bottle:`<rect x="42" y="8" width="16" height="12" rx="3" fill="#2f7fd1"/><path d="M40 20H60V30Q72 36 72 48V86Q72 92 64 92H36Q28 92 28 86V48Q28 36 40 30Z" fill="#cfeaff" stroke="#6fb3ff" stroke-width="3"/><rect x="28" y="54" width="44" height="16" fill="#6fb3ff"/>`,
+peel:`<path d="M50 30Q40 60 18 80Q34 80 48 60Q50 76 44 90Q58 80 56 58Q66 76 84 80Q62 60 54 30Z" fill="#ffd23f" stroke="#c9a400" stroke-width="2"/><rect x="47" y="18" width="8" height="14" rx="3" fill="#7a4a2a"/>`,
+tomato:`<circle cx="50" cy="56" r="32" fill="#ff4d3d"/><path d="M50 26L44 16M50 26L58 16M50 26L36 28M50 26L64 28" stroke="#4c9a2a" stroke-width="6" stroke-linecap="round"/><ellipse cx="38" cy="46" rx="7" ry="10" fill="#fff" opacity=".35"/>`,
+water:`<path d="M30 22H66L72 34V86Q72 90 66 90H34Q28 90 28 86V34Z" fill="#dff3ff" stroke="#6fb3ff" stroke-width="4"/><path d="M72 40Q88 44 86 60Q84 70 72 70" stroke="#6fb3ff" stroke-width="5" fill="none"/><path d="M30 52H70V86H30Z" fill="#8fd3f4"/><path d="M28 22L18 16" stroke="#6fb3ff" stroke-width="5"/>`,
+scallion:`<path d="M20 84L70 22M30 86L80 30M40 88L86 42" stroke="#4c9a2a" stroke-width="7" stroke-linecap="round"/><path d="M14 80L26 88M24 82L36 90M34 84L46 92" stroke="#f0f0e0" stroke-width="9" stroke-linecap="round"/>`,
+greens:`<path d="M50 90Q30 70 26 40Q30 14 46 20Q50 50 50 90Z" fill="#4caf50"/><path d="M50 90Q70 70 74 40Q70 14 54 20Q50 50 50 90Z" fill="#6cc56c"/><path d="M50 90Q46 50 50 18" stroke="#e8f5d6" stroke-width="8" stroke-linecap="round"/>`,
+salt:`<rect x="30" y="30" width="40" height="60" rx="10" fill="#fff" stroke="#9aa5b1" stroke-width="4"/><path d="M30 34Q30 16 50 16Q70 16 70 34Z" fill="#9aa5b1"/><g fill="#fff"><circle cx="44" cy="24" r="2"/><circle cx="56" cy="24" r="2"/></g><text x="50" y="70" font-size="20" text-anchor="middle" fill="#9aa5b1" font-family="Noto Sans SC" font-weight="700">盐</text>`,
+dish:`<ellipse cx="50" cy="66" rx="44" ry="18" fill="#fff" stroke="#d6dde4" stroke-width="3"/><path d="M22 62Q30 40 46 46Q56 36 66 44Q80 42 78 62Z" fill="#4caf50"/><g fill="#ff8c2b"><rect x="38" y="50" width="12" height="6" rx="2" transform="rotate(-20 44 53)"/><rect x="58" y="52" width="12" height="6" rx="2" transform="rotate(15 64 55)"/></g>`,
+soup:`<path d="M12 46H88Q86 86 50 88Q14 86 12 46Z" fill="#fff" stroke="#d6dde4" stroke-width="3"/><ellipse cx="50" cy="46" rx="38" ry="10" fill="#ff8a65"/><path d="M30 46Q40 40 48 46T66 46" stroke="#ffd23f" stroke-width="4" fill="none"/><path d="M36 30Q32 22 38 14M52 30Q48 22 54 14" stroke="#c8d0d8" stroke-width="3" fill="none"/>`,
+peach:`<path d="M50 92L50 56M50 70L28 40M50 62L74 30" stroke="#8b5a3c" stroke-width="5" stroke-linecap="round"/><g fill="#ff9ebb"><circle cx="28" cy="38" r="10"/><circle cx="74" cy="28" r="10"/><circle cx="50" cy="44" r="9"/><circle cx="62" cy="52" r="8"/><circle cx="36" cy="56" r="7"/></g><g fill="#ffd166"><circle cx="28" cy="38" r="3"/><circle cx="74" cy="28" r="3"/><circle cx="50" cy="44" r="3"/></g>`,
+redenv:`<rect x="24" y="12" width="52" height="78" rx="6" fill="#e63946"/><path d="M24 18Q50 44 76 18" fill="#c1121f"/><circle cx="50" cy="56" r="13" fill="#ffc93c"/><text x="50" y="62" font-size="16" text-anchor="middle" fill="#c1121f" font-family="Noto Sans SC" font-weight="900">福</text>`,
+couplet:`<rect x="14" y="8" width="26" height="84" rx="3" fill="#e63946"/><rect x="60" y="8" width="26" height="84" rx="3" fill="#e63946"/><g fill="#ffc93c" font-family="Noto Sans SC" font-weight="900" font-size="17" text-anchor="middle"><text x="27" y="30">春</text><text x="27" y="52">回</text><text x="27" y="74">地</text><text x="73" y="30">福</text><text x="73" y="52">满</text><text x="73" y="74">门</text></g>`,
+lantern:`<path d="M50 4V16" stroke="#c9a400" stroke-width="4"/><rect x="34" y="14" width="32" height="8" rx="3" fill="#ffc93c"/><ellipse cx="50" cy="50" rx="34" ry="30" fill="#e63946"/><path d="M50 20V80M32 26Q22 50 32 74M68 26Q78 50 68 74" stroke="#c1121f" stroke-width="3" fill="none"/><rect x="34" y="78" width="32" height="8" rx="3" fill="#ffc93c"/><path d="M42 86V98M50 86V100M58 86V98" stroke="#ffc93c" stroke-width="3"/>`,
+kumquat:`<path d="M30 70H70L64 94H36Z" fill="#e63946"/><rect x="26" y="66" width="48" height="8" rx="3" fill="#c1121f"/><rect x="47" y="44" width="6" height="24" fill="#7a4a2a"/><circle cx="50" cy="34" r="28" fill="#4c9a2a"/><g fill="#ff9f1c"><circle cx="34" cy="28" r="5"/><circle cx="56" cy="18" r="5"/><circle cx="64" cy="38" r="5"/><circle cx="42" cy="46" r="5"/><circle cx="50" cy="32" r="5"/><circle cx="70" cy="24" r="4"/></g>`,
+chung:`<rect x="16" y="20" width="68" height="68" rx="6" fill="#4c9a2a"/><path d="M16 38H84M16 70H84M34 20V88M66 20V88" stroke="#dce9b8" stroke-width="5"/><rect x="16" y="20" width="68" height="68" rx="6" fill="none" stroke="#2f6b1a" stroke-width="3"/>`,
+tray5:`<ellipse cx="50" cy="78" rx="44" ry="12" fill="#ffc93c"/><ellipse cx="50" cy="74" rx="40" ry="9" fill="#e8a317"/><circle cx="34" cy="60" r="13" fill="#ff9f1c"/><circle cx="64" cy="60" r="13" fill="#4caf50"/><circle cx="50" cy="48" r="13" fill="#e63946"/><path d="M28 70Q50 30 76 64" stroke="#ffd23f" stroke-width="9" fill="none" stroke-linecap="round"/>`,
+melon:`<ellipse cx="50" cy="56" rx="38" ry="32" fill="#3c8d2f"/><path d="M24 34Q30 56 24 80M40 26Q46 56 40 86M60 26Q54 56 60 86M76 34Q70 56 76 80" stroke="#1f5c1a" stroke-width="4" fill="none"/><path d="M50 24Q48 16 54 12" stroke="#7a4a2a" stroke-width="4" fill="none"/>`,
+candy:`<path d="M16 34L32 46L16 58Z" fill="#ff6b9a"/><path d="M84 34L68 46L84 58Z" fill="#ff6b9a"/><ellipse cx="50" cy="46" rx="20" ry="15" fill="#ffd166"/><path d="M38 36L46 56M50 32L58 58" stroke="#ff6b9a" stroke-width="4"/><path d="M20 70L32 78L20 86ZM80 70L68 78L80 86Z" fill="#6fb3ff"/><ellipse cx="50" cy="78" rx="18" ry="11" fill="#a77bff"/>`,
+mum:`<path d="M30 70H70L64 94H36Z" fill="#c1121f"/><rect x="26" y="66" width="48" height="8" rx="3" fill="#e63946"/><g fill="#ffc93c"><circle cx="32" cy="42" r="14"/><circle cx="68" cy="42" r="14"/><circle cx="50" cy="30" r="15"/><circle cx="50" cy="54" r="14"/></g><g fill="#f4a300"><circle cx="32" cy="42" r="5"/><circle cx="68" cy="42" r="5"/><circle cx="50" cy="30" r="5"/><circle cx="50" cy="54" r="5"/></g>`
+};
+const ico = (k, attrs="") => `<svg viewBox="0 0 100 100" ${attrs}>${I[k]}</svg>`;
+
+/* ================= DATA ================= */
+// verbs
+const V = {"放在":"fàng zài","放进":"fàng jìn","挂在":"guà zài","贴在":"tiē zài","插在":"chā zài","倒进":"dào jìn","打进":"dǎ jìn","撒在":"sǎ zài","扔进":"rēng jìn"};
+const L = {"上":"shang","下":"xià","里":"li","后":"hòu","两边":"liǎngbiān","旁边":"pángbiān"};
+// spot: id:[noun, nounPy, loc, x,y,w,h, labelY?]
+const SCENES = [
+{ id:"room", zh:"整理房间", vi:"Dọn phòng", icon:"bear", bg:"#fff4da",
+  items:{bag:["书包","shūbāo"],book:["课本","kèběn"],pencil:["铅笔盒","qiānbǐhé"],clothes:["衣服","yīfu"],shoes:["鞋子","xiézi"],bear:["小熊","xiǎoxióng"],cup:["水杯","shuǐbēi"],ball:["足球","zúqiú"],hat:["帽子","màozi"]},
+  spots:{chair:["椅子","yǐzi","上",1180,520,130,95],shelf:["书架","shūjià","上",740,255,170,100],drawer:["抽屉","chōuti","里",1420,548,150,70,640],ward:["衣柜","yīguì","里",1068,215,102,300],under:["床","chuáng","下",300,640,360,90],bed:["床","chuáng","上",300,450,360,110],desk:["桌子","zhuōzi","上",1310,425,170,95],door:["门","mén","后",30,560,210,140],wall:["墙","qiáng","上",320,170,260,110]},
+  tasks:[["bag","放在","chair","Hãy đặt cặp sách lên ghế."],["book","放在","shelf","Hãy đặt sách giáo khoa lên giá sách."],["pencil","放进","drawer","Hãy cất hộp bút vào ngăn kéo."],["clothes","放进","ward","Hãy cất quần áo vào tủ."],["shoes","放在","under","Hãy để giày dưới gầm giường."],["bear","放在","bed","Hãy đặt gấu bông lên giường."],["cup","放在","desk","Hãy đặt cốc nước lên bàn."],["ball","放在","door","Hãy để quả bóng sau cánh cửa."],["hat","挂在","wall","Hãy treo mũ lên tường."]]},
+{ id:"sort", zh:"物品分类", vi:"Phân loại đồ vật", icon:"apple", bg:"#fff6e5",
+  items:{apple:["苹果","píngguǒ"],banana:["香蕉","xiāngjiāo"],carrot:["胡萝卜","húluóbo"],cucumber:["黄瓜","huánggua"],milk:["牛奶","niúnǎi"],egg:["鸡蛋","jīdàn"],paper:["废纸","fèizhǐ"],bottle:["塑料瓶","sùliàopíng"],peel:["香蕉皮","xiāngjiāopí"]},
+  spots:{fruit:["水果篮","shuǐguǒ lán","里",140,430,300,130],veg:["蔬菜篮","shūcài lán","里",510,430,340,130],fridge:["冰箱","bīngxiāng","里",950,190,180,300],pbin:["纸类回收箱","zhǐlèi huíshōuxiāng","里",1165,520,140,190,760],sbin:["塑料回收箱","sùliào huíshōuxiāng","里",1312,520,140,190,830],tbin:["垃圾桶","lājītǒng","里",1460,520,125,190,760]},
+  tasks:[["apple","放进","fruit","Hãy cho quả táo vào giỏ hoa quả."],["banana","放进","fruit","Hãy cho quả chuối vào giỏ hoa quả."],["carrot","放进","veg","Hãy cho cà rốt vào giỏ rau."],["cucumber","放进","veg","Hãy cho dưa chuột vào giỏ rau."],["milk","放进","fridge","Hãy cất sữa vào tủ lạnh."],["egg","放进","fridge","Hãy cất trứng vào tủ lạnh."],["paper","放进","pbin","Hãy bỏ giấy vụn vào thùng tái chế giấy."],["bottle","放进","sbin","Hãy bỏ chai nhựa vào thùng tái chế nhựa."],["peel","扔进","tbin","Hãy vứt vỏ chuối vào thùng rác."]]},
+{ id:"cook", zh:"厨房做饭", vi:"Nấu canh trứng cà chua & xào rau", icon:"tomato", bg:"#fff7ec", ordered:true,
+  items:{tomato:["番茄","fānqié"],egg:["鸡蛋","jīdàn"],water:["水","shuǐ"],scallion:["葱花","cōnghuā"],greens:["青菜","qīngcài"],carrot:["胡萝卜","húluóbo"],salt:["盐","yán"],dish:["炒好的菜","chǎohǎo de cài"],soup:["汤碗","tāngwǎn"]},
+  spots:{board:["菜板","càibǎn","上",90,445,250,110],bowl:["碗","wǎn","里",370,430,170,130],pot:["汤锅","tāngguō","里",615,420,210,125,560],top:["汤","tāng","上",615,300,210,105],wok:["炒锅","chǎoguō","里",870,415,240,120,560],plate:["盘子","pánzi","里",1195,440,190,110],table:["饭桌","fànzhuō","上",1380,640,210,110]},
+  tasks:[["tomato","放在","board","Hãy đặt cà chua lên thớt."],["egg","打进","bowl","Hãy đập trứng vào bát."],["water","倒进","pot","Hãy đổ nước vào nồi canh."],["tomato","放进","pot","Hãy cho cà chua vào nồi canh."],["egg","倒进","pot","Hãy đổ trứng vào nồi canh."],["scallion","撒在","top","Hãy rắc hành lá lên canh."],["greens","放进","wok","Hãy cho rau cải vào chảo."],["carrot","放进","wok","Hãy cho cà rốt vào chảo."],["salt","放进","wok","Hãy cho muối vào chảo."],["dish","放在","plate","Hãy bày rau xào ra đĩa."],["soup","放在","table","Hãy đặt bát canh lên bàn ăn."]]},
+{ id:"tet", zh:"越南春节", vi:"Tết Việt Nam", icon:"peach", bg:"#ffe9ef",
+  items:{peach:["桃花","táohuā"],redenv:["红包","hóngbāo"],couplet:["对联","duìlián"],lantern:["灯笼","dēnglong"],kumquat:["金橘树","jīnjúshù"],chung:["粽子","zòngzi"],tray5:["五果盘","wǔguǒpán"],melon:["西瓜","xīguā"],candy:["糖果","tángguǒ"],mum:["菊花","júhuā"]},
+  spots:{vase:["花瓶","huāpíng","里",1150,450,100,150],tree:["桃树","táoshù","上",40,190,260,200],door2:["门","mén","两边",530,330,80,380],eave:["屋檐","wūyán","下",360,275,150,140,330],gate:["门口","ménkǒu","旁边",995,600,130,180],table:["桌子","zhuōzi","上",1345,495,130,105],tea:["茶几","chájī","上",320,560,200,90],under:["桌子","zhuōzi","下",1360,625,200,115],cbox:["糖果盒","tángguǒhé","里",1480,520,105,80,470],step:["台阶","táijiē","上",330,770,240,80]},
+  tasks:[["peach","插在","vase","Hãy cắm hoa đào vào bình."],["redenv","挂在","tree","Hãy treo bao lì xì lên cây đào."],["couplet","贴在","door2","Hãy dán câu đối hai bên cửa."],["lantern","挂在","eave","Hãy treo đèn lồng dưới mái hiên."],["kumquat","放在","gate","Hãy đặt cây quất bên cạnh cửa ra vào."],["chung","放在","table","Hãy đặt bánh chưng lên bàn."],["tray5","放在","tea","Hãy đặt mâm ngũ quả lên bàn nước."],["melon","放在","under","Hãy để quả dưa hấu dưới gầm bàn."],["candy","放进","cbox","Hãy cho kẹo vào hộp mứt kẹo."],["mum","放在","step","Hãy đặt chậu cúc lên bậc thềm."]],
+  notes:{chung:"粽子 ở đây là bánh chưng vuông của Việt Nam.",tray5:"五果盘 = mâm ngũ quả ngày Tết."}}
+];
+
+/* ================= SCENE ART (viewBox 1600x900) ================= */
+const floorPlanks = (y, c1, c2) => `<rect x="0" y="${y}" width="1600" height="${900-y}" fill="${c1}"/>` + Array.from({length:6},(_,i)=>`<path d="M0 ${y+30+i*42}H1600" stroke="${c2}" stroke-width="3"/>`).join("");
+const ART = {
+room:()=>`
+<rect width="1600" height="650" fill="#fff4da"/><rect y="600" width="1600" height="50" fill="#ffe7bd"/>
+${floorPlanks(650,"#edbe82","#dca86c")}
+<ellipse cx="820" cy="800" rx="330" ry="60" fill="#8fd3f4" opacity=".55"/>
+<rect x="1320" y="100" width="230" height="240" rx="10" fill="#fff"/><rect x="1334" y="114" width="202" height="212" fill="#bde7fa"/><path d="M1435 114V326M1334 220H1536" stroke="#fff" stroke-width="10"/><path d="M1300 92H1570" stroke="#c98b52" stroke-width="10" stroke-linecap="round"/><path d="M1300 96Q1290 220 1320 350L1350 350Q1330 220 1340 96Z" fill="#ffb3c6"/><path d="M1570 96Q1580 220 1550 350L1520 350Q1540 220 1530 96Z" fill="#ffb3c6"/>
+<rect x="40" y="150" width="190" height="570" rx="8" fill="#d9a066"/><rect x="60" y="175" width="150" height="230" rx="8" fill="#e8b67c"/><rect x="60" y="430" width="150" height="250" rx="8" fill="#e8b67c"/><circle cx="200" cy="450" r="11" fill="#ffd166"/><path d="M40 150L28 160V730L40 720Z" fill="#b97f45"/>
+<rect x="330" y="230" width="240" height="26" rx="8" fill="#c98b52"/><g fill="#8b5a3c"><circle cx="380" cy="268" r="9"/><circle cx="450" cy="268" r="9"/><circle cx="520" cy="268" r="9"/></g>
+<rect x="250" y="430" width="44" height="300" rx="10" fill="#c98b52"/><rect x="660" y="520" width="40" height="210" rx="10" fill="#c98b52"/>
+<rect x="280" y="640" width="400" height="70" fill="#b98550" opacity=".55"/>
+<rect x="276" y="545" width="404" height="80" rx="16" fill="#fff"/><rect x="400" y="530" width="285" height="100" rx="18" fill="#5bc0eb"/><rect x="400" y="560" width="285" height="10" fill="#3aa5d6"/><rect x="292" y="510" width="110" height="50" rx="20" fill="#ffe7a8"/>
+<rect x="730" y="250" width="190" height="470" rx="8" fill="#d9a066"/><rect x="744" y="262" width="162" height="446" fill="#b97f45"/><g fill="#d9a066"><rect x="744" y="360" width="162" height="12"/><rect x="744" y="470" width="162" height="12"/><rect x="744" y="580" width="162" height="12"/></g>
+<g><rect x="756" y="390" width="22" height="80" fill="#e63946"/><rect x="780" y="400" width="20" height="70" fill="#2f7fd1"/><rect x="802" y="385" width="24" height="85" fill="#3fb67a"/><rect x="756" y="505" width="26" height="75" fill="#ffd166"/><rect x="784" y="500" width="22" height="80" fill="#a77bff"/><rect x="852" y="610" width="40" height="40" rx="20" fill="#3fb67a"/></g>
+<rect x="950" y="180" width="230" height="540" rx="10" fill="#f2d2a9"/><rect x="962" y="194" width="100" height="512" rx="6" fill="#f7dfbd"/><rect x="1066" y="194" width="104" height="512" fill="#8a5a3a"/><path d="M1066 240H1170" stroke="#d6dde4" stroke-width="6"/><circle cx="1050" cy="450" r="8" fill="#c98b52"/><path d="M1170 194L1210 210V690L1170 706Z" fill="#f7dfbd"/>
+<rect x="1205" y="470" width="20" height="200" rx="6" fill="#c98b52"/><rect x="1190" y="600" width="110" height="20" rx="8" fill="#c98b52"/><rect x="1198" y="620" width="14" height="100" fill="#b97f45"/><rect x="1284" y="620" width="14" height="100" fill="#b97f45"/>
+<rect x="1300" y="520" width="290" height="26" rx="8" fill="#c98b52"/><rect x="1310" y="546" width="18" height="190" fill="#b97f45"/><rect x="1564" y="546" width="18" height="190" fill="#b97f45"/><rect x="1420" y="546" width="150" height="72" rx="6" fill="#d9a066"/><rect x="1470" y="578" width="50" height="10" rx="5" fill="#8b5a3c"/>
+<path d="M1530 520V470L1560 440" stroke="#4a2f35" stroke-width="6" fill="none"/><path d="M1540 420L1590 440L1570 470Z" fill="#ffd166"/>`,
+sort:()=>`
+<rect width="1600" height="620" fill="#fff6e5"/>${floorPlanks(620,"#f0c48e","#e0ae74")}
+<rect x="180" y="70" width="380" height="250" rx="12" fill="#fff"/><rect x="196" y="86" width="348" height="218" fill="#c8f0d0"/><circle cx="470" cy="150" r="34" fill="#ffd166"/><path d="M196 260Q300 190 400 250T544 230V304H196Z" fill="#7dd181"/><path d="M370 86V304M196 195H544" stroke="#fff" stroke-width="10"/>
+<rect x="640" y="140" width="220" height="150" rx="8" fill="#fff" stroke="#d9a066" stroke-width="10"/><path d="M650 270L720 200L770 250L800 220L850 270Z" fill="#7dd181"/><circle cx="810" cy="180" r="18" fill="#ffa552"/>
+<rect x="90" y="560" width="820" height="32" rx="10" fill="#c98b52"/><rect x="120" y="592" width="26" height="230" fill="#b97f45"/><rect x="854" y="592" width="26" height="230" fill="#b97f45"/>
+<path d="M150 480Q150 450 290 450Q430 450 430 480L410 560H170Z" fill="#e0a85a"/><path d="M170 500H420M178 530H412" stroke="#b97f45" stroke-width="6"/><path d="M180 470Q290 360 400 470" stroke="#b97f45" stroke-width="10" fill="none"/>
+<path d="M520 470H840L810 560H550Z" fill="#7dd181"/><g stroke="#4caf50" stroke-width="6"><path d="M560 480V550M600 480V555M640 480V555M680 480V555M720 480V555M760 480V555M800 480V550"/></g><rect x="512" y="460" width="336" height="18" rx="9" fill="#4caf50"/>
+<rect x="940" y="170" width="200" height="620" rx="20" fill="#eaf6fb" stroke="#bcdbe8" stroke-width="6"/><path d="M940 500H1140" stroke="#bcdbe8" stroke-width="6"/><rect x="1110" y="250" width="12" height="100" rx="6" fill="#9aa5b1"/><rect x="1110" y="540" width="12" height="90" rx="6" fill="#9aa5b1"/>
+<path d="M1170 540H1300L1288 800H1182Z" fill="#2f7fd1"/><rect x="1160" y="522" width="150" height="26" rx="8" fill="#4da3ff"/><g transform="translate(1198 600) scale(.75)">${I.paper}</g>
+<path d="M1317 540H1447L1435 800H1329Z" fill="#ffc93c"/><rect x="1307" y="522" width="150" height="26" rx="8" fill="#ffd96b"/><g transform="translate(1345 600) scale(.75)">${I.bottle}</g>
+<path d="M1465 540H1585L1574 800H1476Z" fill="#9aa5b1"/><rect x="1456" y="522" width="138" height="26" rx="8" fill="#b9c2cc"/><path d="M1505 620H1545L1540 690H1510Z" fill="#fff" opacity=".7"/>`,
+cook:()=>`
+<rect width="1600" height="560" fill="#fff7ec"/><g stroke="#f3e2cc" stroke-width="3">${Array.from({length:10},(_,i)=>`<path d="M0 ${i*56}H1600"/>`).join("")}${Array.from({length:21},(_,i)=>`<path d="M${i*80} 0V560"/>`).join("")}</g>
+<rect x="70" y="70" width="360" height="270" rx="12" fill="#fff"/><rect x="86" y="86" width="328" height="238" fill="#c8f0d0"/><circle cx="160" cy="150" r="30" fill="#ffd166"/><path d="M86 280Q200 210 300 260T414 240V324H86Z" fill="#7dd181"/><path d="M250 86V324M86 205H414" stroke="#fff" stroke-width="10"/>
+<rect x="1050" y="180" width="480" height="18" rx="6" fill="#c98b52"/><g fill="#fff"><path d="M1080 180Q1080 140 1120 140Q1160 140 1160 180Z" fill="#8fd3f4"/><rect x="1190" y="120" width="40" height="60" rx="8" fill="#ff8a65"/><rect x="1250" y="130" width="40" height="50" rx="8" fill="#ffd166"/><ellipse cx="1400" cy="172" rx="60" ry="10"/><ellipse cx="1400" cy="160" rx="60" ry="10"/></g>
+<rect y="560" width="1600" height="44" fill="#e9b97a"/><rect y="604" width="1600" height="296" fill="#8fc9b5"/><g fill="#7ab9a4">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${20+i*200}" y="630" width="180" height="240" rx="10"/>`).join("")}</g><g fill="#c98b52">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${90+i*200}" y="650" width="40" height="10" rx="5"/>`).join("")}</g>
+<rect x="90" y="520" width="250" height="40" rx="10" fill="#d9a066"/><circle cx="315" cy="540" r="8" fill="#b97f45"/>
+<path d="M375 480H535Q530 560 455 560Q380 560 375 480Z" fill="#e8f6fb" stroke="#bcdbe8" stroke-width="5"/>
+<rect x="580" y="535" width="560" height="25" rx="8" fill="#9aa5b1"/><g fill="#5c6b7a"><ellipse cx="720" cy="535" rx="80" ry="10"/><ellipse cx="990" cy="535" rx="80" ry="10"/></g><g fill="#4a2f35"><circle cx="640" cy="548" r="7"/><circle cx="1080" cy="548" r="7"/></g>
+<rect x="630" y="430" width="180" height="105" rx="18" fill="#3fb6a8"/><rect x="620" y="420" width="200" height="22" rx="10" fill="#2f9d90"/><rect x="595" y="445" width="30" height="16" rx="6" fill="#2f9d90"/><rect x="815" y="445" width="30" height="16" rx="6" fill="#2f9d90"/>
+<path d="M880 500Q995 560 1110 500" stroke="#3c3c46" stroke-width="22" fill="#4a4a55"/><rect x="1105" y="492" width="110" height="16" rx="8" fill="#8b5a3c"/>
+<ellipse cx="1290" cy="540" rx="90" ry="20" fill="#fff" stroke="#d6dde4" stroke-width="4"/>
+<rect x="1370" y="740" width="230" height="24" rx="8" fill="#d9a066"/><rect x="1390" y="764" width="16" height="136" fill="#b97f45"/><rect x="1564" y="764" width="16" height="136" fill="#b97f45"/>`,
+tet:()=>`
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3ec"/><stop offset="1" stop-color="#fff4e0"/></linearGradient></defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<rect x="300" y="270" width="1000" height="530" fill="#f3d7a7"/><rect x="300" y="700" width="1000" height="100" fill="#d9b98a"/>
+<path d="M160 60H1440L1600 270H0Z" fill="#a9533b"/><g stroke="#8a3f2b" stroke-width="5">${Array.from({length:6},(_,i)=>`<path d="M${150-i*28} ${80+i*32}H${1450+i*28}"/>`).join("")}</g><g stroke="#c0674c" stroke-width="3">${Array.from({length:30},(_,i)=>`<path d="M${180+i*42} 64L${i*55} 268"/>`).join("")}</g>
+<path d="M140 60Q120 40 150 36M1460 60Q1480 40 1450 36" stroke="#a9533b" stroke-width="14" fill="none" stroke-linecap="round"/>
+<rect y="262" width="1600" height="22" fill="#6e3b26"/>
+<rect x="270" y="284" width="36" height="520" fill="#8b4a2b"/><rect x="1294" y="284" width="36" height="520" fill="#8b4a2b"/>
+<rect x="610" y="320" width="380" height="440" rx="6" fill="#7a3e22"/><rect x="622" y="332" width="174" height="428" fill="#b5652f"/><rect x="804" y="332" width="174" height="428" fill="#b5652f"/><g stroke="#9a5226" stroke-width="5">${[660,710,760,850,900,950].map(x=>`<path d="M${x} 340V750"/>`).join("")}</g><g fill="#ffc93c"><circle cx="786" cy="560" r="10"/><circle cx="814" cy="560" r="10"/></g>
+<rect x="330" y="640" width="190" height="16" rx="6" fill="#8b4a2b"/><rect x="345" y="656" width="12" height="70" fill="#6e3b26"/><rect x="493" y="656" width="12" height="70" fill="#6e3b26"/>
+<rect x="1345" y="600" width="240" height="22" rx="6" fill="#a0522d"/><rect x="1360" y="622" width="14" height="140" fill="#7a3e22"/><rect x="1556" y="622" width="14" height="140" fill="#7a3e22"/>
+<rect x="1490" y="562" width="84" height="38" rx="8" fill="#e63946"/><rect x="1484" y="552" width="96" height="14" rx="6" fill="#c1121f"/>
+<path d="M1170 600H1232L1222 700H1180Z" fill="#2f7fd1"/><ellipse cx="1201" cy="600" rx="34" ry="8" fill="#4da3ff"/><rect x="1160" y="700" width="82" height="16" rx="5" fill="#8b4a2b"/>
+<rect x="250" y="800" width="1100" height="34" fill="#cdb89c"/><rect x="200" y="834" width="1200" height="66" fill="#b8a184"/>
+<path d="M160 860V480Q150 380 200 300M160 560Q90 480 60 420M170 520Q240 460 290 430M180 420Q140 350 120 280" stroke="#7a4a2a" stroke-width="22" fill="none" stroke-linecap="round"/>
+<g fill="#ff9ebb">${[[60,240],[110,200],[170,190],[230,220],[280,270],[60,330],[120,300],[200,280],[250,340],[90,400],[160,360],[300,400],[40,420],[220,410]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${30+(x%3)*6}"/>`).join("")}</g>
+<g fill="#ffc6d6">${[[90,230],[190,210],[260,300],[80,360],[180,330],[280,420]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="14"/>`).join("")}</g>
+<g fill="#ffd166">${[[70,250],[150,220],[230,250],[110,330],[210,370],[60,410],[270,380]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4"/>`).join("")}</g>
+<g transform="translate(1380 790) scale(1.2)">${I.mum}</g><g transform="translate(1460 780) scale(1.1)">${I.mum}</g>`
+};
+// stacked spots (no icon; scene layer by item instead)
+const LAYER = {
+  "cook:pot": {water:`<ellipse cx="720" cy="436" rx="92" ry="14" fill="#bfe6f5"/><path d="M690 410Q680 390 692 372M730 410Q720 390 732 372M770 410Q760 390 772 372" stroke="#e6ecf2" stroke-width="5" fill="none"/>`,
+               tomato:`<g fill="#ff4d3d"><circle cx="690" cy="436" r="10"/><circle cx="725" cy="440" r="11"/><circle cx="760" cy="434" r="10"/></g><ellipse cx="720" cy="436" rx="92" ry="14" fill="#ff8a65" opacity=".55"/>`,
+               egg:`<path d="M650 436Q680 424 705 438T760 434T795 436" stroke="#ffd23f" stroke-width="7" fill="none" stroke-linecap="round"/>`},
+  "cook:top": {scallion:`<g fill="#4caf50"><circle cx="680" cy="432" r="4"/><circle cx="702" cy="440" r="4"/><circle cx="740" cy="430" r="4"/><circle cx="765" cy="440" r="4"/><circle cx="720" cy="436" r="4"/></g>`},
+  "cook:wok": {greens:`<path d="M915 505Q960 470 1000 500Q1040 470 1080 505Q1000 525 915 505Z" fill="#4caf50"/>`,
+               carrot:`<g fill="#ff8c2b"><rect x="950" y="492" width="22" height="9" rx="3"/><rect x="1010" y="488" width="22" height="9" rx="3" transform="rotate(20 1021 492)"/><rect x="1045" y="496" width="20" height="8" rx="3"/></g>`,
+               salt:`<g fill="#fff"><circle cx="970" cy="488" r="3"/><circle cx="1000" cy="482" r="3"/><circle cx="1030" cy="486" r="3"/><circle cx="1060" cy="490" r="3"/></g>`},
+  "tet:door2": {couplet:`<rect x="548" y="340" width="56" height="390" rx="4" fill="#e63946"/><rect x="996" y="340" width="56" height="390" rx="4" fill="#e63946"/><g fill="#ffc93c" font-family="Noto Sans SC" font-weight="900" font-size="40" text-anchor="middle">${"春回大地".split("").map((c,i)=>`<text x="576" y="${400+i*88}">${c}</text>`).join("")}${"福满人间".split("").map((c,i)=>`<text x="1024" y="${400+i*88}">${c}</text>`).join("")}</g>`}
+};
+
+/* ================= STATE ================= */
+const KEY = "bazi-prefs";
+let P = {py:true, vi:true, hide:false, auto:true, snd:true, shuf:false, mode:1, scene:0};
+try{ Object.assign(P, JSON.parse(localStorage.getItem(KEY)) || {}); }catch(e){}
+const saveP = () => { try{ localStorage.setItem(KEY, JSON.stringify(P)); }catch(e){} };
+let S, order = [], ti = 0, placed = {}, retries = 0, sel = null, busy = false;
+let built = [], chips = [], revealed = false;
+
+const spotLabel = sp => sp[0] + sp[2];
+const spotPy = sp => sp[1] + " " + L[sp[2]];
+function sentence(t){
+  const [it, v, sp] = [S.items[t[0]], t[1], S.spots[t[2]]];
+  return { zh:`请把${it[0]}${v}${sp[0]}${sp[2]}。`,
+    html:`请<span class="ba">把</span><span class="si">${esc(it[0])}</span>${esc(v)}<span class="pl">${esc(sp[0]+sp[2])}</span>。`,
+    py:`Qǐng bǎ ${it[1]} ${V[v]} ${sp[1]} ${L[sp[2]]}.`, vi:t[3],
+    parts:[["请","qǐng"],["把","bǎ"],[it[0],it[1]],[v,V[v]],[sp[0],sp[1]],[sp[2],L[sp[2]]]] };
+}
+
+/* ================= SOUND ================= */
+let ac;
+function tone(f,t,d,type,v,f2){ try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume();
+  const o=ac.createOscillator(), g=ac.createGain(), t0=ac.currentTime+t; o.type=type; o.frequency.setValueAtTime(f,t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t0+d);
+  g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(v,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+d+.02);}catch(e){} }
+const SFX = { pick:()=>tone(600,0,.07,"sine",.1,800), ok:()=>{tone(659,0,.12,"triangle",.16);tone(988,.09,.22,"triangle",.16);},
+  no:()=>{tone(300,0,.16,"triangle",.1,240);}, win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.09,.3,"triangle",.14)) };
+const sfx = n => { if(P.snd) SFX[n](); };
+function speak(t){ if(!P.snd || !window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang="zh-CN"; u.rate=.85; speechSynthesis.speak(u);}catch(e){} }
+
+/* ================= RENDER ================= */
+const stage = $("stage"), sceneSvg = $("scene"), spotsEl = $("spots"), itemsEl = $("items");
+function drawTabs(){
+  $("sceneTabs").innerHTML = SCENES.map((s,i) => `<button class="sc" data-i="${i}" aria-pressed="${i===P.scene}">${ico(s.icon)}<span><b>${s.zh}</b><small>${s.vi}</small></span></button>`).join("");
+}
+function drawScene(){
+  let placedSvg = "";
+  for(const [itm, spId] of Object.entries(placed)){
+    const lay = LAYER[S.id+":"+spId];
+    if(lay){ continue; }
+    const sp = S.spots[spId], sz = Math.min(sp[5], sp[6]) * .9;
+    placedSvg += `<svg x="${sp[3]+(sp[5]-sz)/2}" y="${sp[4]+(sp[6]-sz)/2}" width="${sz}" height="${sz}" viewBox="0 0 100 100">${I[itm]}</svg>`;
+  }
+  // layers: draw in task order for stacked spots
+  let layerSvg = "";
+  S.tasks.forEach(t => { const lay = LAYER[S.id+":"+t[2]]; if(lay && placed[t[0]]===t[2] && lay[t[0]]) layerSvg += lay[t[0]]; });
+  // items that left a stacked spot keep their layer (tomato/egg moved into pot) handled since placed holds latest
+  sceneSvg.innerHTML = ART[S.id]() + layerSvg + placedSvg;
+}
+function drawSpots(){
+  spotsEl.innerHTML = Object.entries(S.spots).map(([id,sp]) => {
+    const ly = (sp[7] ?? (sp[4]+sp[6]));
+    const tagTop = ((ly - sp[4]) / sp[6] * 100);
+    return `<div class="spot" data-s="${id}" style="left:${sp[3]/16}%;top:${sp[4]/9}%;width:${sp[5]/16}%;height:${sp[6]/9}%"><span class="tag" style="top:calc(${tagTop}% - 1.4em)">${esc(spotLabel(sp))}${P.py?`<small>${esc(spotPy(sp))}</small>`:""}</span></div>`;
+  }).join("");
+  stage.classList.toggle("hide", P.hide);
+}
+function remainingFor(itm){ return order.slice(ti).some(k => S.tasks[k][0]===itm); }
+function drawItems(){
+  const keys = Object.keys(S.items);
+  itemsEl.innerHTML = (itemsEl.dataset.order ? itemsEl.dataset.order.split(",") : keys).map(k => {
+    const it = S.items[k], done = !remainingFor(k);
+    return `<div class="it${done?" done":""}${sel===k?" sel":""}" data-k="${k}" tabindex="${done?-1:0}" role="button" aria-label="${esc(it[0])}">${ico(k)}<b>${esc(it[0])}</b><small>${P.py?esc(it[1]):""}</small></div>`;
+  }).join("");
+}
+function drawCard(){
+  const t = S.tasks[order[ti]];
+  $("cProg").textContent = `${Math.min(ti+1,order.length)} / ${order.length}`;
+  if(!t){ return; }
+  const s = sentence(t);
+  $("cNum").textContent = `Câu ${ti+1}`;
+  const hideSent = P.mode===2 && !revealed;
+  $("cZh").innerHTML = hideSent ? "Xem hành động, rồi ghép câu bên dưới" : s.html;
+  $("cZh").style.fontSize = hideSent ? "clamp(16px,2.2vw,26px)" : "";
+  $("cPy").textContent = (!hideSent && P.py) ? s.py : "";
+  $("cVi").textContent = (!hideSent && P.vi) ? s.vi : "";
+  $("cSpk").hidden = hideSent;
+}
+function toggles(){
+  [["tPy","py"],["tVi","vi"],["tHide","hide"],["tAuto","auto"],["tSnd","snd"],["tShuf","shuf"]].forEach(([b,k]) => $(b).setAttribute("aria-pressed", !!P[k]));
+  $("m1").setAttribute("aria-pressed", P.mode===1); $("m2").setAttribute("aria-pressed", P.mode===2);
+}
+
+/* ================= FLOW ================= */
+function loadScene(i){
+  P.scene = i; saveP(); S = SCENES[i];
+  order = [...S.tasks.keys()]; if(P.shuf && !S.ordered) shuffle(order);
+  ti = 0; placed = {}; retries = 0; sel = null; busy = false; delete itemsEl.dataset.order;
+  stage.querySelectorAll(".fly").forEach(n => n.remove());
+  stage.style.background = S.bg;
+  drawTabs(); drawScene(); drawSpots(); drawItems(); startTask();
+}
+function startTask(){
+  revealed = false; built = []; sel = null; $("bCheck").textContent = "✓ Kiểm tra";
+  if(ti >= order.length) return finish();
+  drawCard(); drawItems();
+  $("items").hidden = P.mode===2; $("build").hidden = P.mode===1;
+  $("bShuf").hidden = P.mode===2;
+  $("hint").textContent = P.mode===1 ? "Kéo đồ vật vào đúng chỗ trong tranh, hoặc chạm đồ vật rồi chạm chỗ." : "Xem đồ vật bay tới đâu, rồi bấm các thẻ theo đúng thứ tự câu.";
+  const s = sentence(S.tasks[order[ti]]);
+  if(P.mode===1){ if(P.auto) setTimeout(() => speak(s.zh), 250); }
+  else { chips = shuffle(s.parts.map((p,i) => ({p,i}))); drawBuild(); playAction(); }
+}
+function correctPlace(t){
+  placed[t[0]] = t[2];
+  drawScene();
+  const sp = spotsEl.querySelector(`[data-s="${t[2]}"]`); sp.classList.remove("ok"); void sp.offsetWidth; sp.classList.add("ok");
+}
+function attemptDrop(itm, spId){
+  const t = S.tasks[order[ti]];
+  if(!t) return;
+  const ok = itm===t[0] && spId===t[2];
+  const spEl = spotsEl.querySelector(`[data-s="${spId}"]`);
+  if(ok){
+    sfx("ok"); correctPlace(t); ti++; sel = null;
+    setTimeout(startTask, 650);
+  } else {
+    retries++; sfx("no");
+    if(spEl){ spEl.classList.remove("no"); void spEl.offsetWidth; spEl.classList.add("no"); }
+    const el = itemsEl.querySelector(`[data-k="${itm}"]`); if(el){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+  }
+}
+function finish(){
+  const stars = retries===0 ? 3 : retries<=3 ? 2 : 1;
+  $("resStars").textContent = "★".repeat(stars) + "☆".repeat(3-stars);
+  $("resT").textContent = stars===3 ? "太棒了！" : "完成挑战！";
+  $("resTxt").textContent = `${order.length}/${order.length} câu hoàn thành · ${retries} lần thử lại`;
+  $("rNext").textContent = P.scene < SCENES.length-1 ? "Bối cảnh tiếp →" : "Về bối cảnh đầu →";
+  $("cZh").textContent = "完成！"; $("cPy").textContent = ""; $("cVi").textContent = ""; $("cNum").textContent = "Xong";
+  sfx("win"); confetti();
+  setTimeout(() => $("resOv").classList.add("show"), 700);
+}
+function confetti(){
+  const cols = S.id==="tet" ? ["#ff9ebb","#ffc6d6","#ff7aa2"] : ["#ff7a59","#ffd166","#1f9d8b","#2f7fd1","#ff9ebb"];
+  $("fx").innerHTML = Array.from({length:60}, (_,i) => `<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()-.5)*200}px;animation-delay:${Math.random()*.8}s;${S.id==="tet"?"border-radius:10px 0 10px 0;":""}"></i>`).join("");
+  setTimeout(() => $("fx").innerHTML = "", 3600);
+}
+
+/* ================= MODE 1: drag & tap ================= */
+let drag = null;
+function spotAt(clientX, clientY){
+  const r = stage.getBoundingClientRect();
+  const x = (clientX - r.left) / r.width * 1600, y = (clientY - r.top) / r.height * 900;
+  let best = null, bd = 1e9;
+  for(const [id, sp] of Object.entries(S.spots)){
+    const mx = sp[5]*.12, my = sp[6]*.12;
+    if(x >= sp[3]-mx && x <= sp[3]+sp[5]+mx && y >= sp[4]-my && y <= sp[4]+sp[6]+my){
+      const d = Math.hypot(x-(sp[3]+sp[5]/2), y-(sp[4]+sp[6]/2)); if(d < bd){ bd = d; best = id; }
+    }
+  }
+  return best;
+}
+itemsEl.addEventListener("pointerdown", e => {
+  const el = e.target.closest(".it"); if(!el || el.classList.contains("done") || P.mode!==1 || busy) return;
+  e.preventDefault();
+  drag = {k:el.dataset.k, x0:e.clientX, y0:e.clientY, moved:false, el, id:e.pointerId};
+  el.setPointerCapture(e.pointerId);
+});
+itemsEl.addEventListener("pointermove", e => {
+  if(!drag || e.pointerId!==drag.id) return;
+  if(!drag.moved && Math.hypot(e.clientX-drag.x0, e.clientY-drag.y0) > 8){
+    drag.moved = true;
+    drag.g = document.createElement("div"); drag.g.className = "ghost"; drag.g.innerHTML = ico(drag.k);
+    document.body.appendChild(drag.g); sfx("pick");
+  }
+  if(drag.moved){
+    drag.g.style.left = (e.clientX-42)+"px"; drag.g.style.top = (e.clientY-42)+"px";
+    const s = spotAt(e.clientX, e.clientY);
+    spotsEl.querySelectorAll(".spot").forEach(n => n.classList.toggle("hot", n.dataset.s===s));
+  }
+});
+function endDrag(e){
+  if(!drag || e.pointerId!==drag.id) return;
+  const d = drag; drag = null;
+  spotsEl.querySelectorAll(".hot").forEach(n => n.classList.remove("hot"));
+  if(d.moved){ d.g.remove(); const s = spotAt(e.clientX, e.clientY); if(s && e.type==="pointerup") attemptDrop(d.k, s); }
+  else { sel = sel===d.k ? null : d.k; sfx("pick"); drawItems(); }
+}
+itemsEl.addEventListener("pointerup", endDrag);
+itemsEl.addEventListener("pointercancel", endDrag);
+itemsEl.addEventListener("keydown", e => { const el = e.target.closest(".it"); if(el && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); sel = el.dataset.k; drawItems(); itemsEl.querySelector(`[data-k="${sel}"]`)?.focus(); } });
+spotsEl.addEventListener("click", e => {
+  if(P.mode!==1 || !sel) return;
+  const s = spotAt(e.clientX, e.clientY);
+  if(s) attemptDrop(sel, s);
+});
+
+/* ================= MODE 2: watch & build ================= */
+function playAction(){
+  const t = S.tasks[order[ti]]; if(!t) return;
+  busy = true;
+  delete placed[t[0]]; drawScene();
+  const sp = S.spots[t[2]], r = stage.getBoundingClientRect();
+  const sz = Math.min(sp[5], sp[6]) * .9 / 1600 * r.width;
+  const f = document.createElement("div"); f.className = "fly"; f.innerHTML = ico(t[0]);
+  f.style.width = f.style.height = sz + "px"; f.style.left = (r.width/2 - sz/2) + "px"; f.style.top = (r.height - sz) + "px"; f.style.transform = "scale(1.6)";
+  stage.appendChild(f);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    f.style.left = ((sp[3] + sp[5]/2) / 1600 * r.width - sz/2) + "px";
+    f.style.top = ((sp[4] + sp[6]/2) / 900 * r.height - sz/2) + "px";
+    f.style.transform = "scale(1)";
+  }));
+  const sc = S, at = ti;
+  setTimeout(() => { f.remove(); if(S!==sc || ti!==at) return; correctPlace(t); sfx("pick"); busy = false; }, 1000);
+}
+function drawBuild(){
+  const pyOn = P.py;
+  $("ans").className = "ans";
+  $("ans").innerHTML = built.length ? built.map((j,n) => `<button class="chip" data-n="${n}">${esc(chips[j].p[0])}${pyOn?`<small>${esc(chips[j].p[1])}</small>`:""}</button>`).join("") : `<span style="color:var(--soft);font-weight:700;align-self:center">Bấm các thẻ bên dưới theo đúng thứ tự</span>`;
+  $("pool").innerHTML = chips.map((c,j) => `<button class="chip${built.includes(j)?" used":""}" data-j="${j}">${esc(c.p[0])}${pyOn?`<small>${esc(c.p[1])}</small>`:""}</button>`).join("");
+}
+$("pool").addEventListener("click", e => { const c = e.target.closest(".chip"); if(!c || revealed) return; const j = +c.dataset.j; if(built.includes(j)) return; built.push(j); sfx("pick"); drawBuild(); });
+$("ans").addEventListener("click", e => { const c = e.target.closest(".chip"); if(!c || revealed) return; built.splice(+c.dataset.n, 1); drawBuild(); });
+$("bUndo").addEventListener("click", () => { if(revealed) return; built.pop(); drawBuild(); });
+$("bReplay").addEventListener("click", () => { if(!busy) playAction(); });
+function reveal(good){
+  revealed = true; drawCard();
+  const s = sentence(S.tasks[order[ti]]);
+  speak(s.zh);
+  if(good){ $("ans").classList.add("good"); sfx("ok"); }
+}
+$("bCheck").addEventListener("click", () => {
+  if(revealed){ ti++; startTask(); return; }
+  if(built.length < chips.length){ $("ans").classList.remove("bad"); void $("ans").offsetWidth; $("ans").classList.add("bad"); return; }
+  const ok = built.every((j,n) => chips[j].p[0] === sentence(S.tasks[order[ti]]).parts[n][0]);
+  if(ok){ reveal(true); $("bCheck").textContent = "Câu tiếp →"; }
+  else { retries++; sfx("no"); $("ans").classList.remove("bad"); void $("ans").offsetWidth; $("ans").classList.add("bad"); }
+});
+$("bShow").addEventListener("click", () => {
+  if(revealed) return;
+  const parts = sentence(S.tasks[order[ti]]).parts;
+  const used = new Set(); built = parts.map(p => { const j = chips.findIndex((c,jj) => c.p[0]===p[0] && !used.has(jj)); used.add(j); return j; });
+  retries++; drawBuild(); reveal(false); $("bCheck").textContent = "Câu tiếp →";
+});
+
+/* ================= CONTROLS ================= */
+$("sceneTabs").addEventListener("click", e => { const b = e.target.closest(".sc"); if(b) loadScene(+b.dataset.i); });
+$("m1").addEventListener("click", () => { P.mode = 1; saveP(); toggles(); loadScene(P.scene); });
+$("m2").addEventListener("click", () => { P.mode = 2; saveP(); toggles(); loadScene(P.scene); });
+const tg = (b,k,fn) => $(b).addEventListener("click", () => { P[k] = !P[k]; saveP(); toggles(); fn && fn(); });
+tg("tPy","py", () => { drawSpots(); drawItems(); drawCard(); if(P.mode===2) drawBuild(); });
+tg("tVi","vi", drawCard);
+tg("tHide","hide", drawSpots);
+tg("tAuto","auto");
+tg("tSnd","snd", () => P.snd && sfx("ok"));
+tg("tShuf","shuf", () => loadScene(P.scene));
+$("tFull").addEventListener("click", async () => { try{ if(document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }catch(e){} });
+$("cSpk").addEventListener("click", () => { const t = S.tasks[order[ti]]; if(t) speak(sentence(t).zh); });
+$("bShuf").addEventListener("click", () => { itemsEl.dataset.order = shuffle(Object.keys(S.items)).join(","); drawItems(); });
+$("bRestart").addEventListener("click", () => loadScene(P.scene));
+$("bNext").addEventListener("click", () => { if(busy) return; if(ti < order.length){ const t = S.tasks[order[ti]]; correctPlace(t); ti++; startTask(); } });
+$("rAgain").addEventListener("click", () => { $("resOv").classList.remove("show"); loadScene(P.scene); });
+$("rNext").addEventListener("click", () => { $("resOv").classList.remove("show"); loadScene((P.scene+1) % SCENES.length); });
+toggles(); loadScene(Math.min(P.scene|0, SCENES.length-1));
+}
+</script>
+</body>
+</html>
