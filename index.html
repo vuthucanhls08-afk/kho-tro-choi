@@ -4,153 +4,180 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kho trò chơi tiếng Trung – quaivatmini</title>
-<meta name="description" content="Kho trò chơi tiếng Trung cho học sinh tiểu học, THCS, THPT: ôn từ vựng, pinyin, HSK qua các game lớp học vui nhộn. 中文课堂游戏。">
-<meta property="og:title" content="Kho trò chơi tiếng Trung – quaivatmini">
-<meta property="og:description" content="Trò chơi ôn tiếng Trung cho lớp học: chiếu máy chiếu hoặc chơi trên điện thoại.">
+<meta name="description" content="Kho trò chơi tiếng Trung cho lớp học: ôn tập hỏi đáp, sắp xếp câu, ngữ pháp. Chiếu máy chiếu hoặc chơi trên điện thoại. 中文课堂游戏。">
 <meta name="robots" content="index, follow">
-<meta name="claude:search" content="Trang chủ tập hợp các trò chơi ôn tiếng Trung cho học sinh. Mỗi trò chơi là một thẻ màu có tên bài, cấp học và dạng game; bấm vào để mở chơi. Có ô tìm kiếm và bộ lọc theo cấp học. Phong cách dễ thương, màu sáng, có linh vật quái vật nhỏ.">
+<meta name="claude:search" content="Trang chủ tập hợp các trò chơi ôn tiếng Trung cho lớp học. Mỗi trò chơi là một thẻ có hình minh họa, cách chơi, thời gian và trình độ; lọc theo loại game, tìm kiếm và ghim game hay dùng. Phong cách kem be dễ thương với linh vật quái vật nhỏ.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f7f0e6;--sun:#efe2d0;--teal:#7fa894;--pink:#c9737e;--ink:#4a2f35;--card:#fffdf9;--soft:#8a6a70}
+:root{color-scheme:light;--bg:#f7f0e6;--band:#efe2d0;--ink:#4a2f35;--card:#fffdf9;--soft:#8a6a70;--line:#eadccb;--pink:#c9737e;--teal:#5e8a73}
 :root,:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Baloo 2","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
-h1,h2{line-height:1.05;margin:0}
-.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
-button,input,select{font:inherit}
+h1,h2,h3{line-height:1.1;margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:0 18px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.hero{background:var(--sun);padding:28px 0 36px;position:relative;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center}
-.brand{display:inline-flex;align-items:center;gap:8px;background:var(--card);border-radius:99px;padding:4px 14px 4px 6px;font-weight:700;font-size:15px}
-.brand i{width:26px;height:26px;border-radius:50%;background:var(--teal);display:block}
-.hero h1{font-size:clamp(34px,6vw,54px);font-weight:800;margin:14px 0 8px}
-.hero h1 span{font-family:"Noto Sans SC",sans-serif;font-size:.62em;display:block;margin-top:6px;color:var(--soft)}
-.hero p{margin:0;max-width:34em;font-size:17px}
-.mascot{width:100%;max-width:340px;justify-self:center;animation:bob 3s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px)}}
-@media(max-width:640px){.hero .wrap{grid-template-columns:1fr}.mascot{max-width:200px;order:-1}}
+.hero{background:var(--band)}
+.hero .wrap{display:flex;align-items:center;gap:18px;padding-top:18px;padding-bottom:18px}
+.mascot{width:92px;flex:none}
+.hero h1{font:800 clamp(26px,4vw,38px)/1.1 "Baloo 2",sans-serif}
+.hero h1 span{font:700 .62em "Noto Sans SC",sans-serif;color:var(--soft);margin-left:8px}
+.hero p{margin:4px 0 0;color:var(--soft);font-weight:600}
+.tip{margin-left:auto;background:var(--card);border-radius:16px;padding:10px 14px;max-width:300px;font-size:14px;font-weight:600;color:var(--soft)}
+.tip b{color:var(--ink)}
+@media(max-width:760px){.tip{display:none}.mascot{width:64px}}
 </style>
 <header class="hero">
   <div class="wrap">
-    <div>
-      <div class="brand"><i></i>quaivatmini</div>
-      <h1>Kho trò chơi tiếng Trung<span>一起玩，一起学！</span></h1>
-      <p>Chọn một trò chơi để mở và chơi cùng cả lớp trên máy chiếu hoặc điện thoại.</p>
-    </div>
-    <svg class="mascot" viewBox="0 0 240 220" role="img" aria-label="Quái vật nhỏ dễ thương">
-      <ellipse cx="120" cy="205" rx="70" ry="9" fill="#000" opacity=".12"/>
+    <svg class="mascot" viewBox="0 0 240 220" role="img" aria-label="Linh vật quaivatmini">
       <path d="M60 70 L48 30 L80 58Z M180 70 L192 30 L160 58Z" fill="#d48d95"/>
       <path d="M40 120 Q40 50 120 50 Q200 50 200 120 L200 175 Q200 200 175 200 L65 200 Q40 200 40 175Z" fill="#a1c2b1"/>
       <ellipse cx="120" cy="150" rx="48" ry="38" fill="#d9ebe1"/>
       <circle cx="92" cy="105" r="20" fill="#fff"/><circle cx="148" cy="105" r="20" fill="#fff"/>
       <circle cx="96" cy="108" r="9" fill="#4a2f35"/><circle cx="144" cy="108" r="9" fill="#4a2f35"/>
-      <circle cx="99" cy="104" r="3" fill="#fff"/><circle cx="147" cy="104" r="3" fill="#fff"/>
-      <circle cx="70" cy="132" r="9" fill="#e6a6ac" opacity=".9"/><circle cx="170" cy="132" r="9" fill="#e6a6ac" opacity=".9"/>
+      <circle cx="70" cy="132" r="9" fill="#e6a6ac"/><circle cx="170" cy="132" r="9" fill="#e6a6ac"/>
       <path d="M104 132 Q120 148 136 132" stroke="#4a2f35" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M112 136 L116 144 L120 136Z M124 136 L128 144 L132 136Z" fill="#fff"/>
-      <path d="M40 140 Q18 130 22 112" stroke="#a1c2b1" stroke-width="14" fill="none" stroke-linecap="round"/>
-      <path d="M200 140 Q222 130 218 112" stroke="#a1c2b1" stroke-width="14" fill="none" stroke-linecap="round"/>
-      <text x="120" y="168" text-anchor="middle" font-family="Noto Sans SC,sans-serif" font-weight="700" font-size="26" fill="#4a2f35">玩</text>
+      <text x="120" y="172" text-anchor="middle" font-family="Noto Sans SC,sans-serif" font-weight="700" font-size="26" fill="#4a2f35">玩</text>
     </svg>
+    <div>
+      <h1>Kho trò chơi tiếng Trung<span>一起玩，一起学！</span></h1>
+      <p>quaivatmini · Chọn một game để chơi cùng cả lớp</p>
+    </div>
+    <div class="tip"><b>Mẹo khi chiếu lớp:</b> mở game rồi bấm nút Toàn màn hình hoặc phím F11 để chữ to và rõ hơn.</div>
   </div>
 </header>
 
 <style>
-.bar{padding:22px 0 8px}
-.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar{position:sticky;top:0;z-index:5;background:rgba(247,240,230,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:12px;padding-bottom:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--teal);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--teal);color:#fff}
-.search{flex:1 1 220px;min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--soft);background:var(--card);color:var(--ink);font-size:16px}
+.chip{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.chip i{font-style:normal;color:var(--soft);margin-left:4px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip[aria-pressed=true] i{color:#e9d8cf}
+.search{flex:1 1 220px;position:relative}
+.search input{width:100%;min-height:44px;padding:0 16px 0 42px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-size:16px}
+@media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px}.chip{flex:none}.art{height:96px}.art .g{font-size:52px}}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px}
 </style>
-<section class="bar">
+<nav class="bar" aria-label="Lọc trò chơi">
   <div class="wrap">
     <div class="chips" id="chips"></div>
-    <input class="search" id="q" type="search" placeholder="Tìm theo tên bài, từ vựng…" aria-label="Tìm trò chơi">
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="#8a6a70" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Tìm game: 把, sắp xếp câu, cá mập…" aria-label="Tìm trò chơi"></label>
   </div>
-</section>
+</nav>
 
 <style>
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:12px 0 40px}
-.card{display:flex;flex-direction:column;gap:8px;background:var(--card);border-radius:22px;padding:18px;text-decoration:none;color:var(--ink);box-shadow:0 6px 0 rgba(43,29,58,.12);transition:transform .15s}
-.card:hover{transform:translateY(-4px)}
-.card .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font:700 28px "Noto Sans SC",sans-serif;color:#fff}
-.card h2{font-size:21px}
-.card .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;font-weight:700}
-.card .meta span{background:var(--bg);padding:2px 10px;border-radius:99px}
-.card p{margin:0;color:var(--soft);font-size:15px}
-.card .go{margin-top:auto;font-weight:800;color:var(--pink)}
-.empty{grid-column:1/-1;background:var(--card);border:3px dashed var(--teal);border-radius:22px;padding:28px;text-align:center}
-.empty h2{font-size:26px;margin-bottom:6px}
-.empty p{margin:0 auto;max-width:36em;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px;padding:20px 0 40px}
+.card{background:var(--card);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 18px rgba(74,47,53,.08);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(74,47,53,.14)}
+.art{position:relative;height:120px;display:grid;place-items:center;overflow:hidden}
+.art .g{font:900 64px "Noto Sans SC",sans-serif;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.12);position:relative}
+.art span{position:absolute;border-radius:50%;background:rgba(255,255,255,.22)}
+.badge{position:absolute;left:12px;top:12px;background:#fff;color:var(--pink);font:800 13px "Baloo 2";padding:1px 10px;border-radius:99px}
+.pin{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);display:grid;place-items:center}
+.pin svg{width:22px;height:22px}
+.pin[aria-pressed=true] svg{fill:#f4b740;stroke:#e0a02a}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body h2{font:800 22px "Noto Sans SC",sans-serif}
+.body .vi{font-weight:700;color:var(--soft);font-size:15px;margin-top:-4px}
+.body p{margin:0;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{background:var(--bg);border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;color:var(--soft)}
+.meta span.y{background:#e3efe8;color:#3f6b56}
+.play{margin-top:auto;min-height:48px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px}
+.play:hover{background:var(--pink)}
+.empty{grid-column:1/-1;background:var(--card);border:3px dashed var(--line);border-radius:22px;padding:28px;text-align:center}
+.empty h2{font-size:24px;margin-bottom:6px}
+.empty p{margin:0 auto 12px;max-width:34em;color:var(--soft)}
+.empty button{min-height:44px;padding:0 18px;border-radius:99px;border:0;background:var(--ink);color:#fff;font-weight:800}
+.sec{font:800 15px "Baloo 2";color:var(--soft);margin:22px 0 -8px}
 </style>
 <main class="wrap">
-  <div class="grid" id="grid"></div>
+  <div id="out"></div>
 </main>
 
 <style>
-footer{background:#a1c2b1;color:#2f5443;padding:18px 0}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-weight:700}
-.wm{position:fixed;right:12px;bottom:10px;font:700 14px "Noto Sans SC",sans-serif;opacity:.55;pointer-events:none;color:var(--ink)}
+footer{background:var(--band);padding:18px 0}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-weight:700;color:var(--soft)}
+.wm{position:fixed;right:12px;bottom:10px;font:700 14px "Noto Sans SC";opacity:.5;pointer-events:none}
 </style>
-<footer><div class="wrap"><span>quaivatmini · Kho trò chơi</span><span id="count"></span></div></footer>
+<footer><div class="wrap"><span>quaivatmini · Kho trò chơi tiếng Trung</span><span id="count"></span></div></footer>
 <div class="wm">淑英所属</div>
 
 <script>
 {
-  // Mỗi trò chơi mới: thêm 1 dòng vào đây
-  // {title, level:"Tiểu học|THCS|THPT|Người đi làm", type, note, url, icon, color}
-  const games = [
-    {title:"谁被咬到", level:"Mọi cấp", type:"Cá mập cắn răng", note:"12–15 răng, mỗi răng 1 câu hỏi. Có ô bị cắn, suýt cắn, may mắn, xáo lại mỗi ván.", url:"games/ca-map-can.html", icon:"咬", color:"#7fa894"},
-    {title:"方块游戏", level:"Mọi cấp", type:"Ghép khối thành câu", note:"Khối chữ rơi xuống, điều khiển vào đúng ô để ghép thành câu hoàn chỉnh. Có pinyin, đọc câu.", url:"games/fang-kuai.html", icon:"块", color:"#c9737e"},
-    {title:"小火车", level:"Mọi cấp", type:"Sắp xếp trật tự câu", note:"Xếp các từ lên toa theo đúng thứ tự, đúng là tàu kéo còi xuất phát. Chủ đề mùa xuân.", url:"games/xiao-huoche.html", icon:"车", color:"#8fbf9a"},
-    {title:"把字句情景游戏", level:"Mọi cấp", type:"Câu chữ 把 · 4 bối cảnh", note:"Đọc câu rồi kéo đồ vật vào đúng chỗ, hoặc xem hành động rồi ghép câu. Dọn phòng, phân loại, nấu canh, Tết Việt.", url:"games/ba-zi-ju.html", icon:"把", color:"#e63946"}
+  // Mỗi game mới: thêm 1 dòng (mới nhất để trên cùng)
+  const GAMES = [
+    {id:"ba", zh:"把字句情景游戏", vi:"Tình huống câu chữ 把", type:"Ngữ pháp", how:"Đọc câu rồi kéo đồ vật vào đúng chỗ, hoặc xem hành động rồi ghép câu. 4 bối cảnh: dọn phòng, phân loại, nấu canh, Tết Việt.", time:"15–20 phút", level:"HSK 2–3", edit:false, isNew:true, glyph:"把", color:"#e07a6f", url:"games/ba-zi-ju.html"},
+    {id:"train", zh:"小火车", vi:"Đoàn tàu nhỏ", type:"Sắp xếp câu", how:"Xếp các từ lên toa theo đúng thứ tự, đúng là tàu kéo còi xuất phát. Chọn được kiểu tàu và màu tàu.", time:"10 phút", level:"Mọi cấp", edit:true, glyph:"车", color:"#8fbf9a", url:"games/xiao-huoche.html"},
+    {id:"block", zh:"方块游戏", vi:"Xếp khối ghép câu", type:"Sắp xếp câu", how:"Khối chữ rơi xuống, điều khiển vào đúng ô để ghép thành câu. Hàng dưới chỉ hiện 2–3 từ gợi ý.", time:"10 phút", level:"Mọi cấp", edit:true, glyph:"块", color:"#d48d95", url:"games/fang-kuai.html"},
+    {id:"shark", zh:"谁被咬到", vi:"Ai bị cá mập cắn?", type:"Ôn tập hỏi đáp", how:"Học sinh chọn răng cá mập, trả lời câu hỏi. Có ô bị cắn, suýt cắn và may mắn, xáo lại mỗi ván.", time:"10–15 phút", level:"Mọi cấp", edit:true, glyph:"咬", color:"#7fa894", url:"games/ca-map-can.html"}
   ];
-
-  const levels = ["Tất cả","Tiểu học","THCS","THPT","Người đi làm"];
-  let cur = "Tất cả";
+  const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const chips = document.getElementById("chips");
-  const grid = document.getElementById("grid");
-  const q = document.getElementById("q");
+  const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
+  let pins = [];
+  try{ pins = JSON.parse(localStorage.getItem("hub-pins")) || []; }catch(e){}
+  const savePins = () => { try{ localStorage.setItem("hub-pins", JSON.stringify(pins)); }catch(e){} };
+  const types = ["Tất cả", ...new Set(GAMES.map(g => g.type))];
+  let cur = "Tất cả";
 
   function drawChips(){
-    chips.innerHTML = levels.map(l => `<button class="chip" aria-pressed="${l===cur}" data-l="${esc(l)}">${esc(l)}</button>`).join("");
+    $("chips").innerHTML = types.map(t => {
+      const n = t==="Tất cả" ? GAMES.length : GAMES.filter(g => g.type===t).length;
+      return `<button class="chip" aria-pressed="${t===cur}" data-t="${esc(t)}">${esc(t)}<i>${n}</i></button>`;
+    }).join("");
+  }
+  const STAR = `<svg viewBox="0 0 24 24" fill="none" stroke="#8a6a70" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>`;
+  function card(g){
+    const pinned = pins.includes(g.id);
+    return `<article class="card">
+      <div class="art" style="background:${g.color}">
+        <span style="width:90px;height:90px;left:-20px;top:-30px"></span><span style="width:60px;height:60px;right:30px;bottom:-20px"></span>
+        ${g.isNew ? `<b class="badge">Mới</b>` : ""}
+        <div class="g">${esc(g.glyph)}</div>
+        <button class="pin" data-id="${g.id}" aria-pressed="${pinned}" aria-label="${pinned?"Bỏ ghim":"Ghim"} ${esc(g.zh)}" title="${pinned?"Bỏ ghim":"Ghim lên đầu"}">${STAR}</button>
+      </div>
+      <div class="body">
+        <h2>${esc(g.zh)}</h2>
+        <div class="vi">${esc(g.vi)}</div>
+        <p>${esc(g.how)}</p>
+        <div class="meta"><span>${esc(g.type)}</span><span>${esc(g.time)}</span><span>${esc(g.level)}</span>${g.edit ? `<span class="y">Tự soạn câu được</span>` : ""}</div>
+        <a class="play" href="${esc(g.url)}">Chơi ngay →</a>
+      </div>
+    </article>`;
   }
   function draw(){
-    const t = q.value.trim().toLowerCase();
-    const list = games.filter(g => (cur==="Tất cả" || g.level===cur || g.level==="Mọi cấp") &&
-      (!t || [g.title,g.type,g.note,g.level].join(" ").toLowerCase().includes(t)));
-    document.getElementById("count").textContent = games.length + " trò chơi";
-    if(!games.length){
-      grid.innerHTML = `<div class="empty"><h2>Kho đang trống, chờ trò chơi đầu tiên!</h2><p>Mỗi khi có trò chơi mới, thẻ của nó sẽ hiện ở đây. Bấm vào thẻ là mở game ngay.</p></div>`;
-      return;
-    }
+    const t = norm($("q").value.trim());
+    const list = GAMES.filter(g => (cur==="Tất cả" || g.type===cur) && (!t || norm([g.zh,g.vi,g.type,g.how,g.glyph].join(" ")).includes(t)));
+    $("count").textContent = GAMES.length + " trò chơi";
     if(!list.length){
-      grid.innerHTML = `<div class="empty"><h2>Không tìm thấy trò chơi phù hợp</h2><p>Thử chọn "Tất cả" hoặc đổi từ khóa tìm kiếm.</p></div>`;
+      $("out").innerHTML = `<div class="grid"><div class="empty"><h2>Không tìm thấy game phù hợp</h2><p>Thử từ khóa khác hoặc xem tất cả game.</p><button id="reset">Xem tất cả</button></div></div>`;
       return;
     }
-    grid.innerHTML = list.map(g => `
-      <a class="card" href="${esc(g.url)}">
-        <div class="ic" style="background:${esc(g.color||'#d48d95')}">${esc(g.icon||'玩')}</div>
-        <h2>${esc(g.title)}</h2>
-        <div class="meta"><span>${esc(g.level)}</span><span>${esc(g.type)}</span></div>
-        ${g.note?`<p>${esc(g.note)}</p>`:""}
-        <span class="go">Chơi ngay →</span>
-      </a>`).join("");
+    const pinned = list.filter(g => pins.includes(g.id)), rest = list.filter(g => !pins.includes(g.id));
+    $("out").innerHTML = (pinned.length ? `<h3 class="sec">Đã ghim</h3><div class="grid">${pinned.map(card).join("")}</div>` + (rest.length ? `<h3 class="sec">Các game khác</h3>` : "") : "")
+      + (rest.length ? `<div class="grid">${rest.map(card).join("")}</div>` : "");
   }
-  chips.addEventListener("click", e => {
-    const b = e.target.closest(".chip"); if(!b) return;
-    cur = b.dataset.l; drawChips(); draw();
+  $("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if(!b) return; cur = b.dataset.t; drawChips(); draw(); });
+  $("q").addEventListener("input", draw);
+  $("out").addEventListener("click", e => {
+    if(e.target.closest("#reset")){ cur = "Tất cả"; $("q").value = ""; drawChips(); draw(); return; }
+    const p = e.target.closest(".pin"); if(!p) return;
+    const id = p.dataset.id;
+    pins = pins.includes(id) ? pins.filter(x => x!==id) : [id, ...pins];
+    savePins(); draw();
   });
-  q.addEventListener("input", draw);
   drawChips(); draw();
 }
 </script>
