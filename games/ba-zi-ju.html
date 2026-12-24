@@ -26,56 +26,73 @@ button{font:inherit;color:inherit;cursor:pointer}
 <body>
 
 <style>
-.top{max-width:1320px;margin:0 auto;padding:12px 16px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.top h1{margin:0;font:900 clamp(26px,4vw,40px)/1.05 "Noto Sans SC",sans-serif;color:#b8452f}
+.top{max-width:1320px;margin:0 auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font:900 clamp(24px,3vw,34px)/1.05 "Noto Sans SC",sans-serif;color:#b8452f}
 .top h1 small{display:block;font:700 14px "Baloo 2";color:var(--soft)}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
-.modes{display:flex;justify-content:center;margin:10px auto 0;gap:4px;background:var(--card);border-radius:99px;padding:4px;width:max-content;max-width:calc(100% - 32px);box-shadow:0 3px 0 rgba(74,47,53,.08)}
+.modes{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;background:var(--card);border-radius:99px;padding:4px;box-shadow:0 3px 0 rgba(74,47,53,.08)}
+.optw{position:relative}
+.opts{position:absolute;right:0;top:calc(100% + 8px);z-index:40;background:#fffdf8;border-radius:18px;padding:8px;width:260px;box-shadow:0 12px 30px rgba(74,47,53,.2);display:grid;gap:2px}
+.sw{border:0;background:transparent;text-align:left;border-radius:12px;min-height:44px;padding:0 10px 0 52px;font-weight:700;position:relative}
+.sw:hover{background:#fff3e6}
+.sw::before{content:"";position:absolute;left:10px;top:50%;transform:translateY(-50%);width:32px;height:18px;border-radius:99px;background:#e6d5c3;transition:background .2s}
+.sw::after{content:"";position:absolute;left:12px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:50%;background:#fff;transition:left .2s}
+.sw[aria-pressed=true]::before{background:var(--teal)}
+.sw[aria-pressed=true]::after{left:26px}
 .modes button{border:0;background:transparent;border-radius:99px;padding:6px 16px;font:800 15px "Baloo 2";min-height:42px}
 .modes button span{font-family:"Noto Sans SC";font-size:17px;margin-right:6px}
 .modes button[aria-pressed=true]{background:var(--teal);color:#fff}
 .scenes{max-width:1320px;margin:10px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.sc{border:3px solid transparent;border-radius:18px;background:var(--card);padding:6px 10px;display:flex;align-items:center;gap:10px;text-align:left;box-shadow:0 3px 0 rgba(74,47,53,.1);min-height:60px}
-.sc svg{width:42px;height:42px;flex:none}
-.sc b{display:block;font:800 18px/1.15 "Noto Sans SC"}
+.sc{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:4px 10px;display:flex;align-items:center;gap:10px;text-align:left;min-height:54px;transition:border-color .15s,background .15s}
+.sc:hover{border-color:#ffc7a8}
+.sc svg{width:36px;height:36px;flex:none}
+.sc b{display:block;font:800 17px/1.15 "Noto Sans SC"}
 .sc small{font-weight:700;color:var(--soft);font-size:13px}
 .sc[aria-pressed=true]{border-color:var(--acc);background:#fff1e6}
 @media(max-width:700px){.scenes{grid-template-columns:repeat(2,minmax(0,1fr))}.sc svg{width:32px;height:32px}.sc b{font-size:16px}}
 </style>
 <header class="top">
   <h1>把字句情景游戏<small>Game tình huống câu chữ 把</small></h1>
+  <div class="modes" role="group" aria-label="Chế độ chơi">
+    <button id="m1" aria-pressed="true"><span>句子挑战</span>Đọc câu, làm hành động</button>
+    <button id="m2" aria-pressed="false"><span>看动作说句子</span>Xem hành động, ghép câu</button>
+  </div>
   <div class="tools">
     <a class="b" href="../index.html">← Kho trò chơi</a>
-    <button class="b" id="tPy">Pinyin</button>
-    <button class="b" id="tVi">Tiếng Việt</button>
-    <button class="b" id="tHide">Ẩn vị trí</button>
-    <button class="b" id="tAuto">Tự đọc câu</button>
-    <button class="b" id="tSnd">Âm thanh</button>
-    <button class="b" id="tShuf">Xáo câu</button>
-    <button class="b" id="tFull">Toàn màn hình</button>
+    <div class="optw">
+      <button class="b" id="optBtn" aria-expanded="false" aria-controls="opts">Tùy chọn ▾</button>
+      <div class="opts" id="opts" hidden>
+        <button class="sw" id="tPy">Hiện pinyin</button>
+        <button class="sw" id="tVi">Hiện nghĩa tiếng Việt</button>
+        <button class="sw" id="tHide">Ẩn nhãn vị trí (khó hơn)</button>
+        <button class="sw" id="tAuto">Tự đọc câu mới</button>
+        <button class="sw" id="tSnd">Âm thanh</button>
+        <button class="sw" id="tShuf">Xáo thứ tự câu</button>
+      </div>
+    </div>
+    <button class="b main" id="tFull">Toàn màn hình</button>
   </div>
 </header>
-<div class="modes" role="group" aria-label="Chế độ chơi">
-  <button id="m1" aria-pressed="true"><span>句子挑战</span>Đọc câu, làm hành động</button>
-  <button id="m2" aria-pressed="false"><span>看动作说句子</span>Xem hành động, ghép câu</button>
-</div>
 <nav class="scenes" id="sceneTabs" aria-label="Chọn bối cảnh"></nav>
 
 <style>
-.wrap{max-width:1320px;margin:0 auto;padding:12px 16px 24px}
+.wrap{max-width:1320px;margin:0 auto;padding:14px 16px 28px}
 .stage{position:relative;margin:0 auto;width:min(100%,calc((100svh - 500px) * 16 / 9));min-width:min(100%,560px);user-select:none;-webkit-user-select:none;border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(74,47,53,.15);background:#fff;aspect-ratio:16/9}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .spots{position:absolute;inset:0}
+.tag{pointer-events:none}
 .spot{position:absolute;border-radius:14px;transition:background .15s,box-shadow .15s}
 .spot.hot{background:rgba(255,255,255,.35);box-shadow:0 0 0 3px #ffd166 inset}
 .spot.ok{animation:okp .6s}
 @keyframes okp{40%{background:rgba(108,197,108,.4)}}
 .spot.no{animation:nop .5s}
 @keyframes nop{30%{background:rgba(230,57,70,.3)}}
-.tag{position:absolute;left:50%;transform:translateX(-50%);background:rgba(255,250,240,.95);border:2px solid #f0d3a8;border-radius:12px;padding:0 8px;font:700 clamp(11px,1.45vw,20px)/1.35 "Noto Sans SC";white-space:nowrap;text-align:center;pointer-events:none;box-shadow:0 2px 6px rgba(74,47,53,.15)}
-.tag small{display:block;font:600 clamp(9px,1vw,13px)/1.1 "Baloo 2";color:#5e8a73;padding-bottom:2px}
+.tag{position:absolute;transform:translate(-50%,-50%);background:rgba(255,252,246,.92);border:1.5px solid #f0d3a8;border-radius:10px;padding:0 7px;font:700 clamp(10px,1.2vw,17px)/1.3 "Noto Sans SC";transition:opacity .3s;white-space:nowrap;text-align:center;pointer-events:none;box-shadow:0 2px 6px rgba(74,47,53,.15)}
+.tag small{display:block;font:600 clamp(8px,.85vw,12px)/1.1 "Baloo 2";color:#5e8a73;padding-bottom:2px}
 .hide .tag{display:none}
-.card{position:relative;margin:0 auto 10px;width:min(100%,980px);padding:4px 64px 6px!important;background:rgba(255,252,245,.96);border:3px solid #ffcf8a;border-radius:20px;padding:8px 18px 10px;text-align:center;box-shadow:0 6px 18px rgba(74,47,53,.15);z-index:3}
+.tag.used{opacity:.4}
+.tag.hot{border-color:#ffb703;background:#fff3cf;opacity:1}
+.card{position:relative;margin:0 auto 10px;width:min(100%,980px);padding:4px 64px 6px!important;background:#fffdf8;border:2px solid #ffe0b3;border-radius:20px;padding:8px 18px 10px;text-align:center;box-shadow:0 4px 14px rgba(74,47,53,.08);z-index:3}
 .card .num{position:absolute;left:-3px;top:-14px;background:var(--acc);color:#fff;border-radius:99px;padding:0 12px;font:800 14px/1.8 "Baloo 2"}
 .card .zh{font:700 clamp(20px,3vw,38px)/1.25 "Noto Sans SC"}
 .card .zh .ba{color:var(--red)}.card .zh .si{color:var(--teal)}.card .zh .pl{color:var(--blue)}
@@ -100,8 +117,9 @@ button{font:inherit;color:inherit;cursor:pointer}
   </div>
 
 <style>
-.tray{margin:10px auto 0;max-width:1320px;background:var(--card);border-radius:22px;padding:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 4px 12px rgba(74,47,53,.08)}
-.items{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 600px}
+.tray{margin:14px auto 0;max-width:1320px;background:var(--card);border-radius:22px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 4px 12px rgba(74,47,53,.08)}
+.items{display:flex;gap:10px;flex:1 1 100%;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.items>*{flex:none;scroll-snap-align:start}
 .it{width:clamp(70px,7.4vw,96px);border:2px solid var(--line);border-radius:16px;background:#fffaf2;padding:4px 2px 2px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .it svg{width:70%;aspect-ratio:1;display:block;margin:0 auto}
 .it b{display:block;font:700 clamp(14px,1.4vw,18px)/1.2 "Noto Sans SC"}
@@ -136,7 +154,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       </div>
     </div>
     <div class="side">
-      <p id="hint">Kéo đồ vật vào đúng chỗ trong tranh, hoặc chạm đồ vật rồi chạm chỗ.</p>
+      <p id="hint"></p>
       <button class="b" id="bShuf">Xáo đồ vật</button>
       <button class="b" id="bRestart">Chơi lại</button>
       <button class="b main" id="bNext">Câu tiếp →</button>
@@ -221,19 +239,19 @@ const L = {"上":"shang","下":"xià","里":"li","后":"hòu","两边":"liǎngbi
 const SCENES = [
 { id:"room", zh:"整理房间", vi:"Dọn phòng", icon:"bear", bg:"#fff4da",
   items:{bag:["书包","shūbāo"],book:["课本","kèběn"],pencil:["铅笔盒","qiānbǐhé"],clothes:["衣服","yīfu"],shoes:["鞋子","xiézi"],bear:["小熊","xiǎoxióng"],cup:["水杯","shuǐbēi"],ball:["足球","zúqiú"],hat:["帽子","màozi"]},
-  spots:{chair:["椅子","yǐzi","上",1180,520,130,95],shelf:["书架","shūjià","上",740,255,170,100],drawer:["抽屉","chōuti","里",1420,548,150,70,640],ward:["衣柜","yīguì","里",1068,215,102,300],under:["床","chuáng","下",300,640,360,90],bed:["床","chuáng","上",300,450,360,110],desk:["桌子","zhuōzi","上",1310,425,170,95],door:["门","mén","后",30,560,210,140],wall:["墙","qiáng","上",320,170,260,110]},
+  spots:{chair:["椅子","yǐzi","上",1180,520,130,95,1245,750],shelf:["书架","shūjià","上",740,255,170,100,825,225],drawer:["抽屉","chōuti","里",1420,548,150,70,1495,770],ward:["衣柜","yīguì","里",1068,215,102,300,1065,150],under:["床","chuáng","下",300,640,360,90,480,775],bed:["床","chuáng","上",300,450,360,110,480,400],desk:["桌子","zhuōzi","上",1310,425,170,95,1395,385],door:["门","mén","后",30,560,210,140,135,770],wall:["墙","qiáng","上",320,170,260,110,450,160]},
   tasks:[["bag","放在","chair","Hãy đặt cặp sách lên ghế."],["book","放在","shelf","Hãy đặt sách giáo khoa lên giá sách."],["pencil","放进","drawer","Hãy cất hộp bút vào ngăn kéo."],["clothes","放进","ward","Hãy cất quần áo vào tủ."],["shoes","放在","under","Hãy để giày dưới gầm giường."],["bear","放在","bed","Hãy đặt gấu bông lên giường."],["cup","放在","desk","Hãy đặt cốc nước lên bàn."],["ball","放在","door","Hãy để quả bóng sau cánh cửa."],["hat","挂在","wall","Hãy treo mũ lên tường."]]},
 { id:"sort", zh:"物品分类", vi:"Phân loại đồ vật", icon:"apple", bg:"#fff6e5",
   items:{apple:["苹果","píngguǒ"],banana:["香蕉","xiāngjiāo"],carrot:["胡萝卜","húluóbo"],cucumber:["黄瓜","huánggua"],milk:["牛奶","niúnǎi"],egg:["鸡蛋","jīdàn"],paper:["废纸","fèizhǐ"],bottle:["塑料瓶","sùliàopíng"],peel:["香蕉皮","xiāngjiāopí"]},
-  spots:{fruit:["水果篮","shuǐguǒ lán","里",140,430,300,130],veg:["蔬菜篮","shūcài lán","里",510,430,340,130],fridge:["冰箱","bīngxiāng","里",950,190,180,300],pbin:["纸类回收箱","zhǐlèi huíshōuxiāng","里",1165,520,140,190,760],sbin:["塑料回收箱","sùliào huíshōuxiāng","里",1312,520,140,190,830],tbin:["垃圾桶","lājītǒng","里",1460,520,125,190,760]},
+  spots:{fruit:["水果篮","shuǐguǒ lán","里",140,430,300,130,290,650],veg:["蔬菜篮","shūcài lán","里",510,430,340,130,680,650],fridge:["冰箱","bīngxiāng","里",950,190,180,300,1040,140],pbin:["纸类回收箱","zhǐlèi huíshōuxiāng","里",1165,520,140,190,1255,470],sbin:["塑料回收箱","sùliào huíshōuxiāng","里",1312,520,140,190,1392,400],tbin:["垃圾桶","lājītǒng","里",1460,520,125,190,1522,470]},
   tasks:[["apple","放进","fruit","Hãy cho quả táo vào giỏ hoa quả."],["banana","放进","fruit","Hãy cho quả chuối vào giỏ hoa quả."],["carrot","放进","veg","Hãy cho cà rốt vào giỏ rau."],["cucumber","放进","veg","Hãy cho dưa chuột vào giỏ rau."],["milk","放进","fridge","Hãy cất sữa vào tủ lạnh."],["egg","放进","fridge","Hãy cất trứng vào tủ lạnh."],["paper","放进","pbin","Hãy bỏ giấy vụn vào thùng tái chế giấy."],["bottle","放进","sbin","Hãy bỏ chai nhựa vào thùng tái chế nhựa."],["peel","扔进","tbin","Hãy vứt vỏ chuối vào thùng rác."]]},
 { id:"cook", zh:"厨房做饭", vi:"Nấu canh trứng cà chua & xào rau", icon:"tomato", bg:"#fff7ec", ordered:true,
   items:{tomato:["番茄","fānqié"],egg:["鸡蛋","jīdàn"],water:["水","shuǐ"],scallion:["葱花","cōnghuā"],greens:["青菜","qīngcài"],carrot:["胡萝卜","húluóbo"],salt:["盐","yán"],dish:["炒好的菜","chǎohǎo de cài"],soup:["汤碗","tāngwǎn"]},
-  spots:{board:["菜板","càibǎn","上",90,445,250,110],bowl:["碗","wǎn","里",370,430,170,130],pot:["汤锅","tāngguō","里",615,420,210,125,560],top:["汤","tāng","上",615,300,210,105],wok:["炒锅","chǎoguō","里",870,415,240,120,560],plate:["盘子","pánzi","里",1195,440,190,110],table:["饭桌","fànzhuō","上",1380,640,210,110]},
+  spots:{board:["菜板","càibǎn","上",90,445,250,110,215,425],bowl:["碗","wǎn","里",370,430,170,130,455,440],pot:["汤锅","tāngguō","里",615,420,210,125,720,650],top:["汤","tāng","上",615,300,210,105,720,300],wok:["炒锅","chǎoguō","里",870,415,240,120,995,650],plate:["盘子","pánzi","里",1195,440,190,110,1290,470],table:["饭桌","fànzhuō","上",1380,640,210,110,1485,810]},
   tasks:[["tomato","放在","board","Hãy đặt cà chua lên thớt."],["egg","打进","bowl","Hãy đập trứng vào bát."],["water","倒进","pot","Hãy đổ nước vào nồi canh."],["tomato","放进","pot","Hãy cho cà chua vào nồi canh."],["egg","倒进","pot","Hãy đổ trứng vào nồi canh."],["scallion","撒在","top","Hãy rắc hành lá lên canh."],["greens","放进","wok","Hãy cho rau cải vào chảo."],["carrot","放进","wok","Hãy cho cà rốt vào chảo."],["salt","放进","wok","Hãy cho muối vào chảo."],["dish","放在","plate","Hãy bày rau xào ra đĩa."],["soup","放在","table","Hãy đặt bát canh lên bàn ăn."]]},
 { id:"tet", zh:"越南春节", vi:"Tết Việt Nam", icon:"peach", bg:"#ffe9ef",
   items:{peach:["桃花","táohuā"],redenv:["红包","hóngbāo"],couplet:["对联","duìlián"],lantern:["灯笼","dēnglong"],kumquat:["金橘树","jīnjúshù"],chung:["粽子","zòngzi"],tray5:["五果盘","wǔguǒpán"],melon:["西瓜","xīguā"],candy:["糖果","tángguǒ"],mum:["菊花","júhuā"]},
-  spots:{vase:["花瓶","huāpíng","里",1150,450,100,150],tree:["桃树","táoshù","上",40,190,260,200],door2:["门","mén","两边",530,330,80,380],eave:["屋檐","wūyán","下",360,275,150,140,330],gate:["门口","ménkǒu","旁边",995,600,130,180],table:["桌子","zhuōzi","上",1345,495,130,105],tea:["茶几","chájī","上",320,560,200,90],under:["桌子","zhuōzi","下",1360,625,200,115],cbox:["糖果盒","tángguǒhé","里",1480,520,105,80,470],step:["台阶","táijiē","上",330,770,240,80]},
+  spots:{vase:["花瓶","huāpíng","里",1150,450,100,150,1200,425],tree:["桃树","táoshù","上",40,190,260,200,170,470],door2:["门","mén","两边",530,330,80,380,570,300],eave:["屋檐","wūyán","下",360,275,150,140,435,445],gate:["门口","ménkǒu","旁边",995,600,130,180,1060,790],table:["桌子","zhuōzi","上",1345,495,130,105,1410,465],tea:["茶几","chájī","上",320,560,200,90,425,750],under:["桌子","zhuōzi","下",1360,625,200,115,1460,785],cbox:["糖果盒","tángguǒhé","里",1480,520,105,80,1532,420],step:["台阶","táijiē","上",330,770,240,80,650,825]},
   tasks:[["peach","插在","vase","Hãy cắm hoa đào vào bình."],["redenv","挂在","tree","Hãy treo bao lì xì lên cây đào."],["couplet","贴在","door2","Hãy dán câu đối hai bên cửa."],["lantern","挂在","eave","Hãy treo đèn lồng dưới mái hiên."],["kumquat","放在","gate","Hãy đặt cây quất bên cạnh cửa ra vào."],["chung","放在","table","Hãy đặt bánh chưng lên bàn."],["tray5","放在","tea","Hãy đặt mâm ngũ quả lên bàn nước."],["melon","放在","under","Hãy để quả dưa hấu dưới gầm bàn."],["candy","放进","cbox","Hãy cho kẹo vào hộp mứt kẹo."],["mum","放在","step","Hãy đặt chậu cúc lên bậc thềm."]],
   notes:{chung:"粽子 ở đây là bánh chưng vuông của Việt Nam.",tray5:"五果盘 = mâm ngũ quả ngày Tết."}}
 ];
@@ -297,8 +315,7 @@ tet:()=>`
 <path d="M160 860V480Q150 380 200 300M160 560Q90 480 60 420M170 520Q240 460 290 430M180 420Q140 350 120 280" stroke="#7a4a2a" stroke-width="22" fill="none" stroke-linecap="round"/>
 <g fill="#ff9ebb">${[[60,240],[110,200],[170,190],[230,220],[280,270],[60,330],[120,300],[200,280],[250,340],[90,400],[160,360],[300,400],[40,420],[220,410]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${30+(x%3)*6}"/>`).join("")}</g>
 <g fill="#ffc6d6">${[[90,230],[190,210],[260,300],[80,360],[180,330],[280,420]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="14"/>`).join("")}</g>
-<g fill="#ffd166">${[[70,250],[150,220],[230,250],[110,330],[210,370],[60,410],[270,380]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4"/>`).join("")}</g>
-<g transform="translate(1380 790) scale(1.2)">${I.mum}</g><g transform="translate(1460 780) scale(1.1)">${I.mum}</g>`
+<g fill="#ffd166">${[[70,250],[150,220],[230,250],[110,330],[210,370],[60,410],[270,380]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4"/>`).join("")}</g>`
 };
 // stacked spots (no icon; scene layer by item instead)
 const LAYER = {
@@ -361,10 +378,9 @@ function drawScene(){
 }
 function drawSpots(){
   spotsEl.innerHTML = Object.entries(S.spots).map(([id,sp]) => {
-    const ly = (sp[7] ?? (sp[4]+sp[6]));
-    const tagTop = ((ly - sp[4]) / sp[6] * 100);
-    return `<div class="spot" data-s="${id}" style="left:${sp[3]/16}%;top:${sp[4]/9}%;width:${sp[5]/16}%;height:${sp[6]/9}%"><span class="tag" style="top:calc(${tagTop}% - 1.4em)">${esc(spotLabel(sp))}${P.py?`<small>${esc(spotPy(sp))}</small>`:""}</span></div>`;
-  }).join("");
+    return `<div class="spot" data-s="${id}" style="left:${sp[3]/16}%;top:${sp[4]/9}%;width:${sp[5]/16}%;height:${sp[6]/9}%"></div>`;
+  }).join("") + Object.entries(S.spots).map(([id,sp]) =>
+    `<span class="tag${Object.values(placed).includes(id)?" used":""}" data-t="${id}" style="left:${sp[7]/16}%;top:${sp[8]/9}%">${esc(spotLabel(sp))}${P.py?`<small>${esc(spotPy(sp))}</small>`:""}</span>`).join("");
   stage.classList.toggle("hide", P.hide);
 }
 function remainingFor(itm){ return order.slice(ti).some(k => S.tasks[k][0]===itm); }
@@ -408,14 +424,14 @@ function startTask(){
   drawCard(); drawItems();
   $("items").hidden = P.mode===2; $("build").hidden = P.mode===1;
   $("bShuf").hidden = P.mode===2;
-  $("hint").textContent = P.mode===1 ? "Kéo đồ vật vào đúng chỗ trong tranh, hoặc chạm đồ vật rồi chạm chỗ." : "Xem đồ vật bay tới đâu, rồi bấm các thẻ theo đúng thứ tự câu.";
+  $("hint").textContent = P.mode===1 ? "Kéo đồ vật vào tranh, hoặc chạm đồ vật rồi chạm chỗ." : "Xem đồ vật bay tới đâu, rồi bấm thẻ theo đúng thứ tự câu.";
   const s = sentence(S.tasks[order[ti]]);
   if(P.mode===1){ if(P.auto) setTimeout(() => speak(s.zh), 250); }
   else { chips = shuffle(s.parts.map((p,i) => ({p,i}))); drawBuild(); playAction(); }
 }
 function correctPlace(t){
   placed[t[0]] = t[2];
-  drawScene();
+  drawScene(); drawSpots();
   const sp = spotsEl.querySelector(`[data-s="${t[2]}"]`); sp.classList.remove("ok"); void sp.offsetWidth; sp.classList.add("ok");
 }
 function attemptDrop(itm, spId){
@@ -479,6 +495,7 @@ itemsEl.addEventListener("pointermove", e => {
     drag.g.style.left = (e.clientX-42)+"px"; drag.g.style.top = (e.clientY-42)+"px";
     const s = spotAt(e.clientX, e.clientY);
     spotsEl.querySelectorAll(".spot").forEach(n => n.classList.toggle("hot", n.dataset.s===s));
+    spotsEl.querySelectorAll(".tag").forEach(n => n.classList.toggle("hot", n.dataset.t===s));
   }
 });
 function endDrag(e){
@@ -501,7 +518,7 @@ spotsEl.addEventListener("click", e => {
 function playAction(){
   const t = S.tasks[order[ti]]; if(!t) return;
   busy = true;
-  delete placed[t[0]]; drawScene();
+  delete placed[t[0]]; drawScene(); drawSpots();
   const sp = S.spots[t[2]], r = stage.getBoundingClientRect();
   const sz = Math.min(sp[5], sp[6]) * .9 / 1600 * r.width;
   const f = document.createElement("div"); f.className = "fly"; f.innerHTML = ico(t[0]);
@@ -556,6 +573,9 @@ tg("tHide","hide", drawSpots);
 tg("tAuto","auto");
 tg("tSnd","snd", () => P.snd && sfx("ok"));
 tg("tShuf","shuf", () => loadScene(P.scene));
+$("optBtn").addEventListener("click", e => { e.stopPropagation(); const o = $("opts"); o.hidden = !o.hidden; $("optBtn").setAttribute("aria-expanded", !o.hidden); });
+document.addEventListener("click", e => { if(!e.target.closest(".optw")){ $("opts").hidden = true; $("optBtn").setAttribute("aria-expanded", false); } });
+document.addEventListener("keydown", e => { if(e.key==="Escape") $("opts").hidden = true; });
 $("tFull").addEventListener("click", async () => { try{ if(document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }catch(e){} });
 $("cSpk").addEventListener("click", () => { const t = S.tasks[order[ti]]; if(t) speak(sentence(t).zh); });
 $("bShuf").addEventListener("click", () => { itemsEl.dataset.order = shuffle(Object.keys(S.items)).join(","); drawItems(); });
