@@ -118,7 +118,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;f
 {
   // Mỗi game mới: thêm 1 dòng (mới nhất để trên cùng)
   const GAMES = [
-    {id:"ba", zh:"把字句情景游戏", vi:"Tình huống câu chữ 把", type:"Ngữ pháp", how:"Đọc câu rồi kéo đồ vật vào đúng chỗ, hoặc xem hành động rồi ghép câu. 4 bối cảnh: dọn phòng, phân loại, nấu canh, Tết Việt.", time:"15–20 phút", level:"HSK 2–3", edit:false, isNew:true, glyph:"把", color:"#e07a6f", url:"games/ba-zi-ju.html"},
+    {id:"dian", zh:"幸运点名", vi:"Gọi tên ngẫu nhiên", type:"Công cụ lớp học", how:"Mỗi học sinh là một nhãn dán con vật dễ thương. Bấm nút để chọn 1–3 bạn may mắn, đánh dấu bạn vắng, không gọi lặp lại.", time:"1–2 phút", level:"Mọi cấp", edit:true, isNew:true, glyph:"名", color:"#e98aa0", url:"games/xing-yun-dian-ming.html"},
+    {id:"ba", zh:"把字句情景游戏", vi:"Tình huống câu chữ 把", type:"Ngữ pháp", how:"Đọc câu rồi kéo đồ vật vào đúng chỗ, hoặc xem hành động rồi ghép câu. 4 bối cảnh: dọn phòng, phân loại, nấu canh, Tết Việt.", time:"15–20 phút", level:"HSK 2–3", edit:false, glyph:"把", color:"#e07a6f", url:"games/ba-zi-ju.html"},
     {id:"train", zh:"小火车", vi:"Đoàn tàu nhỏ", type:"Sắp xếp câu", how:"Xếp các từ lên toa theo đúng thứ tự, đúng là tàu kéo còi xuất phát. Chọn được kiểu tàu và màu tàu.", time:"10 phút", level:"Mọi cấp", edit:true, glyph:"车", color:"#8fbf9a", url:"games/xiao-huoche.html"},
     {id:"block", zh:"方块游戏", vi:"Xếp khối ghép câu", type:"Sắp xếp câu", how:"Khối chữ rơi xuống, điều khiển vào đúng ô để ghép thành câu. Hàng dưới chỉ hiện 2–3 từ gợi ý.", time:"10 phút", level:"Mọi cấp", edit:true, glyph:"块", color:"#d48d95", url:"games/fang-kuai.html"},
     {id:"shark", zh:"谁被咬到", vi:"Ai bị cá mập cắn?", type:"Ôn tập hỏi đáp", how:"Học sinh chọn răng cá mập, trả lời câu hỏi. Có ô bị cắn, suýt cắn và may mắn, xáo lại mỗi ván.", time:"10–15 phút", level:"Mọi cấp", edit:true, glyph:"咬", color:"#7fa894", url:"games/ca-map-can.html"}
@@ -152,7 +153,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;f
         <h2>${esc(g.zh)}</h2>
         <div class="vi">${esc(g.vi)}</div>
         <p>${esc(g.how)}</p>
-        <div class="meta"><span>${esc(g.type)}</span><span>${esc(g.time)}</span><span>${esc(g.level)}</span>${g.edit ? `<span class="y">Tự soạn câu được</span>` : ""}</div>
+        <div class="meta"><span>${esc(g.type)}</span><span>${esc(g.time)}</span><span>${esc(g.level)}</span>${g.edit ? `<span class="y">${g.id==="dian"?"Nhập danh sách lớp":"Tự soạn câu được"}</span>` : ""}</div>
         <a class="play" href="${esc(g.url)}">Chơi ngay →</a>
       </div>
     </article>`;

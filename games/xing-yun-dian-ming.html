@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>幸运点名 – Gọi tên ngẫu nhiên</title>
+<meta name="description" content="Game gọi tên học sinh ngẫu nhiên đầu giờ: mỗi bạn là một nhãn dán con vật dễ thương tông màu xuân, bấm nút để chọn bạn may mắn. Lưu nhiều lớp, đánh dấu vắng, không gọi lặp lại.">
+<meta name="claude:search" content="Công cụ gọi tên ngẫu nhiên cho lớp học: danh sách học sinh hiện thành các nhãn dán con vật dễ thương màu xuân như thỏ, gà con, mèo, gấu, ếch. Bấm nút, ánh sáng chạy qua các nhãn rồi dừng ở một bạn, hiện tên thật to kèm hoa rơi. Lưu nhiều lớp, đánh dấu vắng, không gọi lặp lại, chọn 1 đến 3 bạn một lúc.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff7f0;--ink:#4a2f35;--soft:#8a6a70;--card:#fffdf9;--line:#f2e2d4;--pink:#e98aa0;--leaf:#7fb98f}
+:root,:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 "Baloo 2","Noto Sans SC",system-ui,sans-serif;overflow-x:clip;
+ background:radial-gradient(circle at 10% 0%,#ffe4ec 0,transparent 40%),radial-gradient(circle at 100% 20%,#e2f3e8 0,transparent 35%),var(--bg)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+[hidden]{display:none!important}
+.b{min-height:44px;padding:0 16px;border-radius:99px;border:0;font-weight:800;font-size:15px;background:var(--card);box-shadow:0 3px 0 rgba(74,47,53,.12);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.b[aria-pressed=true]{background:#e3f2e8;color:#3f6b56}
+.b.main{background:var(--pink);color:#fff}
+.b:active{transform:translateY(2px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1240px;margin:0 auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font:900 clamp(28px,4vw,42px)/1.05 "Noto Sans SC",sans-serif;color:#d46a85}
+.top h1 small{display:block;font:700 15px "Baloo 2";color:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<header class="top">
+  <h1>幸运点名<small>Hôm nay bạn nào may mắn?</small></h1>
+  <div class="tools">
+    <a class="b" href="../index.html">← Kho trò chơi</a>
+    <button class="b" id="editBtn">Danh sách lớp</button>
+    <button class="b" id="sndBtn" aria-pressed="true">Âm thanh: Bật</button>
+    <button class="b" id="fullBtn">Toàn màn hình</button>
+  </div>
+</header>
+
+<style>
+.ctl{max-width:1240px;margin:14px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
+.pick{min-height:64px;padding:0 34px;border-radius:99px;border:0;background:linear-gradient(135deg,#f49ab0,#e97a96);color:#fff;font:800 24px "Baloo 2";box-shadow:0 6px 0 #c95f7b;display:inline-flex;align-items:center;gap:10px}
+.pick:disabled{opacity:.55;cursor:not-allowed}
+.pick:active:not(:disabled){transform:translateY(3px);box-shadow:0 3px 0 #c95f7b}
+.pill{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;padding:4px 6px 4px 14px;font-weight:700;box-shadow:0 3px 0 rgba(74,47,53,.08)}
+.pill select{border:0;background:#fff3ec;border-radius:99px;min-height:36px;padding:0 10px;font-weight:800}
+.seg{display:flex;gap:2px}
+.seg button{border:0;background:#fff3ec;min-width:40px;min-height:36px;border-radius:99px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--leaf);color:#fff}
+.stat{font-weight:700;color:var(--soft);text-align:center;margin:10px 0 0}
+</style>
+<div class="ctl">
+  <label class="pill">Lớp <select id="classPick" aria-label="Chọn lớp"></select></label>
+  <button class="pick" id="pickBtn">✿ Chọn bạn may mắn</button>
+  <div class="pill">Số bạn <div class="seg" id="countSeg"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button></div></div>
+  <button class="b" id="noRepBtn" aria-pressed="true">Không gọi lại bạn đã gọi</button>
+</div>
+<p class="stat" id="stat"></p>
+
+<style>
+.board{max-width:1240px;margin:0 auto;padding:16px 16px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:18px 14px}
+.st{position:relative;border:0;background:none;padding:0;transition:transform .15s,opacity .3s,filter .3s}
+.st .bd{position:relative;background:#fff;border-radius:26px;padding:12px 8px 10px;box-shadow:0 0 0 5px #fff,0 8px 16px rgba(74,47,53,.14);display:flex;flex-direction:column;align-items:center}
+.st .face{width:78%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+.st .face svg{width:100%;height:100%}
+.st .nm{margin-top:6px;font:800 clamp(16px,1.6vw,21px)/1.15 "Baloo 2";text-align:center;word-break:break-word}
+.st .tape{position:absolute;top:-10px;left:50%;width:54px;height:18px;transform:translateX(-50%) rotate(-4deg);border-radius:3px;opacity:.85}
+.st:hover{transform:rotate(0) scale(1.04)!important}
+.st.on .bd{box-shadow:0 0 0 5px #fff,0 0 0 11px #ffd166,0 10px 22px rgba(74,47,53,.2)}
+.st.on{transform:scale(1.1) rotate(0)!important;z-index:2}
+.st.done{opacity:.4;filter:grayscale(.7)}
+.st.done .nm::after{content:" ✓";color:var(--leaf)}
+.st.off{opacity:.3;filter:grayscale(1)}
+.st.off .nm{text-decoration:line-through}
+.st.win .bd{animation:bounce .6s}
+@keyframes bounce{30%{transform:scale(1.2)}60%{transform:scale(.95)}}
+.legend{max-width:1240px;margin:-14px auto 0;padding:0 16px 10px;text-align:center;color:var(--soft);font-size:14px;font-weight:600}
+.hist{max-width:1240px;margin:0 auto;padding:0 16px 40px}
+.hist h2{font:800 18px "Baloo 2";margin:0 0 8px}
+.hist ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.hist li{background:var(--card);border-radius:99px;padding:2px 12px;font-weight:700;box-shadow:0 2px 0 rgba(74,47,53,.08)}
+.hist li i{font-style:normal;color:var(--soft);margin-right:4px}
+.hist .b{margin-top:10px}
+.wm{position:fixed;right:12px;bottom:10px;font:700 14px "Noto Sans SC";opacity:.5;pointer-events:none}
+</style>
+<main>
+  <div class="board" id="board"></div>
+  <p class="legend">Bấm vào nhãn dán của bạn nào vắng để gạch tên, bấm lại để bỏ gạch. Tên mẫu, bấm "Danh sách lớp" để nhập lớp của bạn.</p>
+  <section class="hist" aria-labelledby="hT">
+    <h2 id="hT">Đã gọi hôm nay</h2>
+    <ol id="hist"></ol>
+    <button class="b" id="resetBtn">Gọi lại từ đầu</button>
+  </section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(255,247,240,.82);backdrop-filter:blur(5px);display:none;place-items:center;z-index:20;padding:16px}
+.ov.show{display:grid}
+.win{text-align:center}
+.win h2{margin:0 0 14px;font:900 clamp(30px,5vw,52px)/1.1 "Noto Sans SC";color:#d46a85}
+.wins{display:flex;flex-wrap:wrap;gap:24px;justify-content:center}
+.big{width:clamp(200px,28vw,300px);animation:pop .55s cubic-bezier(.3,1.6,.5,1) both}
+.big .bd{background:#fff;border-radius:34px;padding:20px 14px 16px;box-shadow:0 0 0 8px #fff,0 0 0 14px #ffd166,0 20px 40px rgba(74,47,53,.22);position:relative}
+.big .face{width:80%;margin:0 auto;aspect-ratio:1;border-radius:50%}
+.big .face svg{width:100%;height:100%}
+.big .nm{font:800 clamp(30px,4.4vw,48px)/1.1 "Baloo 2";margin-top:10px;word-break:break-word}
+.big .tape{position:absolute;top:-14px;left:50%;width:80px;height:26px;transform:translateX(-50%) rotate(-4deg);border-radius:4px;opacity:.9}
+@keyframes pop{0%{transform:scale(.3) rotate(-12deg);opacity:0}}
+.win .row{display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.fx i{position:absolute;top:-20px;width:14px;height:12px;border-radius:12px 0 12px 0;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(600deg)}}
+.ed{background:var(--card);border-radius:24px;width:min(640px,100%);max-height:92vh;overflow:auto;padding:20px;box-shadow:0 12px 34px rgba(74,47,53,.2)}
+.ed h2{margin:0 0 12px;font-size:24px}
+.ed label{font-weight:800;display:block;margin:10px 0 4px}
+.in{width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;padding:6px 12px;font-size:16px}
+.in:focus{border-color:var(--leaf);outline:none}
+textarea.in{min-height:230px;line-height:1.6}
+.ed .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.ed .hint{color:var(--soft);font-size:14px;margin:4px 0 0}
+.ed .cnt{font-weight:800;color:#3f6b56;margin-right:auto}
+</style>
+<div class="ov" id="winOv" role="dialog" aria-modal="true" aria-labelledby="winT">
+  <div class="win">
+    <h2 id="winT">恭喜你！</h2>
+    <div class="wins" id="wins"></div>
+    <div class="row"><button class="b" id="winClose">Đóng</button><button class="b main" id="winAgain">✿ Chọn tiếp</button></div>
+  </div>
+</div>
+<div class="ov" id="edOv" role="dialog" aria-modal="true" aria-labelledby="edT">
+  <div class="ed">
+    <h2 id="edT">Danh sách lớp</h2>
+    <label for="edClass">Lớp đang sửa</label>
+    <div class="row" style="margin-top:0"><select class="in" id="edClass" style="flex:1 1 200px"></select><button class="b" id="edNew">+ Lớp mới</button><button class="b" id="edDel">Xóa lớp</button></div>
+    <label for="edName">Tên lớp</label>
+    <input class="in" id="edName" maxlength="40">
+    <label for="edList">Học sinh (mỗi dòng 1 tên)</label>
+    <textarea class="in" id="edList" spellcheck="false"></textarea>
+    <p class="hint">Có thể dán cả danh sách từ Excel hoặc Zalo, mỗi tên một dòng. Danh sách lưu trên trình duyệt của máy này.</p>
+    <div class="row"><span class="cnt" id="edCnt"></span><button class="b" id="edCancel">Hủy</button><button class="b main" id="edSave">Lưu</button></div>
+  </div>
+</div>
+<div class="fx" id="fx"></div>
+<div class="wm">淑英所属</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Math.random().toString(36).slice(2,9);
+
+/* ---------- cute faces (viewBox 0 0 100 100) ---------- */
+const eyes = (y=50, c="#4a2f35") => `<circle cx="38" cy="${y}" r="5" fill="${c}"/><circle cx="62" cy="${y}" r="5" fill="${c}"/><circle cx="39.5" cy="${y-1.5}" r="1.6" fill="#fff"/><circle cx="63.5" cy="${y-1.5}" r="1.6" fill="#fff"/>`;
+const blush = (y=60) => `<ellipse cx="28" cy="${y}" rx="7" ry="4.5" fill="#ff9bb3" opacity=".7"/><ellipse cx="72" cy="${y}" rx="7" ry="4.5" fill="#ff9bb3" opacity=".7"/>`;
+const smile = (y=60) => `<path d="M44 ${y}Q50 ${y+6} 56 ${y}" stroke="#4a2f35" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const FACES = [
+ c=>`<ellipse cx="36" cy="22" rx="9" ry="22" fill="#fff" stroke="#f3c6d2" stroke-width="3"/><ellipse cx="64" cy="22" rx="9" ry="22" fill="#fff" stroke="#f3c6d2" stroke-width="3"/><ellipse cx="36" cy="24" rx="4" ry="14" fill="#ffc2d1"/><ellipse cx="64" cy="24" rx="4" ry="14" fill="#ffc2d1"/><circle cx="50" cy="58" r="30" fill="#fff" stroke="#f3c6d2" stroke-width="3"/>${eyes(56)}${blush(66)}<path d="M47 63L50 66L53 63Z" fill="#ff8fab"/>${smile(68)}`, // bunny
+ c=>`<circle cx="50" cy="56" r="32" fill="#ffe27a"/><path d="M46 22Q50 12 54 22" fill="#ffc83d"/>${eyes(52)}${blush(62)}<path d="M44 60L56 60L50 68Z" fill="#ff9f43"/>`, // chick
+ c=>`<path d="M22 40L26 12L46 30Z" fill="#f7b267"/><path d="M78 40L74 12L54 30Z" fill="#f7b267"/><path d="M27 34L29 20L39 30Z" fill="#ffd6a5"/><path d="M73 34L71 20L61 30Z" fill="#ffd6a5"/><circle cx="50" cy="56" r="32" fill="#f7b267"/><ellipse cx="50" cy="66" rx="16" ry="12" fill="#ffe8cc"/>${eyes(52)}${blush(62)}<path d="M47 61L50 64L53 61Z" fill="#e86a7a"/><path d="M20 62H32M20 68H32M68 62H80M68 68H80" stroke="#c9874a" stroke-width="2"/>`, // cat
+ c=>`<circle cx="26" cy="30" r="12" fill="#c98b5a"/><circle cx="74" cy="30" r="12" fill="#c98b5a"/><circle cx="26" cy="30" r="6" fill="#ffd6b0"/><circle cx="74" cy="30" r="6" fill="#ffd6b0"/><circle cx="50" cy="56" r="32" fill="#d9a066"/><ellipse cx="50" cy="66" rx="14" ry="11" fill="#ffe1c4"/>${eyes(52)}${blush(62)}<ellipse cx="50" cy="62" rx="5" ry="4" fill="#4a2f35"/>`, // bear
+ c=>`<circle cx="32" cy="32" r="14" fill="#9ed8a9"/><circle cx="68" cy="32" r="14" fill="#9ed8a9"/><ellipse cx="50" cy="60" rx="34" ry="28" fill="#9ed8a9"/><circle cx="32" cy="32" r="8" fill="#fff"/><circle cx="68" cy="32" r="8" fill="#fff"/><circle cx="32" cy="33" r="4.5" fill="#4a2f35"/><circle cx="68" cy="33" r="4.5" fill="#4a2f35"/>${blush(64)}<path d="M36 64Q50 76 64 64" stroke="#4a2f35" stroke-width="3" fill="none" stroke-linecap="round"/>`, // frog
+ c=>`<path d="M24 34L22 16L40 26Z" fill="#ffb3c6"/><path d="M76 34L78 16L60 26Z" fill="#ffb3c6"/><circle cx="50" cy="56" r="32" fill="#ffc8d6"/>${eyes(48)}${blush(58)}<ellipse cx="50" cy="66" rx="13" ry="9" fill="#ff9bb3"/><circle cx="45" cy="66" r="2.6" fill="#c9607a"/><circle cx="55" cy="66" r="2.6" fill="#c9607a"/>`, // piglet
+ c=>`<circle cx="26" cy="28" r="12" fill="#4a3a40"/><circle cx="74" cy="28" r="12" fill="#4a3a40"/><circle cx="50" cy="56" r="32" fill="#fff" stroke="#e8dede" stroke-width="3"/><ellipse cx="37" cy="52" rx="9" ry="11" fill="#4a3a40" transform="rotate(-20 37 52)"/><ellipse cx="63" cy="52" rx="9" ry="11" fill="#4a3a40" transform="rotate(20 63 52)"/><circle cx="38" cy="51" r="3" fill="#fff"/><circle cx="62" cy="51" r="3" fill="#fff"/>${blush(64)}<ellipse cx="50" cy="63" rx="4" ry="3" fill="#4a3a40"/>${smile(67)}`, // panda
+ c=>`<g fill="#fff" stroke="#e9e1d8" stroke-width="2"><circle cx="30" cy="34" r="12"/><circle cx="50" cy="26" r="13"/><circle cx="70" cy="34" r="12"/><circle cx="24" cy="54" r="11"/><circle cx="76" cy="54" r="11"/></g><ellipse cx="50" cy="60" rx="24" ry="26" fill="#ffe8d6"/><ellipse cx="22" cy="50" rx="9" ry="5" fill="#ffe8d6" transform="rotate(-25 22 50)"/><ellipse cx="78" cy="50" rx="9" ry="5" fill="#ffe8d6" transform="rotate(25 78 50)"/>${eyes(56)}${blush(66)}${smile(68)}`, // sheep
+ c=>`<g fill="#ffb7c9">${[0,72,144,216,288].map(a=>`<ellipse cx="50" cy="26" rx="14" ry="20" transform="rotate(${a} 50 52)"/>`).join("")}</g><circle cx="50" cy="52" r="20" fill="#ffe27a"/>${eyes(50)}${smile(56)}`, // blossom
+ c=>`<path d="M30 26Q22 10 30 4M30 18Q22 16 18 10M70 26Q78 10 70 4M70 18Q78 16 82 10" stroke="#b5835a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="24" cy="40" rx="10" ry="6" fill="#d9a066" transform="rotate(-25 24 40)"/><ellipse cx="76" cy="40" rx="10" ry="6" fill="#d9a066" transform="rotate(25 76 40)"/><ellipse cx="50" cy="56" rx="26" ry="30" fill="#e0aa72"/><ellipse cx="50" cy="72" rx="13" ry="10" fill="#fff1e0"/><g fill="#fff4e6"><circle cx="40" cy="38" r="3"/><circle cx="58" cy="34" r="2.5"/><circle cx="62" cy="44" r="2"/></g>${eyes(54)}${blush(64)}<ellipse cx="50" cy="69" rx="4" ry="3" fill="#4a2f35"/>` // deer
+];
+const BG = ["#ffe4ec","#fff4c7","#ffe7d1","#fdeedd","#e2f4e6","#ffe4ec","#eef0f6","#f3ede6","#fff0f4","#fbecd9"];
+const TAPES = ["#f6b3c2","#bfe3cf","#ffe08a","#d9c8f0","#c9e6f5","#ffc9a8"];
+const idxOf = name => { const i = names(C()).indexOf(name); return i < 0 ? 0 : i; };
+const hash = s => { let h = 0; for(const ch of s) h = (h*31 + ch.codePointAt(0)) >>> 0; return h; };
+
+/* ---------- data ---------- */
+const SAMPLE = "An\nBình\nChi\nDũng\nHà\nKhánh\nLinh\nMinh\nNgọc\nPhúc\nQuân\nTrang\nVy\nTuấn\nMy\nNam";
+const KEY = "dianming-v1";
+let D = {cur:"mau", classes:[{id:"mau", name:"Lớp mẫu", list:SAMPLE, off:[], done:[], hist:[]}], snd:true, noRep:true, n:1};
+try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.classes && s.classes.length) D = {...D, ...s}; }catch(e){}
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){} };
+const C = () => D.classes.find(c => c.id===D.cur) || D.classes[0];
+const names = c => [...new Set(c.list.split("\n").map(s => s.trim()).filter(Boolean))];
+
+/* ---------- sound ---------- */
+let ac;
+function tone(f,t,d,type,v){ try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume();
+  const o=ac.createOscillator(), g=ac.createGain(), t0=ac.currentTime+t; o.type=type; o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(v,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+d+.02);}catch(e){} }
+const tick = i => D.snd && tone(700 + (i%5)*60, 0, .06, "sine", .08);
+const fanfare = () => D.snd && [523,659,784,1047].forEach((f,i) => { tone(f,i*.11,.35,"triangle",.14); tone(f*1.5,i*.11+.05,.25,"sine",.05); });
+
+/* ---------- render ---------- */
+const board = $("board");
+function sticker(name, i, cls){
+  const h = hash(name), face = FACES[i % FACES.length], bg = BG[i % BG.length], tape = TAPES[i % TAPES.length];
+  const rot = ((h % 7) - 3) * 1.2;
+  return `<button class="st ${cls}" data-n="${esc(name)}" style="transform:rotate(${rot}deg)" aria-label="${esc(name)}"><span class="bd"><span class="tape" style="background:${tape}"></span><span class="face" style="background:${bg}"><svg viewBox="0 0 100 100">${face()}</svg></span><span class="nm">${esc(name)}</span></span></button>`;
+}
+function bigSticker(name){
+  const i = idxOf(name);
+  return `<div class="big"><div class="bd"><span class="tape" style="background:${TAPES[i%TAPES.length]}"></span><div class="face" style="background:${BG[i%BG.length]}"><svg viewBox="0 0 100 100">${FACES[i%FACES.length]()}</svg></div><div class="nm">${esc(name)}</div></div></div>`;
+}
+function draw(){
+  const c = C(), ns = names(c);
+  board.innerHTML = ns.map((n,i) => sticker(n, i, (c.off.includes(n)?"off ":"") + (D.noRep && c.done.includes(n)?"done":""))).join("");
+  $("classPick").innerHTML = D.classes.map(x => `<option value="${esc(x.id)}"${x.id===D.cur?" selected":""}>${esc(x.name)}</option>`).join("");
+  const pool = eligible();
+  $("stat").textContent = `${ns.length} bạn · vắng ${c.off.filter(n => ns.includes(n)).length} · đã gọi ${c.done.length} · còn ${pool.length} bạn chưa gọi`;
+  $("hist").innerHTML = c.hist.length ? c.hist.map((n,i) => `<li><i>${i+1}.</i>${esc(n)}</li>`).join("") : `<li style="color:var(--soft)">Chưa gọi bạn nào</li>`;
+  $("pickBtn").disabled = !pool.length;
+  $("pickBtn").textContent = pool.length ? "✿ Chọn bạn may mắn" : "Đã gọi hết cả lớp";
+  document.querySelectorAll("#countSeg button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n===D.n));
+  $("noRepBtn").setAttribute("aria-pressed", D.noRep);
+  $("sndBtn").setAttribute("aria-pressed", D.snd); $("sndBtn").textContent = "Âm thanh: " + (D.snd ? "Bật" : "Tắt");
+}
+function eligible(){ const c = C(); return names(c).filter(n => !c.off.includes(n) && !(D.noRep && c.done.includes(n))); }
+
+/* ---------- pick ---------- */
+let running = false;
+function pick(){
+  if(running) return;
+  const pool = eligible(); if(!pool.length) return;
+  const k = Math.min(D.n, pool.length);
+  const chosen = []; const p2 = [...pool];
+  while(chosen.length < k){ chosen.push(p2.splice(Math.floor(Math.random()*p2.length),1)[0]); }
+  running = true; $("pickBtn").disabled = true;
+  const els = [...board.querySelectorAll(".st")].filter(e => pool.includes(e.dataset.n));
+  const target = els.find(e => e.dataset.n===chosen[0]);
+  const steps = 22 + Math.floor(Math.random()*6);
+  let i = 0, idx = Math.floor(Math.random()*els.length);
+  const step = () => {
+    els.forEach(e => e.classList.remove("on"));
+    if(i >= steps){ target.classList.add("on","win"); setTimeout(() => done(chosen), 550); return; }
+    idx = (idx + 1 + Math.floor(Math.random()*Math.max(1,els.length-1))) % els.length;
+    if(i === steps-1) idx = els.indexOf(target);
+    els[idx].classList.add("on"); tick(i);
+    i++; setTimeout(step, 55 + Math.pow(i/steps, 3) * 380);
+  };
+  step();
+}
+function done(chosen){
+  const c = C();
+  chosen.forEach(n => { if(!c.done.includes(n)) c.done.push(n); c.hist.push(n); });
+  save();
+  $("winT").textContent = chosen.length > 1 ? "幸运的同学们！" : "恭喜你！";
+  $("wins").innerHTML = chosen.map(bigSticker).join("");
+  $("winOv").classList.add("show"); $("winAgain").focus();
+  fanfare(); petals();
+  running = false; draw();
+}
+function petals(){
+  const cols = ["#ffb7c9","#ffd1dc","#ff9bb3","#ffe08a","#bfe3cf"];
+  $("fx").innerHTML = Array.from({length:70}, (_,i) => `<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()-.5)*240}px;animation-delay:${Math.random()*.9}s;animation-duration:${2.4+Math.random()*1.4}s"></i>`).join("");
+  setTimeout(() => $("fx").innerHTML = "", 4600);
+}
+
+/* ---------- events ---------- */
+$("pickBtn").addEventListener("click", pick);
+$("winClose").addEventListener("click", () => { $("winOv").classList.remove("show"); board.querySelectorAll(".on,.win").forEach(e => e.classList.remove("on","win")); });
+$("winAgain").addEventListener("click", () => { $("winClose").click(); setTimeout(pick, 200); });
+board.addEventListener("click", e => {
+  const s = e.target.closest(".st"); if(!s || running) return;
+  const c = C(), n = s.dataset.n;
+  c.off = c.off.includes(n) ? c.off.filter(x => x!==n) : [...c.off, n];
+  save(); draw();
+});
+$("countSeg").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; D.n = +b.dataset.n; save(); draw(); });
+$("noRepBtn").addEventListener("click", () => { D.noRep = !D.noRep; save(); draw(); });
+$("sndBtn").addEventListener("click", () => { D.snd = !D.snd; save(); draw(); if(D.snd) tick(0); });
+$("resetBtn").addEventListener("click", () => { const c = C(); c.done = []; c.hist = []; save(); draw(); });
+$("classPick").addEventListener("change", e => { D.cur = e.target.value; save(); draw(); });
+$("fullBtn").addEventListener("click", async () => { try{ if(document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }catch(e){} });
+document.addEventListener("keydown", e => {
+  if(e.key==="Escape"){ $("winOv").classList.contains("show") ? $("winClose").click() : $("edOv").classList.remove("show"); }
+  if((e.key===" "||e.key==="Enter") && !$("edOv").classList.contains("show") && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){ e.preventDefault(); $("winOv").classList.contains("show") ? $("winAgain").click() : pick(); }
+});
+
+/* ---------- editor ---------- */
+let edId = null;
+function openEd(id){
+  const c = D.classes.find(x => x.id===(id||D.cur)) || D.classes[0]; edId = c.id;
+  $("edClass").innerHTML = D.classes.map(x => `<option value="${esc(x.id)}"${x.id===c.id?" selected":""}>${esc(x.name)}</option>`).join("");
+  $("edName").value = c.name; $("edList").value = c.list; cnt();
+  $("edDel").textContent = "Xóa lớp"; $("edDel").dataset.arm = "";
+  $("edOv").classList.add("show");
+}
+function cnt(){ const n = [...new Set($("edList").value.split("\n").map(s => s.trim()).filter(Boolean))].length; $("edCnt").textContent = `${n} học sinh`; }
+function commit(){
+  const c = D.classes.find(x => x.id===edId); if(!c) return;
+  c.name = $("edName").value.trim() || c.name; c.list = $("edList").value;
+  const ns = names(c); c.off = c.off.filter(n => ns.includes(n)); c.done = c.done.filter(n => ns.includes(n));
+  save();
+}
+$("edList").addEventListener("input", cnt);
+$("edClass").addEventListener("change", e => { commit(); openEd(e.target.value); });
+$("edNew").addEventListener("click", () => { commit(); const c = {id:uid(), name:"Lớp mới " + (D.classes.length+1), list:"", off:[], done:[], hist:[]}; D.classes.push(c); save(); openEd(c.id); $("edName").select(); });
+$("edDel").addEventListener("click", () => {
+  if(D.classes.length===1){ $("edDel").textContent = "Cần giữ ít nhất 1 lớp"; return; }
+  if(!$("edDel").dataset.arm){ $("edDel").dataset.arm = "1"; $("edDel").textContent = "Bấm lần nữa để xóa"; return; }
+  D.classes = D.classes.filter(x => x.id!==edId); if(D.cur===edId) D.cur = D.classes[0].id; save(); openEd(D.cur);
+});
+$("edSave").addEventListener("click", () => { commit(); D.cur = edId; save(); $("edOv").classList.remove("show"); draw(); });
+$("edCancel").addEventListener("click", () => { $("edOv").classList.remove("show"); });
+$("editBtn").addEventListener("click", () => openEd());
+
+draw();
+}
+</script>
+</body>
+</html>
