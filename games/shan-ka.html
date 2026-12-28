@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>中文闪卡抢答 – Lật thẻ nhanh YCT</title>
-<meta name="description" content="Game lật thẻ nhanh cho lớp YCT: thẻ chỉ hiện trong chốc lát, học sinh trả lời cả câu 谁在打电话？/ 妈妈在做什么？ Chủ đề gia đình và hoạt động, có chia đội tính điểm.">
-<meta name="claude:search" content="Trò chơi flash card tiếng Trung cho lớp YCT: thẻ hình thành viên gia đình đang làm một việc như gọi điện, đọc sách, ăn cơm, chỉ hiện vài giây rồi úp lại. Học sinh trả lời cả câu như 妈妈在打电话. Chọn từ đã học, thời gian lật, kiểu câu hỏi, chia đội tính điểm. Tông pastel mùa xuân.">
+<meta name="description" content="Game lật thẻ nhanh cho lớp YCT: thẻ hình chỉ hiện vài giây, học sinh trả lời cả câu 谁在打电话？/ 妈妈在做什么？ Giáo viên tự soạn từ vựng, thẻ riêng, tải ảnh thật; chia đội tính điểm.">
+<meta name="claude:search" content="Trò chơi flash card tiếng Trung cho lớp YCT: hình người nhà vẽ theo tỉ lệ thật trong bối cảnh như phòng khách, bàn ăn, sân bóng. Thẻ chỉ hiện vài giây rồi úp lại, học sinh trả lời cả câu. Giáo viên sửa từ vựng, soạn thẻ riêng, tải ảnh thật, pinyin tự động, chia đội, thẻ vàng nhân đôi điểm.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff7f0;--ink:#4a2f35;--soft:#8a6a70;--card:#fffdf9;--line:#f2e2d4;--pink:#e98aa0;--teal:#5fae9a;--blue:#7fb3d9;--purple:#a98fd0}
+:root{color-scheme:light;--bg:#fff7f0;--ink:#4a2f35;--soft:#8a6a70;--card:#fffdf9;--line:#f0e0d2;--pink:#e98aa0;--teal:#5fae9a}
 :root,:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 "Baloo 2","Noto Sans SC",system-ui,sans-serif;overflow-x:clip;
  background:radial-gradient(circle at 0 0,#ffe4ec 0,transparent 40%),radial-gradient(circle at 100% 15%,#e2f1fa 0,transparent 35%),radial-gradient(circle at 50% 100%,#e6f4ea 0,transparent 40%),var(--bg)}
-button,input{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 [hidden]{display:none!important}
@@ -24,17 +24,121 @@ button{cursor:pointer}
 .b.teal{background:var(--teal);color:#fff}
 .b:disabled{opacity:.45;cursor:not-allowed}
 .b:active:not(:disabled){transform:translateY(2px)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* --- SVG animations --- */
+.an-blink{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.an-sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 1.1s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.an-bob{animation:bob .45s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-6px)}}
+.an-breath{animation:breath 3s ease-in-out infinite}
+@keyframes breath{50%{transform:translateY(-1.5px)}}
+.an-note{animation:note 2.4s ease-in infinite;opacity:0}
+@keyframes note{0%{transform:translate(0,10px);opacity:0}20%{opacity:1}100%{transform:translate(12px,-40px);opacity:0}}
+.an-z{animation:zz 3s ease-in infinite;opacity:0}
+@keyframes zz{0%{transform:translate(0,8px) scale(.7);opacity:0}25%{opacity:1}100%{transform:translate(18px,-34px) scale(1.1);opacity:0}}
+.an-steam{animation:steam 2.6s ease-in infinite;opacity:0}
+@keyframes steam{0%{transform:translateY(6px);opacity:0}30%{opacity:.7}100%{transform:translateY(-22px);opacity:0}}
+.an-cloud{animation:cloud 9s ease-in-out infinite alternate}
+@keyframes cloud{to{transform:translateX(26px)}}
+.an-tv{animation:tv 3s linear infinite}
+@keyframes tv{0%{fill:#bfe6f5}33%{fill:#f6d5df}66%{fill:#d8efc6}100%{fill:#bfe6f5}}
+.an-spin{transform-box:fill-box;transform-origin:center;animation:spin 1.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.an-roll{animation:roll 1.6s ease-out infinite}
+@keyframes roll{0%{transform:translateX(0)}70%,100%{transform:translateX(34px)}}
+.an-speed{stroke-dasharray:26 14;animation:speed .6s linear infinite}
+@keyframes speed{to{stroke-dashoffset:40}}
+.an-chop{animation:chop 1s ease-in-out infinite alternate}
+@keyframes chop{to{transform:translateY(3px)}}
+.an-pen{animation:pen .5s ease-in-out infinite alternate}
+@keyframes pen{to{transform:translateX(4px)}}
+.an-brush{transform-box:fill-box;transform-origin:0 100%;animation:brush .7s ease-in-out infinite alternate}
+@keyframes brush{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.an-light{animation:light 2.2s ease-in-out infinite alternate}
+@keyframes light{to{opacity:.25}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.an-note,.an-z,.an-steam{opacity:1}}
 </style>
 </head>
 <body>
 
 <style>
-.top{max-width:1200px;margin:0 auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.top{max-width:1240px;margin:0 auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .top h1{margin:0;font:900 clamp(26px,4vw,40px)/1.05 "Noto Sans SC";color:#2f8f7f}
 .top h1 small{display:block;font:700 15px "Baloo 2";color:var(--soft)}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 30px;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.stage{background:var(--card);border-radius:30px;padding:18px;box-shadow:0 10px 30px rgba(74,47,53,.1);display:flex;flex-direction:column;align-items:center;gap:12px}
+.prog{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+.prog .no{background:var(--ink);color:#fff;border-radius:99px;padding:2px 16px;font:800 18px "Noto Sans SC"}
+.gbadge{background:linear-gradient(135deg,#ffd76a,#f0a93a);color:#6b4100;border-radius:99px;padding:2px 12px;font-weight:800;animation:gb 1s ease-in-out infinite alternate}
+@keyframes gb{to{transform:scale(1.08)}}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dots i{width:20px;height:10px;border-radius:99px;background:#eadfd5}
+.dots i.on{background:#f2a65a}.dots i.done{background:#b9dcc6}
+.cw{--w:max(250px,min(460px,86vw,calc((100svh - 420px) * 10 / 9)));width:var(--w)}
+.flip{width:100%;aspect-ratio:10/9;perspective:1300px;cursor:pointer}
+.flip.deal{animation:deal .5s cubic-bezier(.2,.8,.3,1)}
+@keyframes deal{from{transform:translate(90px,-20px) rotate(12deg);opacity:0}}
+.fin{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+.flip.open .fin{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.back{background:linear-gradient(135deg,#5fb8c4,#3f97a8);display:grid;place-items:center;box-shadow:0 0 0 8px #fff,0 0 0 12px #bfe4e8,0 14px 26px rgba(0,0,0,.15)}
+.flip:not(.open):not(.counting) .back b{animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) scale(1.05)}}
+.back b{font:900 clamp(90px,16vw,150px) "Baloo 2";color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.12)}
+.back i{position:absolute;color:#fff3b0;font-style:normal;font-size:26px}
+.flip.gold .back{background:linear-gradient(135deg,#ffd76a,#ee9f2f);box-shadow:0 0 0 8px #fff,0 0 0 12px #ffe3a1,0 0 30px #ffd76a}
+.flip.gold .back b::after{content:"×2";position:absolute;font-size:.32em;right:-.6em;top:.1em;background:#fff;color:#d9861a;border-radius:99px;padding:0 .3em;line-height:1.3}
+.back b{position:relative}
+.flip.counting .back b{display:none}
+.cd{position:absolute;font:900 clamp(110px,20vw,180px) "Baloo 2";color:#fff;text-shadow:0 8px 0 rgba(0,0,0,.15)}
+.cd.pop{animation:cdp .6s}
+@keyframes cdp{0%{transform:scale(2.2);opacity:0}40%{transform:scale(.9);opacity:1}100%{transform:scale(1)}}
+.front{transform:rotateY(180deg);background:#fffaf2;box-shadow:0 0 0 8px #fff,0 0 0 12px #ffd9a8,0 14px 26px rgba(0,0,0,.15)}
+.front svg,.front img{width:100%;height:100%;display:block;object-fit:cover}
+.front::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.65) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+.flip.shine .front::after{animation:shine .9s ease-out .35s}
+@keyframes shine{to{transform:translateX(120%)}}
+.timer{width:100%;height:10px;border-radius:99px;background:#f0e6dc;overflow:hidden;margin-top:12px}
+.timer i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2a65a,#e98aa0)}
+.q{text-align:center;min-height:96px}
+.q b{display:block;font:900 clamp(30px,5vw,52px)/1.2 "Noto Sans SC"}
+.q b .who{color:#2f8f7f}.q b .act{color:#e0703f}
+.q.in b{animation:qin .45s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes qin{from{transform:translateY(16px) scale(.85);opacity:0}}
+.q .p{color:#5e8a73;font-weight:700;font-size:19px}
+.q .v{color:var(--soft);font-weight:700}
+.ans{display:none;position:relative;background:#e9f6ee;border:3px solid #b9dcc6;border-radius:20px;padding:10px 22px;text-align:center}
+.ans.show{display:block;animation:pop .45s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pop{0%{transform:scale(.7);opacity:0}}
+.ans b{display:block;font:900 clamp(28px,4.4vw,44px)/1.25 "Noto Sans SC";color:#2f6b56}
+.ans .p{color:#5e8a73;font-weight:700;font-size:18px}.ans .v{color:var(--soft);font-weight:700}
+.star{position:absolute;left:50%;top:50%;font-size:22px;pointer-events:none;animation:burst .9s ease-out forwards}
+@keyframes burst{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.2);opacity:0}}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.acts .b{min-height:52px;font-size:17px}
+.side{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border-radius:24px;padding:14px;box-shadow:0 6px 18px rgba(74,47,53,.08)}
+.box h2{margin:0 0 8px;font:800 18px "Baloo 2"}
+.team{position:relative;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;background:#faf3ea;margin-bottom:8px;transition:background .3s}
+.team.lead{background:#fff1c9}
+.team.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.06)}}
+.team i{width:16px;height:16px;border-radius:50%}
+.team b{font:800 17px "Noto Sans SC";flex:1}
+.team .sc{font:800 26px "Baloo 2";min-width:36px;text-align:center}
+.team button{width:44px;height:44px;border-radius:50%;border:0;font:800 18px "Baloo 2";color:#fff}
+.team button.m{background:#d9c6b6;width:34px;height:34px;font-size:16px}
+.plus{position:absolute;right:56px;top:0;font:900 26px "Baloo 2";color:#e0703f;pointer-events:none;animation:up 1s ease-out forwards}
+@keyframes up{to{transform:translateY(-34px);opacity:0}}
+.keys{font-size:14px;color:var(--soft);font-weight:600;margin:0}
+.keys kbd{background:#fff;border:1px solid var(--line);border-radius:6px;padding:0 6px;font:700 13px "Baloo 2"}
+.wm{position:fixed;right:12px;bottom:10px;font:700 14px "Noto Sans SC";opacity:.5;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:99px;font-weight:700;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 </style>
+
 <header class="top">
   <h1>中文闪卡抢答<small>只看一眼，能说出整句吗？ · Nhìn một lần, nói được cả câu không?</small></h1>
   <div class="tools">
@@ -43,63 +147,20 @@ button{cursor:pointer}
     <button class="b" id="tVi" aria-pressed="true">Tiếng Việt</button>
     <button class="b" id="tSnd" aria-pressed="true">Âm thanh</button>
     <button class="b" id="tFull">Toàn màn hình</button>
-    <button class="b" id="tSet">Cài đặt / Ván mới</button>
+    <button class="b main" id="tSet">Soạn nội dung / Ván mới</button>
   </div>
 </header>
 
-<style>
-.wrap{max-width:1200px;margin:0 auto;padding:14px 16px 30px;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
-@media(max-width:900px){.wrap{grid-template-columns:1fr}}
-.stage{background:var(--card);border-radius:30px;padding:18px;box-shadow:0 10px 30px rgba(74,47,53,.1);display:flex;flex-direction:column;align-items:center;gap:12px}
-.prog{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
-.prog .no{background:var(--ink);color:#fff;border-radius:99px;padding:2px 16px;font:800 18px "Noto Sans SC"}
-.dots{display:flex;gap:6px;flex-wrap:wrap}
-.dots i{width:22px;height:10px;border-radius:99px;background:#eadfd5}
-.dots i.on{background:#f2a65a}.dots i.done{background:#b9dcc6}
-.flip{width:max(240px,min(420px,86vw,calc((100svh - 430px) * 13 / 12)));aspect-ratio:13/12;perspective:1200px}
-.fin{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
-.flip.open .fin{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;border-radius:28px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
-.back{background:linear-gradient(135deg,#5fb8c4,#3f97a8);display:grid;place-items:center;box-shadow:0 0 0 8px #fff,0 0 0 12px #bfe4e8,0 14px 26px rgba(0,0,0,.15)}
-.back b{font:900 clamp(90px,16vw,150px) "Baloo 2";color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.12)}
-.back i{position:absolute;color:#fff3b0;font-style:normal;font-size:26px}
-.front{transform:rotateY(180deg);background:#fffaf2;box-shadow:0 0 0 8px #fff,0 0 0 12px #ffd9a8,0 14px 26px rgba(0,0,0,.15)}
-.front svg{width:100%;height:100%}
-.timer{width:max(240px,min(420px,86vw,calc((100svh - 430px) * 13 / 12)));height:10px;border-radius:99px;background:#f0e6dc;overflow:hidden}
-.timer i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2a65a,#e98aa0)}
-.q{text-align:center;min-height:96px}
-.q b{display:block;font:900 clamp(30px,5vw,52px)/1.2 "Noto Sans SC"}
-.q b .who{color:#2f8f7f}.q b .act{color:#e0703f}
-.q .p{color:#5e8a73;font-weight:700;font-size:19px}
-.q .v{color:var(--soft);font-weight:700}
-.ans{display:none;background:#e9f6ee;border:3px solid #b9dcc6;border-radius:20px;padding:10px 22px;text-align:center}
-.ans.show{display:block;animation:pop .4s}
-@keyframes pop{0%{transform:scale(.8);opacity:0}}
-.ans b{display:block;font:900 clamp(28px,4.4vw,44px)/1.25 "Noto Sans SC";color:#2f6b56}
-.ans .p{color:#5e8a73;font-weight:700;font-size:18px}.ans .v{color:var(--soft);font-weight:700}
-.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.acts .b{min-height:52px;font-size:17px}
-.side{display:flex;flex-direction:column;gap:14px}
-.box{background:var(--card);border-radius:24px;padding:14px;box-shadow:0 6px 18px rgba(74,47,53,.08)}
-.box h2{margin:0 0 8px;font:800 18px "Baloo 2"}
-.team{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;background:#faf3ea;margin-bottom:8px}
-.team i{width:16px;height:16px;border-radius:50%}
-.team b{font:800 17px "Noto Sans SC";flex:1}
-.team .sc{font:800 26px "Baloo 2";min-width:36px;text-align:center}
-.team button{width:44px;height:44px;border-radius:50%;border:0;font:800 20px "Baloo 2";color:#fff}
-.team button.m{background:#d9c6b6;width:34px;height:34px;font-size:16px}
-.keys{font-size:14px;color:var(--soft);font-weight:600;margin:0}
-.keys kbd{background:#fff;border:1px solid var(--line);border-radius:6px;padding:0 6px;font:700 13px "Baloo 2"}
-.wm{position:fixed;right:12px;bottom:10px;font:700 14px "Noto Sans SC";opacity:.5;pointer-events:none}
-</style>
 <main class="wrap">
   <section class="stage" aria-live="polite">
-    <div class="prog"><span class="no" id="no">第 1 张</span><div class="dots" id="dots"></div></div>
-    <div class="flip" id="flip"><div class="fin">
-      <div class="face back"><i style="left:16%;top:18%">✦</i><i style="right:16%;top:24%">✦</i><i style="left:22%;bottom:18%">✦</i><i style="right:20%;bottom:16%">✦</i><b>?</b></div>
-      <div class="face front" id="front"></div>
-    </div></div>
-    <div class="timer"><i id="tbar"></i></div>
+    <div class="prog"><span class="no" id="no">第 1 张</span><span class="gbadge" id="gb" hidden>Thẻ vàng ×2 điểm</span><div class="dots" id="dots"></div></div>
+    <div class="cw">
+      <div class="flip" id="flip"><div class="fin">
+        <div class="face back"><i style="left:16%;top:18%">✦</i><i style="right:16%;top:24%">✦</i><i style="left:22%;bottom:18%">✦</i><i style="right:20%;bottom:16%">✦</i><b>?</b><div class="cd" id="cd"></div></div>
+        <div class="face front" id="front"></div>
+      </div></div>
+      <div class="timer"><i id="tbar"></i></div>
+    </div>
     <div class="q" id="q"></div>
     <div class="ans" id="ans"></div>
     <div class="acts">
@@ -116,280 +177,634 @@ button{cursor:pointer}
 </main>
 
 <style>
-.ov{position:fixed;inset:0;background:rgba(255,247,240,.82);backdrop-filter:blur(5px);display:none;place-items:center;z-index:20;padding:14px}
+.ov{position:fixed;inset:0;background:rgba(255,247,240,.82);backdrop-filter:blur(5px);display:none;place-items:center;z-index:20;padding:12px}
 .ov.show{display:grid}
-.panel{background:var(--card);border-radius:28px;padding:20px 22px;width:min(760px,100%);max-height:94vh;overflow:auto;box-shadow:0 18px 44px rgba(74,47,53,.22)}
-.panel h2{margin:0 0 4px;font:900 32px "Noto Sans SC";color:#2f8f7f}
-.panel h3{margin:14px 0 6px;font:800 17px "Baloo 2"}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:2px solid var(--line);background:#fff;border-radius:14px;padding:4px 12px;min-height:44px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
-.chip b{font:800 18px "Noto Sans SC"}.chip small{font-size:12px;color:var(--soft)}
-.chip[aria-pressed=true]{border-color:#5fae9a;background:#e6f4ee}
+.panel{background:var(--card);border-radius:28px;width:min(940px,100%);max-height:94vh;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(74,47,53,.22);overflow:hidden}
+.ph{padding:18px 22px 0}
+.ph h2{margin:0;font:900 30px "Noto Sans SC";color:#2f8f7f}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;border-bottom:2px solid var(--line)}
+.tabs button{border:0;background:none;padding:8px 14px;min-height:44px;font-weight:800;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--pink)}
+.pb{padding:6px 22px 14px;overflow:auto;flex:1}
+.pb h3{margin:14px 0 6px;font:800 17px "Baloo 2"}
+.hint{margin:6px 0;color:var(--soft);font-weight:600;font-size:14px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{border:2px solid var(--line);background:#fff;border-radius:99px;min-height:44px;padding:0 16px;font-weight:800}
 .seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.panel .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.pf{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 22px;border-top:2px solid var(--line);flex-wrap:wrap;background:#fffaf4}
 .cnt{font-weight:800;color:#3f6b56}
-.res{text-align:center}
-.res h2{font-size:44px;color:#d46a85}
+.er{display:grid;grid-template-columns:30px 1fr 1.2fr 1.4fr 1.4fr 40px;gap:6px;align-items:center;margin-bottom:6px}
+.er.hd{font-size:13px;font-weight:700;color:var(--soft);margin-bottom:2px}
+.er input[type=checkbox]{width:22px;height:22px;accent-color:#5fae9a}
+.pb input:not([type]),.pb select{width:100%;min-height:42px;border:2px solid var(--line);border-radius:12px;padding:4px 10px;background:#fff;font-weight:600}
+.pb input.zh{font:700 18px "Noto Sans SC"}
+.x{width:40px;height:40px;border:0;border-radius:50%;background:#f6e8e2;color:#b0566a;font-weight:800}
+.sm{min-height:40px;border:2px solid var(--line);background:#fff;border-radius:99px;padding:0 12px;font-weight:800;font-size:14px}
+@media(max-width:680px){.er{grid-template-columns:30px 1fr 1fr 40px}.er input[data-f=vi],.er select{grid-column:2/4}.er.hd{display:none}}
+.cc{position:relative;display:grid;grid-template-columns:170px 1fr;gap:12px;border:2px solid var(--line);border-radius:18px;padding:10px;margin-bottom:10px;background:#fffdf9}
+@media(max-width:600px){.cc{grid-template-columns:1fr}}
+.cc .pic{aspect-ratio:10/9;border-radius:12px;overflow:hidden;background:#f6efe6}
+.cc .pic svg,.cc .pic img{width:100%;height:100%;display:block;object-fit:cover}
+.cc .thb{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
+.cc .th select{margin-top:4px}
+.cc .ff{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-content:start;padding-right:40px}
+@media(max-width:600px){.cc .ff{grid-template-columns:1fr;padding-right:0}}
+.cc .ff label{grid-column:1/-1;font-weight:800;font-size:14px;color:var(--soft);margin-top:2px}
+.cc .x{position:absolute;right:8px;top:8px}
+.empty{padding:20px;text-align:center;border:2px dashed var(--line);border-radius:18px;color:var(--soft);font-weight:700}
+.res{padding:22px;text-align:center}
+.res h2{font:900 44px "Noto Sans SC";color:#d46a85;margin:0}
 .res ol{list-style:none;padding:0;font:800 22px "Baloo 2"}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
 .fx i{position:absolute;top:-20px;width:14px;height:12px;border-radius:12px 0 12px 0;animation:fall 3s linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(600deg)}}
 </style>
+
 <div class="ov" id="setOv" role="dialog" aria-modal="true" aria-labelledby="setT">
   <div class="panel">
-    <h2 id="setT">准备好了吗？</h2>
-    <p style="margin:0;color:var(--soft);font-weight:700">Chọn những từ lớp đã học, game sẽ tự ghép thành các thẻ.</p>
-    <h3>Thành viên gia đình</h3><div class="chips" id="cWho"></div>
-    <h3>Hoạt động</h3><div class="chips" id="cAct"></div>
-    <h3>Kiểu câu hỏi</h3><div class="seg" id="sQ"></div>
-    <h3>Thẻ hiện trong</h3><div class="seg" id="sT"></div>
-    <h3>Số thẻ</h3><div class="seg" id="sN"></div>
-    <h3>Chia đội</h3><div class="seg" id="sTeam"></div>
-    <div class="row"><span class="cnt" id="setCnt"></span><button class="b main" id="setGo" style="min-height:54px;font-size:19px">开始！Bắt đầu</button></div>
+    <div class="ph">
+      <h2 id="setT">准备好了吗？</h2>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="play" aria-selected="true">Cách chơi</button>
+        <button role="tab" data-tab="voc" aria-selected="false">Từ vựng (tự ghép thẻ)</button>
+        <button role="tab" data-tab="cus" aria-selected="false">Thẻ tự soạn</button>
+      </div>
+    </div>
+    <div class="pb">
+      <div data-pane="play">
+        <h3>Lấy thẻ từ</h3><div class="seg" id="sSrc"></div>
+        <p class="hint">"Tự ghép": game ghép thành viên × hoạt động ở tab Từ vựng. "Thẻ tự soạn": câu hỏi, đáp án và ảnh do bạn soạn.</p>
+        <h3>Kiểu câu hỏi (thẻ tự ghép)</h3><div class="seg" id="sQ"></div>
+        <h3>Thẻ hiện trong</h3><div class="seg" id="sT"></div>
+        <h3>Số thẻ</h3><div class="seg" id="sN"></div>
+        <h3>Chia đội</h3><div class="seg" id="sTeam"></div>
+        <h3>Hiệu ứng</h3><div class="seg" id="sFx"></div>
+      </div>
+      <div data-pane="voc" hidden>
+        <p class="hint">Tích ô để dùng từ đó. Sửa chữ Hán thì pinyin tự điền (cần mạng), bạn sửa lại được. Cột cuối chọn hình vẽ cho từ.</p>
+        <h3>Thành viên gia đình / nhân vật</h3>
+        <div class="er hd"><span></span><span>Chữ Hán</span><span>Pinyin</span><span>Nghĩa</span><span>Hình vẽ</span><span></span></div>
+        <div id="edWho"></div><button class="sm" data-add="who">+ Thêm nhân vật</button>
+        <h3>Hoạt động</h3>
+        <div class="er hd"><span></span><span>Chữ Hán</span><span>Pinyin</span><span>Nghĩa</span><span>Hình vẽ</span><span></span></div>
+        <div id="edAct"></div><button class="sm" data-add="act">+ Thêm hoạt động</button>
+        <p style="margin-top:16px"><button class="sm" id="vReset">Khôi phục từ vựng mặc định</button></p>
+      </div>
+      <div data-pane="cus" hidden>
+        <p class="hint">Soạn câu bất kỳ: tải ảnh thật (ảnh chụp người nhà, ảnh trong sách…) hoặc chọn hình vẽ. Để trống câu hỏi thì game hỏi 看图说一说！</p>
+        <div id="edCus"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+          <button class="sm" id="cAdd">+ Thêm thẻ</button>
+          <button class="sm" id="cExp">Lưu bộ thẻ ra file</button>
+          <button class="sm" id="cImp">Mở bộ thẻ từ file</button>
+        </div>
+        <p class="hint">Nội dung được lưu trên trình duyệt của máy này. Muốn dùng ở máy khác: "Lưu bộ thẻ ra file" rồi mở file đó ở máy kia.</p>
+      </div>
+    </div>
+    <div class="pf"><span class="cnt" id="setCnt"></span><button class="b main" id="setGo" style="min-height:54px;font-size:19px">开始！Bắt đầu</button></div>
   </div>
 </div>
+<input type="file" id="fPhoto" accept="image/*" hidden>
+<input type="file" id="fJson" accept=".json,application/json" hidden>
 <div class="ov" id="resOv" role="dialog" aria-modal="true" aria-labelledby="resT">
   <div class="panel res"><h2 id="resT">太棒了！</h2><p id="resTxt" style="font-weight:700"></p><ol id="resList"></ol>
-    <div class="row" style="justify-content:center"><button class="b" id="resAgain">Chơi lại bộ thẻ này</button><button class="b main" id="resSet">Chọn bộ thẻ mới</button></div></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="b" id="resAgain">Chơi lại bộ thẻ này</button><button class="b main" id="resSet">Soạn / chọn bộ thẻ mới</button></div></div>
 </div>
 <div class="fx" id="fx"></div>
+<div class="toast" id="toast" hidden></div>
 <div class="wm">淑英所属</div>
 
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 
-/* ================= DATA ================= */
-const WHO = {
-  baba:["爸爸","bàba","Bố"], mama:["妈妈","māma","Mẹ"], gege:["哥哥","gēge","Anh trai"], jiejie:["姐姐","jiějie","Chị gái"],
-  didi:["弟弟","dìdi","Em trai"], meimei:["妹妹","mèimei","Em gái"], yeye:["爷爷","yéye","Ông"], nainai:["奶奶","nǎinai","Bà"]
+/* ===================== ART ===================== */
+const sh=(hex,k)=>{const n=parseInt(hex.slice(1),16);const f=c=>Math.max(0,Math.min(255,Math.round(k<0?c*(1+k):c+(255-c)*k)));return "#"+[n>>16,n>>8&255,n&255].map(c=>f(c).toString(16).padStart(2,"0")).join("")};
+const lg=(id,a,b,x2=0,y2=1)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const ln=(d,c,w,ex="")=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none" ${ex}/>`;
+const pt=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const P2=p=>`${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+const ang=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+
+const LOOKS={
+ baba:{n:"Bố – đàn ông",s:.95,hs:1.14,skin:"#e6b791",hair:"#2a1e1b",style:"short",top:"shirt",topC:"#4d79a8",sleeve:"long",bottom:"pants",botC:"#3a3f4b",shoe:"#3b2b22",brow:2.3,belt:1},
+ mama:{n:"Mẹ – phụ nữ",s:.91,hs:1.14,skin:"#f0c6a4",hair:"#3a241e",style:"long",top:"blouse",topC:"#c95f78",sleeve:"long",bottom:"pants",botC:"#465a78",shoe:"#6b3b3b",lips:"#c4566a",fem:1},
+ gege:{n:"Anh trai – thiếu niên",s:.84,hs:1.16,skin:"#e4b28c",hair:"#1d1614",style:"messy",top:"tee",topC:"#3d8c69",sleeve:"short",bottom:"pants",botC:"#33455e",shoe:"#eeeeee",brow:2.1},
+ jiejie:{n:"Chị gái – thiếu nữ",s:.82,hs:1.16,skin:"#f2caa8",hair:"#2c1c18",style:"pony",top:"sweater",topC:"#8b74c2",sleeve:"long",bottom:"skirt",botC:"#36465e",shoe:"#3a2c2c",lips:"#d0667a",fem:1},
+ didi:{n:"Em trai – bé trai",s:.6,hs:1.38,skin:"#efc19e",hair:"#1d1614",style:"kid",top:"tee",topC:"#efb04a",sleeve:"short",bottom:"shorts",botC:"#4a6ea6",shoe:"#d9574a",kid:1,stripe:1},
+ meimei:{n:"Em gái – bé gái",s:.58,hs:1.38,skin:"#f4cdae",hair:"#2c1c18",style:"pig",top:"dress",topC:"#e486a2",sleeve:"short",bottom:"none",shoe:"#c9506e",kid:1,lips:"#e07088",fem:1},
+ yeye:{n:"Ông – người già",s:.92,hs:1.14,skin:"#dcab86",hair:"#c4bfb8",style:"bald",top:"vest",topC:"#8a6b4c",inner:"#ece6da",sleeve:"long",bottom:"pants",botC:"#57504a",shoe:"#3b2b22",old:1,glasses:1,stache:1,brow:2},
+ nainai:{n:"Bà – người già",s:.88,hs:1.14,skin:"#e7b996",hair:"#d8d2ca",style:"bun",top:"cardigan",topC:"#7c68a6",inner:"#f1e4e8",sleeve:"long",bottom:"pants",botC:"#4d4858",shoe:"#3b2b2b",old:1,glasses:1,lips:"#b9667a",fem:1},
+ thayGiao:{n:"Thầy giáo – áo sơ mi trắng",s:.95,hs:1.14,skin:"#e3b38e",hair:"#231a18",style:"short",top:"shirt",topC:"#eef1f5",sleeve:"long",bottom:"pants",botC:"#2f3440",shoe:"#2b2220",brow:2.2,belt:1,glasses:1},
+ coGiao:{n:"Cô giáo – áo dài xanh",s:.9,hs:1.14,skin:"#f1c8a6",hair:"#2a1a16",style:"long",top:"blouse",topC:"#5a9bb8",sleeve:"long",bottom:"pants",botC:"#f3f1ec",shoe:"#7a4a3a",lips:"#c4566a",fem:1}
 };
-const ACT = {
-  phone:["打电话","dǎ diànhuà","gọi điện thoại"], book:["看书","kàn shū","đọc sách"], eat:["吃饭","chī fàn","ăn cơm"], drink:["喝水","hē shuǐ","uống nước"],
-  sleep:["睡觉","shuì jiào","ngủ"], sing:["唱歌","chàng gē","hát"], dance:["跳舞","tiào wǔ","nhảy múa"], tv:["看电视","kàn diànshì","xem ti vi"],
-  draw:["画画儿","huà huàr","vẽ tranh"], write:["写字","xiě zì","viết chữ"], ball:["踢足球","tī zúqiú","đá bóng"], run:["跑步","pǎo bù","chạy bộ"]
+const HL={e:[-33,-192],h:[-35,-152]}, HR={e:[33,-192],h:[35,-152]};
+const POSES={
+ phone:{n:"Gọi điện thoại",L:HL,R:{e:[46,-204],h:"H:23,-17"},mouth:"talk",scene:"living",x:200,prop:"phone"},
+ book:{n:"Đọc sách",L:{e:[-37,-186],h:[-30,-184]},R:{e:[37,-186],h:[30,-184]},look:[0,2],scene:"study",x:190,prop:"book"},
+ eat:{n:"Ăn cơm",L:{e:[-38,-178],h:[-14,-176]},R:{e:[42,-196],h:"H:14,-2"},seat:1,mouth:"rest",scene:"dining",x:200,prop:"eat"},
+ drink:{n:"Uống nước",L:HL,R:{e:[40,-198],h:"H:7,-4"},scene:"kitchen",x:200,prop:"glass"},
+ sleep:{n:"Ngủ",sleep:1},
+ sing:{n:"Hát",L:{e:[-52,-214],h:[-72,-238]},R:{e:[38,-198],h:"H:9,1"},mouth:"open",scene:"stage",x:200,prop:"mic"},
+ dance:{n:"Nhảy múa",L:{e:[-50,-252],h:[-62,-290]},R:{e:[54,-222],h:[80,-240]},legs:"dance",mouth:"open",scene:"living",x:200,cls:"an-sway"},
+ tv:{n:"Xem ti vi",L:{e:[-34,-182],h:[-18,-156]},R:{e:[38,-182],h:[24,-166]},seat:1,look:[-2.4,0],scene:"tv",x:268,prop:"remote"},
+ draw:{n:"Vẽ tranh",L:{e:[-36,-190],h:[-34,-160]},R:{e:[46,-212],h:[66,-236]},look:[2.4,0],scene:"easel",x:150,prop:"brush"},
+ write:{n:"Viết chữ",L:{e:[-38,-178],h:[-20,-162]},R:{e:[38,-178],h:[16,-162]},seat:1,look:[0,2.4],scene:"desk",x:200,prop:"pen"},
+ ball:{n:"Đá bóng",L:{e:[-46,-202],h:[-66,-186]},R:{e:[42,-206],h:[60,-226]},legs:"kick",scene:"field",x:165},
+ run:{n:"Chạy bộ",L:{e:[-40,-202],h:[-28,-228]},R:{e:[40,-194],h:[46,-168]},legs:"run",scene:"park",x:200,cls:"an-bob"}
+};
+const LEGS={
+ stand:[[[-11,-150],[-12,-80],[-13,-10]],[[11,-150],[12,-80],[13,-10]]],
+ seat:[[[-12,-150],[-15,-124],[-15,-62]],[[12,-150],[15,-124],[15,-62]]],
+ dance:[[[-11,-150],[-18,-80],[-26,-10]],[[11,-150],[34,-104],[48,-58]]],
+ kick:[[[-11,-150],[-14,-80],[-16,-10]],[[11,-150],[36,-98],[62,-74]]],
+ run:[[[-11,-150],[-24,-112],[-12,-68]],[[11,-150],[16,-82],[24,-14]]]
 };
 
-/* ================= ART (viewBox 0 0 260 240) ================= */
-const LOOK = {
-  baba:{s:1, skin:"#f6d2b4", shirt:"#6fa8dc", pants:"#4a5a7a", hair:"short", hc:"#3c2a2e"},
-  mama:{s:.97, skin:"#f8d6bc", shirt:"#f29ab2", pants:"#5a6a8a", hair:"long", hc:"#5a3a30"},
-  gege:{s:.86, skin:"#f6d2b4", shirt:"#6cc08a", pants:"#4a5a7a", hair:"spiky", hc:"#2e2226"},
-  jiejie:{s:.84, skin:"#f8d6bc", shirt:"#b39ddb", pants:"#6a5a8a", hair:"pony", hc:"#4a3028"},
-  didi:{s:.7, skin:"#f8d6bc", shirt:"#ffd166", pants:"#5f8fbf", hair:"short", hc:"#2e2226"},
-  meimei:{s:.68, skin:"#fadbc4", shirt:"#ffb3c6", pants:"#ffb3c6", hair:"pigtail", hc:"#4a3028", dress:true},
-  yeye:{s:.95, skin:"#efc9a8", shirt:"#b5835a", pants:"#6a5a4a", hair:"bald", hc:"#d9d4cf", glasses:true, stache:true},
-  nainai:{s:.92, skin:"#f2cfb2", shirt:"#a98fd0", pants:"#6a5a7a", hair:"bun", hc:"#dcd6d0", glasses:true}
-};
-function head(L, closed){
-  const h = L.hc;
-  let back = "", front = "";
-  if(L.hair==="long") back = `<path d="M-30 -2Q-34 34 -22 44H22Q34 34 30 -2Q28 -32 0 -32Q-28 -32 -30 -2Z" fill="${h}"/>`;
-  if(L.hair==="pony") back = `<path d="M24 -14Q46 -8 40 26Q36 12 26 6Z" fill="${h}"/>`;
-  if(L.hair==="pigtail") back = `<circle cx="-30" cy="-6" r="10" fill="${h}"/><circle cx="30" cy="-6" r="10" fill="${h}"/><circle cx="-30" cy="-6" r="4" fill="#ff8fab"/><circle cx="30" cy="-6" r="4" fill="#ff8fab"/>`;
-  if(L.hair==="bun") back = `<circle cx="0" cy="-30" r="11" fill="${h}"/>`;
-  const fr = {
-    short:`<path d="M-26 -6Q-28 -30 0 -30Q28 -30 26 -6Q18 -18 0 -18Q-16 -18 -26 -6Z" fill="${h}"/>`,
-    long:`<path d="M-26 -4Q-26 -30 0 -30Q26 -30 26 -4Q14 -20 -4 -16Q-16 -14 -26 -4Z" fill="${h}"/>`,
-    spiky:`<path d="M-26 -6L-24 -22L-16 -18L-12 -32L-4 -22L4 -34L10 -22L18 -30L20 -18L26 -20L26 -6Q14 -16 0 -16Q-14 -16 -26 -6Z" fill="${h}"/>`,
-    pony:`<path d="M-26 -4Q-26 -30 0 -30Q26 -30 26 -6Q10 -18 -8 -14Q-18 -12 -26 -4Z" fill="${h}"/>`,
-    pigtail:`<path d="M-26 -4Q-26 -30 0 -30Q26 -30 26 -4Q16 -16 0 -14Q-16 -16 -26 -4Z" fill="${h}"/>`,
-    bald:`<path d="M-26 0Q-28 -10 -22 -14Q-26 4 -24 8Z M26 0Q28 -10 22 -14Q26 4 24 8Z" fill="${h}"/>`,
-    bun:`<path d="M-26 -4Q-26 -30 0 -30Q26 -30 26 -4Q14 -18 0 -18Q-14 -18 -26 -4Z" fill="${h}"/>`
-  }[L.hair];
-  const eyes = closed ? `<path d="M-13 2Q-9 6 -5 2M5 2Q9 6 13 2" stroke="#4a2f35" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : `<circle cx="-9" cy="2" r="3.4" fill="#4a2f35"/><circle cx="9" cy="2" r="3.4" fill="#4a2f35"/><circle cx="-8" cy="1" r="1.1" fill="#fff"/><circle cx="10" cy="1" r="1.1" fill="#fff"/>`;
-  const gl = L.glasses ? `<g fill="none" stroke="#6a5a5a" stroke-width="2"><circle cx="-9" cy="2" r="7"/><circle cx="9" cy="2" r="7"/><path d="M-2 2H2"/></g>` : "";
-  const st = L.stache ? `<path d="M-9 12Q0 8 9 12Q4 15 0 13Q-4 15 -9 12Z" fill="${h}"/>` : "";
-  return back + `<circle r="26" fill="${L.skin}"/>` + fr + eyes + gl + `<ellipse cx="-16" cy="10" rx="5" ry="3" fill="#ff9bb3" opacity=".6"/><ellipse cx="16" cy="10" rx="5" ry="3" fill="#ff9bb3" opacity=".6"/>` + st + (closed ? `<path d="M-4 14Q0 16 4 14" stroke="#c0392b" stroke-width="2" fill="none" stroke-linecap="round"/>` : `<path d="M-6 13Q0 19 6 13" stroke="#c0392b" stroke-width="2.4" fill="none" stroke-linecap="round"/>`);
+function legSVG(pts,L,side){
+ const [h,k,a]=pts, d=`M${P2(h)}L${P2(k)}L${P2(a)}`; let s="";
+ if(L.bottom!=="pants"){ s+=ln(d,sh(L.skin,-.3),14)+ln(d,L.skin,11.5); if(L.kid) s+=ln(`M${P2(pt(k,a,.8))}L${P2(a)}`,"#fff",12); }
+ if(L.bottom==="pants") s+=ln(d,sh(L.botC,-.38),20)+ln(d,L.botC,17)+ln(d,sh(L.botC,.2),2,'opacity=".45"');
+ if(L.bottom==="shorts"){ const dd=`M${P2(h)}L${P2(pt(h,k,.8))}`; s+=ln(dd,sh(L.botC,-.38),22)+ln(dd,L.botC,19); }
+ const r=ang(k,a)-90;
+ s+=`<g transform="translate(${P2(a)}) rotate(${r.toFixed(1)}) scale(${side},1)"><path d="M-7 -5L5 -5Q8 -1 13 1Q18 3 17 7L-8 7Q-10 1 -7 -5Z" fill="${L.shoe}" stroke="${sh(L.shoe,-.45)}" stroke-width="1"/><path d="M-8 7H17" stroke="${sh(L.shoe,-.5)}" stroke-width="2.2"/></g>`;
+ return s;
 }
-// pose: hands [lx,ly,rx,ry] (local coords, feet at 0), legs, extra props inside figure, outside props in card coords, figure x
-const POSE = {
-  phone:{h:[-30,-80,22,-168], in:`<rect x="16" y="-190" width="12" height="24" rx="3" fill="#3c3c46"/><rect x="18" y="-187" width="8" height="15" rx="1.5" fill="#9fd3f0"/>`},
-  book:{h:[-16,-104,16,-104], in:`<path d="M-40 -124L0 -116L40 -124V-94L0 -86L-40 -94Z" fill="#fff" stroke="#e8a35a" stroke-width="3"/><path d="M0 -116V-86" stroke="#e8a35a" stroke-width="2.5"/><path d="M-32 -112L-8 -108M-32 -104L-8 -100M8 -108L32 -112M8 -100L32 -104" stroke="#c9b3a8" stroke-width="2"/>`},
-  eat:{h:[-18,-104,16,-150], in:`<path d="M-40 -110H4Q2 -88 -18 -88Q-38 -88 -40 -110Z" fill="#7fb3d9"/><ellipse cx="-18" cy="-110" rx="22" ry="6" fill="#fffaf0"/><path d="M12 -146L-4 -168M18 -146L4 -170" stroke="#b5835a" stroke-width="3" stroke-linecap="round"/>`},
-  drink:{h:[-30,-80,8,-152], in:`<path d="M-2 -174H18L15 -146H1Z" fill="#dff1fb" stroke="#7fb3d9" stroke-width="2.5"/><path d="M0 -164H17L15 -148H2Z" fill="#9fd3f0"/>`},
-  sing:{h:[-30,-80,24,-140], in:`<circle cx="26" cy="-156" r="7" fill="#5c6b7a"/><path d="M26 -148V-128" stroke="#3c3c46" stroke-width="4" stroke-linecap="round"/>`, out:`<g font-family="Baloo 2" font-weight="800" fill="#e98aa0" font-size="34"><text x="178" y="58">♪</text><text x="200" y="96" fill="#a98fd0">♫</text><text x="60" y="70" fill="#5fae9a">♪</text></g>`},
-  dance:{h:[-50,-186,50,-186], legs:"dance", out:`<g font-family="Baloo 2" font-weight="800" font-size="32"><text x="40" y="60" fill="#e98aa0">♪</text><text x="200" y="64" fill="#a98fd0">♫</text></g><g fill="#ffd166"><circle cx="64" cy="200" r="4"/><circle cx="196" cy="204" r="4"/><circle cx="210" cy="170" r="3"/></g>`},
-  tv:{x:178, h:[-30,-80,30,-80], out:`<rect x="18" y="74" width="104" height="74" rx="10" fill="#4a4a55"/><rect x="26" y="82" width="88" height="58" rx="6" fill="#bfe8f5"/><path d="M34 128Q54 100 70 118T106 112V140H34Z" fill="#7fc99a"/><circle cx="96" cy="96" r="8" fill="#ffd166"/><path d="M54 148L46 172M86 148L94 172" stroke="#4a4a55" stroke-width="6" stroke-linecap="round"/><path d="M36 172H104" stroke="#4a4a55" stroke-width="6" stroke-linecap="round"/>`},
-  draw:{x:96, h:[-30,-80,40,-128], in:`<path d="M40 -128L56 -146" stroke="#b5835a" stroke-width="4" stroke-linecap="round"/><circle cx="57" cy="-147" r="3.5" fill="#e98aa0"/>`, out:`<path d="M162 220L186 70L210 220M186 70V230" stroke="#b5835a" stroke-width="6" stroke-linecap="round" fill="none"/><rect x="150" y="62" width="76" height="92" rx="4" fill="#fff" stroke="#e6d5c3" stroke-width="3"/><circle cx="174" cy="94" r="12" fill="#ffd166"/><path d="M156 146Q176 112 192 132T222 124V148H156Z" fill="#9fd3a8"/><path d="M196 92L204 80L212 92Z" fill="#e98aa0"/>`},
-  write:{h:[-20,-92,20,-92], in:`<path d="M18 -92L34 -108" stroke="#3c3c46" stroke-width="4" stroke-linecap="round"/>`, out:`<rect x="40" y="168" width="180" height="16" rx="4" fill="#c98b52"/><rect x="56" y="184" width="12" height="50" fill="#b5835a"/><rect x="192" y="184" width="12" height="50" fill="#b5835a"/><path d="M96 168L104 150H170L164 168Z" fill="#fff" stroke="#e6d5c3" stroke-width="2"/><g font-family="Noto Sans SC" font-weight="700" font-size="13" fill="#4a2f35"><text x="112" y="164">你好</text></g>`, cut:true},
-  ball:{x:112, h:[-40,-110,36,-96], legs:"kick", out:`<circle cx="196" cy="206" r="20" fill="#fff" stroke="#4a2f35" stroke-width="3"/><path d="M196 196L204 202L201 212H191L188 202Z" fill="#4a2f35"/><path d="M152 222Q172 214 176 206" stroke="#c9b3a8" stroke-width="3" fill="none" stroke-dasharray="4 5"/>`},
-  run:{x:140, h:[-42,-120,38,-96], legs:"run", out:`<g stroke="#c9b3a8" stroke-width="5" stroke-linecap="round"><path d="M30 110H80M20 140H74M36 170H84"/></g>`},
-  sleep:{sleep:true}
-};
-function figure(key, act){
-  const L = LOOK[key], P = POSE[act], s = L.s;
-  if(P.sleep){
-    return `<rect width="260" height="240" fill="#e9e4f6"/><circle cx="210" cy="44" r="18" fill="#fff6c4"/><circle cx="218" cy="38" r="16" fill="#e9e4f6"/><g fill="#fff">${[[40,40],[80,26],[150,30],[120,60]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5"/>`).join("")}</g>
-      <rect x="20" y="150" width="220" height="50" rx="10" fill="#c98b52"/><rect x="20" y="118" width="20" height="96" rx="6" fill="#b5835a"/><rect x="220" y="140" width="20" height="74" rx="6" fill="#b5835a"/>
-      <rect x="40" y="128" width="64" height="30" rx="14" fill="#fff"/>
-      <g transform="translate(76 120) scale(${.9*s+.1})">${head(L, true)}</g>
-      <path d="M92 146Q96 128 130 130H222V176H92Z" fill="${L.shirt}"/><path d="M100 150H222" stroke="#fff" stroke-width="4" opacity=".5"/>
-      <g font-family="Baloo 2" font-weight="800" fill="#7f6fb0"><text x="118" y="96" font-size="22">Z</text><text x="140" y="78" font-size="28">Z</text><text x="168" y="56" font-size="34">Z</text></g>`;
-  }
-  const cx = P.x || 130;
-  const [lx,ly,rx,ry] = P.h;
-  const sx = 22, sy = -134;
-  const arm = (x0,y0,x1,y1) => { const mx = (x0+x1)/2 + (x1>x0?6:-6), my = (y0+y1)/2 + 8; return `<path d="M${x0} ${y0}Q${mx} ${my} ${x1} ${y1}" stroke="${L.shirt}" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="7" fill="${L.skin}"/>`; };
-  const legs = {
-    stand:`<path d="M-10 -72V-6M10 -72V-6" stroke="${L.pants}" stroke-width="15" stroke-linecap="round"/><ellipse cx="-12" cy="-2" rx="12" ry="6" fill="#4a3a40"/><ellipse cx="12" cy="-2" rx="12" ry="6" fill="#4a3a40"/>`,
-    run:`<path d="M-6 -72L-26 -36L-12 -8M8 -72L28 -40L44 -46" stroke="${L.pants}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="-12" cy="-4" rx="12" ry="6" fill="#4a3a40"/><ellipse cx="48" cy="-48" rx="12" ry="6" fill="#4a3a40" transform="rotate(-30 48 -48)"/>`,
-    kick:`<path d="M-8 -72V-6M8 -72L40 -30" stroke="${L.pants}" stroke-width="15" stroke-linecap="round" fill="none"/><ellipse cx="-10" cy="-2" rx="12" ry="6" fill="#4a3a40"/><ellipse cx="46" cy="-28" rx="12" ry="6" fill="#4a3a40" transform="rotate(-20 46 -28)"/>`,
-    dance:`<path d="M-8 -72L-22 -6M8 -72L36 -36" stroke="${L.pants}" stroke-width="15" stroke-linecap="round" fill="none"/><ellipse cx="-24" cy="-2" rx="12" ry="6" fill="#4a3a40"/><ellipse cx="42" cy="-34" rx="12" ry="6" fill="#4a3a40" transform="rotate(-30 42 -34)"/>`
-  }[P.legs || "stand"];
-  const torso = L.dress ? `<path d="M-20 -140Q0 -146 20 -140L30 -60H-30Z" fill="${L.shirt}"/>` : `<rect x="-24" y="-142" width="48" height="76" rx="18" fill="${L.shirt}"/>`;
-  const fig = `${legs}${torso}${arm(-sx, sy, lx, ly)}${arm(sx, sy, rx, ry)}<g transform="translate(0 -166)">${head(L, false)}</g>${P.in || ""}`;
-  const ground = `<rect width="260" height="240" fill="#fff7ec"/><rect y="200" width="260" height="40" fill="#f0e2cf"/><circle cx="34" cy="34" r="10" fill="#ffe1ea"/><circle cx="226" cy="30" r="8" fill="#e2f1fa"/>`;
-  return ground + (P.cut ? "" : (P.out || "")) + `<g transform="translate(${cx} 228) scale(${s})">${fig}</g>` + (P.cut ? P.out : "");
+function torsoSVG(L,u){
+ const c=L.topC, o=sh(c,-.32), T=`url(#${u}t)`;
+ const body="M-28 -236Q-36 -200 -25 -172L-27 -146L27 -146L25 -172Q36 -200 28 -236Q0 -246 -28 -236Z";
+ let s=`<clipPath id="${u}tc"><path d="${body}"/></clipPath>`;
+ if(L.top==="dress"){
+  s+=`<path d="M-26 -236Q-34 -204 -23 -176L-46 -96Q0 -86 46 -96L23 -176Q34 -204 26 -236Q0 -246 -26 -236Z" fill="${T}" stroke="${o}" stroke-width="1.5"/>`+
+   ln("M-12 -170L-22 -100M6 -170L10 -98M20 -168L32 -100",o,1,'opacity=".35"')+`<path d="M-24 -178Q0 -172 24 -178L24 -172Q0 -166 -24 -172Z" fill="#fff" opacity=".8"/>`+
+   `<path d="M-10 -241Q0 -232 10 -241" stroke="#fff" stroke-width="3" fill="none"/>`;
+  return s;
+ }
+ if(L.bottom==="skirt") s+=`<path d="M-25 -166L-40 -106Q0 -100 40 -106L25 -166Z" fill="${L.botC}" stroke="${sh(L.botC,-.4)}" stroke-width="1.2"/>`+ln("M-14 -164L-22 -104M0 -164V-102M14 -164L22 -104",sh(L.botC,-.35),1.2);
+ const inner = L.top==="vest"||L.top==="cardigan";
+ s+=`<path d="${body}" fill="${inner?L.inner:T}" stroke="${inner?sh(L.inner,-.3):o}" stroke-width="1.5"/>`;
+ if(L.top==="shirt"){
+  s+=`<path d="M-11 -241L0 -226L11 -241L15 -234L3 -221L0 -223L-3 -221L-15 -234Z" fill="${sh(c,.3)}" stroke="${o}" stroke-width="1"/>`+ln("M0 -223V-149",o,1)+
+   [-212,-194,-176,-158].map(y=>`<circle cx="1.8" cy="${y}" r="1.4" fill="${sh(c,.5)}" stroke="${o}" stroke-width=".6"/>`).join("")+
+   `<path d="M-21 -214h11v11h-11z" fill="none" stroke="${o}" stroke-width="1"/>`;
+ }
+ if(L.top==="tee"){
+  if(L.stripe) s+=`<g clip-path="url(#${u}tc)" fill="#fff" opacity=".75"><rect x="-40" y="-206" width="80" height="7"/><rect x="-40" y="-188" width="80" height="7"/></g>`;
+  s+=`<path d="M-10 -241Q0 -231 10 -241" stroke="${o}" stroke-width="3" fill="none"/>`;
+ }
+ if(L.top==="blouse") s+=`<path d="M-9 -242L0 -220L9 -242Z" fill="${L.skin}"/>`+ln("M-9 -242L0 -220L9 -242",o,1.4)+`<circle cx="0" cy="-226" r="1.6" fill="#f3e3b5"/>`+ln("M-24 -176Q0 -170 24 -176",o,1.2,'opacity=".5"');
+ if(L.top==="sweater") s+=ln("M-11 -241Q0 -232 11 -241",sh(c,-.2),4)+`<rect x="-26" y="-156" width="52" height="8" fill="${sh(c,-.12)}" clip-path="url(#${u}tc)"/>`+ln("M-18 -200Q-10 -204 -4 -200",o,1,'opacity=".4"');
+ if(inner){
+  const op = L.top==="vest"?4:6;
+  s+=ln(`M-9 -242L0 -230L9 -242`,sh(L.inner,-.35),1.4);
+  s+=`<path d="M-28 -236Q-36 -200 -25 -172L-27 ${L.top==="cardigan"?-138:-146}L-${op} ${L.top==="cardigan"?-138:-146}L-${op} -204L-11 -239Z" fill="${T}" stroke="${o}" stroke-width="1.3"/><path d="M28 -236Q36 -200 25 -172L27 ${L.top==="cardigan"?-138:-146}L${op} ${L.top==="cardigan"?-138:-146}L${op} -204L11 -239Z" fill="${T}" stroke="${o}" stroke-width="1.3"/>`;
+  s+=[-196,-178,-160].map(y=>`<circle cx="-${op+3}" cy="${y}" r="1.6" fill="${sh(c,.45)}"/>`).join("");
+  if(L.top==="cardigan") s+=`<path d="M-22 -168h11v9h-11zM11 -168h11v9h-11z" fill="none" stroke="${o}" stroke-width="1"/>`;
+ }
+ s+=`<path d="M10 -242Q30 -240 28 -236Q36 -200 25 -172L27 -146L12 -146Q20 -192 10 -242Z" fill="#3a2020" opacity=".08"/>`;
+ if(L.belt) s+=`<rect x="-26" y="-153" width="52" height="6" fill="#3a2a22"/><rect x="-4" y="-154" width="8" height="8" rx="1.5" fill="none" stroke="#d9c27a" stroke-width="1.6"/>`;
+ return s;
+}
+function armSVG(S,E,H,L,hand=true){
+ const c=L.topC, o=sh(c,-.34), sk=L.skin, so=sh(sk,-.3); let s="";
+ if(L.sleeve==="long"){
+  const C=pt(E,H,.82);
+  s+=ln(`M${P2(C)}L${P2(H)}`,so,11.5)+ln(`M${P2(C)}L${P2(H)}`,sk,9.5);
+  const d=`M${P2(S)}L${P2(E)}L${P2(C)}`;
+  s+=ln(d,o,17)+ln(d,c,14.5)+ln(`M${P2(pt(S,E,.15))}L${P2(pt(S,E,.85))}`,sh(c,.18),3,'opacity=".5"');
+ } else {
+  const d=`M${P2(S)}L${P2(E)}L${P2(H)}`;
+  s+=ln(d,so,12.5)+ln(d,sk,10.5);
+  const M=pt(S,E,.5), dd=`M${P2(S)}L${P2(M)}`;
+  s+=ln(dd,o,19)+ln(dd,c,16.5);
+ }
+ if(hand) s+=handSVG(E,H,L);
+ return s;
+}
+function handSVG(E,H,L){
+ const sk=L.skin, so=sh(sk,-.3), r=ang(E,H)-90;
+ return `<g transform="translate(${P2(H)}) rotate(${r.toFixed(1)})"><path d="M-6 -3Q-7.5 6 -3 10.5Q1 12.5 5 9.5Q7.5 5 6 -3Q0 -6 -6 -3Z" fill="${sk}" stroke="${so}" stroke-width="1.1"/><path d="M-5.5 0Q-10 3 -8 8" stroke="${so}" stroke-width="1.1" fill="${sk}"/><path d="M-2 7.5V10M1 8V11M4 7V9.5" stroke="${so}" stroke-width=".8"/></g>`;
+}
+function headSVG(L,P,u,closed){
+ const sk=L.skin, so=sh(sk,-.3), hc=L.hair, hd=sh(hc,-.35), HG=`url(#${u}h)`, lip=L.lips||sh(sk,-.3);
+ const lk=P.look||[0,0];
+ let back="", fr="";
+ switch(L.style){
+  case "short":
+   back=`<path d="M-18 -22Q-20 -44 0 -50Q20 -44 18 -22Z" fill="${hd}"/>`;
+   fr=`<path d="M-18.5 -24Q-21 -50 -3 -53Q15 -55 19.5 -40Q20.5 -32 18.5 -24Q17 -36 11 -40Q1 -36 -9 -41Q-15 -37 -18.5 -24Z" fill="${HG}"/>`+ln("M-13 -43Q-3 -49 10 -46",hd,.9,'opacity=".6"'); break;
+  case "messy":
+   back=`<path d="M-18 -22Q-20 -44 0 -50Q20 -44 18 -22Z" fill="${hd}"/>`;
+   fr=`<path d="M-19 -23Q-22 -45 -11 -52L-9 -59L-3 -53L3 -60L8 -52L15 -56L14 -47Q21 -40 19 -23Q17 -34 12 -38L8 -33L5 -39Q-2 -34 -6 -40L-10 -34Q-14 -38 -19 -23Z" fill="${HG}"/>`; break;
+  case "kid":
+   back=`<path d="M-19 -20Q-21 -46 0 -51Q21 -46 19 -20Z" fill="${hd}"/>`;
+   fr=`<path d="M-19.5 -21Q-22 -51 0 -53Q22 -51 19.5 -21Q18 -32 14 -35Q7 -31 1 -35Q-6 -31 -13 -35Q-17 -32 -19.5 -21Z" fill="${HG}"/>`+ln("M-10 -46Q0 -50 10 -46",hd,.9,'opacity=".5"'); break;
+  case "long":
+   back=`<path d="M-20 -30Q-25 -57 0 -55Q25 -57 20 -30Q24 -8 27 8Q14 12 0 10Q-14 12 -27 8Q-24 -8 -20 -30Z" fill="${hd}"/>`;
+   fr=`<path d="M-19 -22Q-21 -53 2 -54Q22 -53 19.5 -24Q17 -40 6 -43Q-6 -38 -13 -44Q-17 -35 -19 -22Z" fill="${HG}"/>`+ln("M5 -51Q-4 -45 -13 -40M12 -49Q16 -40 18 -30",hd,.9,'opacity=".6"'); break;
+  case "pony":
+   back=`<path d="M10 -46Q31 -47 31 -24Q31 -6 25 7Q22 -10 18 -22Q16 -34 10 -46Z" fill="${hd}"/><path d="M-19 -26Q-20 -53 0 -53Q20 -53 19 -26Z" fill="${hd}"/>`;
+   fr=`<path d="M-18.5 -24Q-20 -52 1 -53Q21 -52 19 -26Q15 -42 2 -44Q-10 -42 -18.5 -24Z" fill="${HG}"/><circle cx="17" cy="-45" r="3.2" fill="${L.topC}"/>`+ln("M-10 -48Q0 -51 12 -47",hd,.9,'opacity=".6"'); break;
+  case "pig":
+   back=`<g fill="${hd}"><ellipse cx="-25" cy="-30" rx="7" ry="11" transform="rotate(20 -25 -30)"/><ellipse cx="25" cy="-30" rx="7" ry="11" transform="rotate(-20 25 -30)"/></g><path d="M-19 -22Q-21 -50 0 -52Q21 -50 19 -22Z" fill="${hd}"/>`;
+   fr=`<path d="M-19.5 -21Q-22 -51 0 -53Q22 -51 19.5 -21Q16 -34 8 -36Q2 -33 0 -36Q-4 -33 -10 -36Q-17 -33 -19.5 -21Z" fill="${HG}"/><circle cx="-19" cy="-37" r="3.2" fill="#ff8fab"/><circle cx="19" cy="-37" r="3.2" fill="#ff8fab"/>`; break;
+  case "bald":
+   fr=`<path d="M-18 -20Q-20 -36 -14 -43Q-15 -32 -15 -20Z M18 -20Q20 -36 14 -43Q15 -32 15 -20Z" fill="${hc}"/>`+ln("M-7 -47Q0 -49 7 -47M-4 -45Q2 -46 6 -44.5",hc,1.2); break;
+  case "bun":
+   back=`<circle cx="0" cy="-55" r="10" fill="${hd}"/><path d="M-19 -24Q-21 -52 0 -52Q21 -52 19 -24Z" fill="${hd}"/>`;
+   fr=`<path d="M-19 -23Q-21 -51 0 -52Q21 -51 19 -23Q16 -38 8 -40Q2 -36 0 -41Q-4 -36 -10 -40Q-16 -38 -19 -23Z" fill="${HG}"/>`+ln("M-14 -40Q-10 -46 -4 -45M4 -45Q10 -46 14 -40",sh(hc,-.2),1); break;
+ }
+ const F="M-17 -28Q-17 -48 0 -48Q17 -48 17 -28Q17 -12 9 -5Q4 -1 0 -1Q-4 -1 -9 -5Q-17 -12 -17 -28Z";
+ let s=back+`<ellipse cx="-17" cy="-25" rx="3.6" ry="6" fill="${sk}" stroke="${so}" stroke-width="1"/><ellipse cx="17" cy="-25" rx="3.6" ry="6" fill="${sk}" stroke="${so}" stroke-width="1"/>`;
+ s+=`<path d="${F}" fill="url(#${u}k)" stroke="${so}" stroke-width="1"/><path d="M6 -46Q17 -44 17 -28Q17 -12 9 -5Q4 -1 0 -1Q10 -10 11 -26Q11 -40 6 -46Z" fill="#7a4a30" opacity=".1"/>`;
+ // brows
+ const bw=L.brow||1.7, bc=L.old?sh(hc,-.25):hd;
+ s+=ln("M-13 -33.2Q-7.5 -36 -2.5 -34",bc,bw)+ln("M2.5 -34Q7.5 -36 13 -33.2",bc,bw);
+ // eyes
+ const ey=-27, ew=5;
+ if(closed){
+  s+=ln(`M-12 ${ey}Q-7 ${ey+2.8} -2 ${ey}`,"#2a1a16",1.5)+ln(`M2 ${ey}Q7 ${ey+2.8} 12 ${ey}`,"#2a1a16",1.5);
+ } else {
+  let eyes="";
+  [-7,7].forEach((x,i)=>{
+   const id=`${u}e${i}`, shape=`M${x-ew} ${ey}Q${x} ${ey-4.6} ${x+ew} ${ey}Q${x} ${ey+3.1} ${x-ew} ${ey}Z`;
+   eyes+=`<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="#fbf8f4"/><g clip-path="url(#${id})"><circle cx="${x+lk[0]}" cy="${ey+lk[1]*.5}" r="2.8" fill="#4a2f22"/><circle cx="${x+lk[0]}" cy="${ey+lk[1]*.5}" r="1.3" fill="#140c0a"/><circle cx="${x+lk[0]+.9}" cy="${ey+lk[1]*.5-1}" r=".7" fill="#fff"/></g>`;
+   if(lk[1]>1) eyes+=`<path d="M${x-ew-.3} ${ey}Q${x} ${ey-4.8} ${x+ew+.3} ${ey}Q${x} ${ey-1.2} ${x-ew-.3} ${ey}Z" fill="${sk}"/>`+ln(`M${x-ew-.4} ${ey+.2}Q${x} ${ey-1.4} ${x+ew+.4} ${ey+.2}`,"#2a1a16",L.fem?1.7:1.4);
+   else eyes+=ln(`M${x-ew-.5} ${ey+.3}Q${x} ${ey-5} ${x+ew+.5} ${ey+.3}`,"#2a1a16",L.fem?1.8:1.4);
+   eyes+=ln(`M${x-ew+1} ${ey+1.6}Q${x} ${ey+3.4} ${x+ew-1} ${ey+1.6}`,so,.7,'opacity=".6"');
+  });
+  s+=`<g class="an-blink">${eyes}</g>`;
+ }
+ // nose
+ s+=ln("M1.5 -26Q3.6 -17 2 -14.5Q0 -13.3 -2.6 -14.5",so,1.3)+`<ellipse cx="0" cy="-14" rx="3.6" ry="1.4" fill="${so}" opacity=".3"/>`;
+ // mouth
+ const m=closed?"rest":(P.mouth||"smile");
+ if(m==="smile") s+=ln("M-5.5 -8.6Q0 -5 5.5 -8.6",lip,1.9)+ln("M-3 -6.4Q0 -5.2 3 -6.4",sh(lip,.25),1.5,'opacity=".6"');
+ if(m==="rest") s+=ln("M-4.5 -8Q0 -7 4.5 -8",lip,1.8);
+ if(m==="talk") s+=`<path d="M-4.8 -9Q0 -10.2 4.8 -9Q0 -4.2 -4.8 -9Z" fill="#7a2f34" stroke="${lip}" stroke-width="1.2"/><path d="M-3.4 -9.2H3.4V-8.2H-3.4Z" fill="#fff"/>`;
+ if(m==="open") s+=`<ellipse cx="0" cy="-7.6" rx="4.4" ry="3.9" fill="#6e2a30" stroke="${lip}" stroke-width="1.3"/><path d="M-3.4 -10.2Q0 -11 3.4 -10.2V-9.3H-3.4Z" fill="#fff"/><ellipse cx="0" cy="-5.6" rx="2.2" ry="1.2" fill="#d9707a"/>`;
+ if(L.fem||L.kid) s+=`<ellipse cx="-10.5" cy="-17" rx="4.5" ry="2.5" fill="#e98a8a" opacity=".22"/><ellipse cx="10.5" cy="-17" rx="4.5" ry="2.5" fill="#e98a8a" opacity=".22"/>`;
+ if(L.old) s+=ln("M-8 -40Q0 -42 8 -40M-6 -37.6Q0 -39 6 -37.6M-6 -15.5Q-8.5 -10.5 -6 -5.5M6 -15.5Q8.5 -10.5 6 -5.5M-13.5 -27.5L-15.5 -28.6M-13.5 -25.6L-15.6 -25M13.5 -27.5L15.5 -28.6M13.5 -25.6L15.6 -25",so,.9,'opacity=".7"');
+ if(L.stache) s+=`<path d="M-7.5 -11.6Q-3 -13.8 0 -12.2Q3 -13.8 7.5 -11.6Q4 -9.4 0 -10.6Q-4 -9.4 -7.5 -11.6Z" fill="${hc}" stroke="${sh(hc,-.25)}" stroke-width=".6"/>`;
+ s+=fr;
+ if(L.glasses) s+=`<g fill="#ffffff" fill-opacity=".12" stroke="#5a4a44" stroke-width="1.2"><rect x="-13.8" y="-31.6" width="11.4" height="8.4" rx="3"/><rect x="2.4" y="-31.6" width="11.4" height="8.4" rx="3"/></g>`+ln("M-2.4 -28.2Q0 -29.6 2.4 -28.2M-13.8 -28.6L-17 -29.4M13.8 -28.6L17 -29.4","#5a4a44",1.2);
+ return s;
+}
+function propSVG(P,R,Lh,hp){
+ const [x,y]=R, [lx,ly]=Lh;
+ switch(P.prop){
+  case "phone": return `<g transform="translate(${x-3} ${y-8}) rotate(-8)"><rect x="-4.5" y="-12" width="9" height="19" rx="2.2" fill="#2d2d35"/><rect x="-3.5" y="-10.5" width="7" height="14" rx="1" fill="#8fc6e8"/></g>`;
+  case "glass": return `<g transform="translate(${x-2} ${y-7}) rotate(-16)"><path d="M-6.5 -12L6.5 -12L5.3 10L-5.3 10Z" fill="#e6f5fc" fill-opacity=".85" stroke="#93c1da" stroke-width="1.1"/><path d="M-6 -4L6 -4L5.3 10L-5.3 10Z" fill="#86c6ea" opacity=".8"/></g>`;
+  case "mic": return `<g transform="translate(${x} ${y}) rotate(24)"><rect x="-2.6" y="-4" width="5.2" height="22" rx="2.4" fill="#30303a"/><circle cx="0" cy="-8" r="6" fill="#9aa0aa" stroke="#555" stroke-width="1"/><path d="M-4.5 -10H4.5M-5 -7H5M-4 -4.5H4" stroke="#666" stroke-width=".7"/></g>`;
+  case "eat": { const M=hp(0,-8); return `<g class="an-chop">${ln(`M${x} ${y+2}L${M[0]+2} ${M[1]+1}`,"#a8743f",1.8)+ln(`M${x+2} ${y+3}L${M[0]+4} ${M[1]+3}`,"#a8743f",1.8)}</g><g transform="translate(${lx+2} ${ly-2})"><path d="M-17 -4H17Q15 12 0 13Q-15 12 -17 -4Z" fill="#f6f3ec" stroke="#9fb3c4" stroke-width="1.1"/><path d="M-15.5 2H15.5" stroke="#6f9cc6" stroke-width="2"/><path d="M-15 -4Q0 -15 15 -4Z" fill="#fff" stroke="#e5e0d5" stroke-width=".8"/></g>`; }
+  case "book": return `<path d="M-32 -202Q-16 -207 0 -200Q16 -207 32 -202L32 -172Q16 -177 0 -170Q-16 -177 -32 -172Z" fill="#c9604a"/><path d="M-30 -204Q-15 -208 0 -201Q15 -208 30 -204L30 -175Q15 -179 0 -172Q-15 -179 -30 -175Z" fill="#fffdf6" stroke="#cdbfa8" stroke-width="1"/>`+ln("M0 -201V-172","#cdbfa8",1)+ln("M-25 -198Q-14 -201 -5 -196M-25 -192Q-14 -195 -5 -190M-25 -186Q-14 -189 -5 -184M5 -196Q14 -201 25 -198M5 -190Q14 -195 25 -192M5 -184Q14 -189 25 -186","#bfb3a6",1.1);
+  case "remote": return `<g transform="translate(${x} ${y}) rotate(-70)"><rect x="-3" y="-4" width="6" height="20" rx="2.5" fill="#2f2f38"/><circle cx="0" cy="0" r="1.2" fill="#e05a4a"/></g>`;
+  case "brush": return `<g class="an-brush"><path d="M${x} ${y}L${x+15} ${y-15}" stroke="#a8743f" stroke-width="2.4" stroke-linecap="round"/><path d="M${x+14} ${y-14}L${x+19} ${y-19}" stroke="#e05a6a" stroke-width="3.4" stroke-linecap="round"/></g><g transform="translate(${lx-6} ${ly+2})"><path d="M-14 0Q-14 -12 2 -12Q16 -12 16 0Q16 10 2 10Q-4 10 -4 5Q-4 2 -8 3Q-14 5 -14 0Z" fill="#e8d2a8" stroke="#b99a6a" stroke-width="1"/><circle cx="-5" cy="-5" r="2.6" fill="#e05a6a"/><circle cx="3" cy="-7" r="2.6" fill="#f2c14e"/><circle cx="10" cy="-3" r="2.6" fill="#5fae7a"/><circle cx="8" cy="4" r="2.6" fill="#5a8fd0"/></g>`;
+  case "pen": return `<g class="an-pen"><path d="M${x} ${y}L${x+8} ${y+9}" stroke="#2f2f38" stroke-width="2.4" stroke-linecap="round"/></g>`;
+ }
+ return "";
+}
+function figureSVG(L,P,u){
+ const hs=L.hs||1, NY=-252;
+ const hp=(x,y)=>[x*hs, NY+y*hs];
+ const P_=v=>typeof v==="string"?hp(...v.slice(2).split(",").map(Number)):v;
+ const lgs=LEGS[P.seat?"seat":(P.legs||"stand")];
+ const SL=[-26,-231], SR=[26,-231];
+ const Le=P.L.e, Lh=P_(P.L.h), Re=P.R.e, Rh=P_(P.R.h);
+ const head=headSVG(L,P,u,false);
+ const nearFace=["phone","glass","mic"].includes(P.prop);
+ let s=`<g transform="translate(0 ${NY}) scale(${hs})">${head.split("<!--F-->")[0]}</g>`;
+ s="";
+ s+=legSVG(lgs[0],L,-1)+legSVG(lgs[1],L,1);
+ s+=`<path d="M-7 -262L-7 -239Q0 -233 7 -239L7 -262Z" fill="${sh(L.skin,-.05)}"/><path d="M-7 ${NY-1}Q0 ${NY+7} 7 ${NY-1}L7 ${NY+5}Q0 ${NY+11} -7 ${NY+5}Z" fill="#000" opacity=".12"/>`;
+ s+=`<g class="an-breath">`+torsoSVG(L,u);
+ if(P.prop==="book") s+=propSVG(P,Rh,Lh,hp);
+ s+=armSVG(SL,Le,Lh,L)+armSVG(SR,Re,Rh,L,!nearFace);
+ s+=`<g transform="translate(0 ${NY}) scale(${hs})">${head}</g>`;
+ if(P.prop&&P.prop!=="book") s+=propSVG(P,Rh,Lh,hp);
+ if(nearFace) s+=handSVG(Re,Rh,L);
+ s+=`</g>`;
+ return s;
 }
 
-/* ================= STATE ================= */
-let S = {who:Object.keys(WHO), act:["phone","book","eat","drink","sleep","sing","dance","tv"], q:"mix", t:3, n:10, teams:2};
-let P = {py:true, vi:true, snd:true};
-try{ const d = JSON.parse(localStorage.getItem("shanka")); if(d){ Object.assign(S, d.S||{}); Object.assign(P, d.P||{}); } }catch(e){}
-const save = () => { try{ localStorage.setItem("shanka", JSON.stringify({S,P})); }catch(e){} };
-const TEAMC = [["A","#5fae9a"],["B","#e98aa0"],["C","#7fb3d9"]];
-let deck = [], idx = 0, scores = [], seen = false, timerId = null, raf = null;
+/* ---------- scenes (400×360) ---------- */
+function wall(u,a,b){return `<defs>${lg(u+"w",a,b)}</defs><rect width="400" height="292" fill="url(#${u}w)"/>`;}
+function floorW(u,c1="#d4a97c",c2="#b98a5e"){return `<defs>${lg(u+"f",c1,c2)}</defs><rect y="290" width="400" height="70" fill="url(#${u}f)"/>`+[304,320,340].map(y=>`<path d="M0 ${y}H400" stroke="#8f6440" opacity=".22"/>`).join("")+`<path d="M70 290L52 360M170 304L164 360M262 290L268 320M330 320L344 360" stroke="#8f6440" opacity=".2"/><rect y="283" width="400" height="9" fill="#fbf7f0"/><rect y="291" width="400" height="3" fill="#000" opacity=".06"/>`;}
+function win(u,x,y,w,h,night){
+ let s=`<defs>${lg(u+"s",night?"#56639a":"#bcdff3",night?"#98a3cf":"#eef7fb")}</defs><rect x="${x-7}" y="${y-7}" width="${w+14}" height="${h+14}" rx="4" fill="#fffaf2" stroke="#e1d2be"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${u}s)"/>`;
+ if(night) s+=`<circle cx="${x+w*.7}" cy="${y+h*.3}" r="11" fill="#fff6cf"/><circle cx="${x+w*.7+5}" cy="${y+h*.3-3}" r="10" fill="#6c78ac"/>`+[[.2,.2],[.35,.55],[.15,.75],[.6,.7],[.85,.6]].map(([a,b])=>`<circle cx="${x+w*a}" cy="${y+h*b}" r="1.4" fill="#fff"/>`).join("");
+ else s+=`<g class="an-cloud"><ellipse cx="${x+w*.3}" cy="${y+h*.3}" rx="16" ry="7" fill="#fff"/><ellipse cx="${x+w*.38}" cy="${y+h*.26}" rx="10" ry="7" fill="#fff"/></g><path d="M${x} ${y+h}V${y+h*.78}Q${x+w*.2} ${y+h*.64} ${x+w*.4} ${y+h*.76}Q${x+w*.65} ${y+h*.6} ${x+w} ${y+h*.74}V${y+h}Z" fill="#a8d5a2"/>`;
+ s+=`<path d="M${x+w/2} ${y}V${y+h}M${x} ${y+h/2}H${x+w}" stroke="#fffaf2" stroke-width="5"/><rect x="${x-12}" y="${y+h+5}" width="${w+24}" height="6" rx="2" fill="#f3e8d8"/>`;
+ return s;
+}
+function curt(x,y,w,h,c){const d=sh(c,-.18);return `<rect x="${x-26}" y="${y-18}" width="${w+52}" height="4" rx="2" fill="#a8835e"/><path d="M${x-24} ${y-14}H${x+14}Q${x+4} ${y+h*.45} ${x+16} ${y+h+18}H${x-24}Z" fill="${c}"/><path d="M${x+w+24} ${y-14}H${x+w-14}Q${x+w-4} ${y+h*.45} ${x+w-16} ${y+h+18}H${x+w+24}Z" fill="${c}"/>`+ln(`M${x-14} ${y-10}Q${x-12} ${y+h*.5} ${x-10} ${y+h+16}M${x-2} ${y-10}Q${x-4} ${y+h*.5} ${x+2} ${y+h+16}M${x+w+14} ${y-10}Q${x+w+12} ${y+h*.5} ${x+w+10} ${y+h+16}M${x+w+2} ${y-10}Q${x+w+4} ${y+h*.5} ${x+w-2} ${y+h+16}`,d,1.5);}
+function plant(x,y,k=1){return `<g transform="translate(${x} ${y}) scale(${k})"><g fill="#5f9e6e"><ellipse cx="-12" cy="-46" rx="7" ry="20" transform="rotate(-25 -12 -46)"/><ellipse cx="12" cy="-48" rx="7" ry="20" transform="rotate(25 12 -48)"/><ellipse cx="0" cy="-56" rx="7" ry="22"/></g><g fill="#7dbb8a"><ellipse cx="-20" cy="-34" rx="6" ry="15" transform="rotate(-50 -20 -34)"/><ellipse cx="20" cy="-34" rx="6" ry="15" transform="rotate(50 20 -34)"/></g><path d="M-16 -28H16L12 0H-12Z" fill="#d98c62"/><rect x="-18" y="-31" width="36" height="6" rx="2" fill="#c97a52"/></g>`;}
+function frame(x,y,w,h){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#b98a5e" stroke-width="4"/><path d="M${x+4} ${y+h-4}L${x+w*.35} ${y+h*.45}L${x+w*.55} ${y+h*.7}L${x+w*.72} ${y+h*.4}L${x+w-4} ${y+h-4}Z" fill="#9cc9a6"/><circle cx="${x+w*.75}" cy="${y+h*.28}" r="5" fill="#f4c35a"/>`;}
+const tableFront=(u,top,c="#c99566",cloth)=>`<defs>${lg(u+"tb",sh(c,.15),sh(c,-.1))}</defs><path d="M-10 ${top}H410L420 ${top+16}H-20Z" fill="${cloth||sh(c,.2)}"/><rect x="-20" y="${top+16}" width="440" height="${360-top}" fill="url(#${u}tb)"/><rect x="-20" y="${top+16}" width="440" height="4" fill="#000" opacity=".1"/>`;
 
-/* ================= SOUND ================= */
+const SC={
+ living:u=>({bg:wall(u,"#f8eedf","#efdcc4")+win(u,32,60,104,120)+curt(32,60,104,120,"#e3a9ad")+frame(290,78,72,56)+floorW(u)+`<ellipse cx="200" cy="338" rx="150" ry="16" fill="#e8c9a6" opacity=".7"/>`+plant(362,326,.9),footY:336}),
+ study:u=>({bg:wall(u,"#f3ecdf","#e7dcc8")+`<rect x="262" y="60" width="122" height="226" fill="#b88a60"/><rect x="268" y="66" width="110" height="214" fill="#8f6640"/>`+[0,1,2,3].map(r=>{let b="",xx=272;const cs=["#d9604a","#5a8fd0","#f2c14e","#5fae7a","#a98fd0","#e98aa0","#6f8f9f"];for(let i=0;xx<370;i++){const w=7+((i*7+r*3)%6),hh=34+((i*5+r)%10);b+=`<rect x="${xx}" y="${66+r*53+50-hh}" width="${w}" height="${hh}" fill="${cs[(i+r*2)%7]}"/>`;xx+=w+1.5;}return b+`<rect x="268" y="${66+r*53+50}" width="110" height="4" fill="#b88a60"/>`;}).join("")+win(u,40,62,96,112)+curt(40,62,96,112,"#9fc4b4")+floorW(u),footY:336}),
+ kitchen:u=>({bg:wall(u,"#f6f1e8","#ece4d6")+`<g stroke="#e2d8c8" stroke-width="1">${[150,170,190,210].map(y=>`<path d="M0 ${y}H400"/>`).join("")}${[20,60,100,140,180,220,260,300,340,380].map(x=>`<path d="M${x} 140V220"/>`).join("")}</g><rect y="40" width="400" height="76" fill="#a9cbbd"/>${[0,1,2,3,4].map(i=>`<rect x="${6+i*80}" y="46" width="72" height="64" rx="4" fill="#bcd9cc" stroke="#94b7a8"/><rect x="${36+i*80}" y="98" width="12" height="3" rx="1.5" fill="#fff"/>`).join("")}<rect y="218" width="400" height="12" fill="#e9e2d6"/><rect y="230" width="400" height="56" fill="#a9cbbd"/>${[0,1,2,3,4].map(i=>`<rect x="${6+i*80}" y="236" width="72" height="44" rx="4" fill="#bcd9cc" stroke="#94b7a8"/>`).join("")}<g transform="translate(320 218)"><path d="M-16 0V-22Q-16 -30 0 -30Q16 -30 16 -22V0Z" fill="#f2f2ef" stroke="#bbb"/><path d="M16 -20Q26 -20 24 -8" stroke="#bbb" stroke-width="3" fill="none"/></g><g transform="translate(70 218)"><rect x="-12" y="-26" width="24" height="26" rx="3" fill="#fff" stroke="#ccc"/><path d="M-8 -20H8" stroke="#f2b14e" stroke-width="3"/></g>`+floorW(u,"#e8dccb","#d6c6b0"),footY:336}),
+ dining:u=>({bg:wall(u,"#fbefe0","#f1dcc4")+win(u,150,54,100,100)+curt(150,54,100,100,"#f0b9a2")+frame(36,80,60,48)+frame(308,80,60,48)+`<rect x="140" y="170" width="120" height="110" rx="10" fill="#a9744c"/><rect x="150" y="178" width="100" height="94" rx="8" fill="#8c5d3a"/>`,front:tableFront(u,262,"#b9845a","#f6efe2")+`<g transform="translate(88 290)"><ellipse rx="44" ry="13" fill="#fff" stroke="#e2d8c8"/><g fill="#5fae6a"><ellipse cx="-14" cy="-3" rx="10" ry="5"/><ellipse cx="6" cy="-5" rx="11" ry="5"/></g><g fill="#f08a4a"><circle cx="-4" cy="-1" r="4"/><circle cx="16" cy="0" r="3.5"/></g><circle cx="-22" cy="2" r="3" fill="#f2d46a"/></g><g transform="translate(312 286)"><path d="M-36 -6H36Q32 18 0 20Q-32 18 -36 -6Z" fill="#fff" stroke="#e2d8c8"/><ellipse cx="0" cy="-6" rx="36" ry="9" fill="#f08a5a"/><g fill="#f7d65a"><path d="M-20 -8q6 -4 12 0q-6 4 -12 0Z"/><path d="M4 -6q7 -4 14 0q-7 4 -14 0Z"/></g><circle cx="-4" cy="-4" r="3.5" fill="#e05a3a"/><circle cx="20" cy="-8" r="3" fill="#e05a3a"/><g stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"><path class="an-steam" d="M-10 -20q-5 -7 0 -14"/><path class="an-steam" style="animation-delay:.9s" d="M6 -20q5 -7 0 -14"/></g></g>`,tableY:262}),
+ tv:u=>({bg:wall(u,"#f3eee4","#e6ddcf")+frame(186,64,64,50)+floorW(u)+`<rect x="16" y="246" width="132" height="46" rx="4" fill="#b88a60"/><rect x="22" y="252" width="58" height="34" rx="3" fill="#a07650"/><rect x="84" y="252" width="58" height="34" rx="3" fill="#a07650"/><rect x="22" y="148" width="120" height="90" rx="6" fill="#2b2b33"/><rect x="28" y="154" width="108" height="78" rx="3" class="an-tv" fill="#bfe6f5"/><path d="M28 232V206Q52 186 74 204Q100 188 136 202V232Z" fill="#7fc99a" opacity=".85"/><circle cx="110" cy="172" r="9" fill="#f7d35a"/><rect x="74" y="238" width="16" height="10" fill="#2b2b33"/>`+`<rect x="168" y="176" width="226" height="104" rx="22" fill="#d68a8f"/><rect x="176" y="248" width="210" height="46" rx="12" fill="#e7a2a5"/><rect x="156" y="216" width="30" height="90" rx="14" fill="#c97c82"/><rect x="376" y="216" width="30" height="90" rx="14" fill="#c97c82"/><rect x="186" y="292" width="10" height="16" fill="#7a5a40"/><rect x="368" y="292" width="10" height="16" fill="#7a5a40"/><rect x="190" y="200" width="44" height="40" rx="10" fill="#f3e3c2" transform="rotate(-8 212 220)"/>`,footY:336}),
+ easel:u=>({bg:wall(u,"#f5eee6","#e9dfd2")+win(u,36,58,86,100)+curt(36,58,86,100,"#b9d4e6")+floorW(u)+`<g stroke="#a87448" stroke-width="6" stroke-linecap="round" fill="none"><path d="M248 330L276 90L304 330M276 90V340"/><path d="M252 240H300"/></g><rect x="222" y="96" width="112" height="128" rx="3" fill="#fffdf8" stroke="#e0d2c0" stroke-width="3"/><rect x="228" y="102" width="100" height="116" fill="#e9f4fb"/><circle cx="300" cy="128" r="12" fill="#f4c35a"/><path d="M228 218V182Q256 156 280 176Q302 160 328 174V218Z" fill="#8fcc96"/><path d="M228 200Q262 188 292 204" stroke="#6fb37e" stroke-width="3" fill="none"/>`,footY:336}),
+ desk:u=>({bg:wall(u,"#eef2ea","#e1e7da")+win(u,154,50,92,96)+curt(154,50,92,96,"#c9b8e2")+`<rect x="24" y="96" width="96" height="6" fill="#b88a60"/><rect x="34" y="70" width="12" height="26" fill="#e05a4a"/><rect x="48" y="66" width="10" height="30" fill="#5a8fd0"/><rect x="60" y="74" width="14" height="22" fill="#f2c14e"/><rect x="290" y="80" width="72" height="54" fill="#fff" stroke="#b88a60" stroke-width="3"/><text x="326" y="117" text-anchor="middle" font-family="Noto Sans SC" font-weight="900" font-size="26" fill="#c9604a">学</text>`,front:tableFront(u,262,"#c79a6a")+`<path d="M150 266L250 266L262 276L138 276Z" fill="#fff" stroke="#ddd"/><g font-family="Noto Sans SC" font-weight="700" font-size="9" fill="#555"><text x="166" y="274">我爱我家</text></g><g transform="translate(60 270)"><path d="M-6 0L-14 -46" stroke="#5a6a7a" stroke-width="4"/><path d="M-30 -48Q-14 -66 4 -48Z" fill="#f2c14e"/><ellipse cx="-6" cy="2" rx="16" ry="5" fill="#5a6a7a"/></g><g transform="translate(340 270)"><rect x="-26" y="-10" width="52" height="10" fill="#5a8fd0"/><rect x="-22" y="-20" width="46" height="10" fill="#e98aa0"/><rect x="-24" y="-29" width="48" height="9" fill="#5fae7a"/></g>`,tableY:262}),
+ field:(u,P,L)=>{const s=L.s,bx=P.x+(62+18)*s,by=336-74*s+6;return {bg:`<defs>${lg(u+"sk","#9fd3f1","#e6f5fb")}${lg(u+"g","#9ed27f","#74b85d")}</defs><rect width="400" height="360" fill="url(#${u}sk)"/><g class="an-cloud"><ellipse cx="80" cy="60" rx="30" ry="12" fill="#fff"/><ellipse cx="98" cy="52" rx="18" ry="12" fill="#fff"/></g><ellipse cx="280" cy="44" rx="24" ry="9" fill="#fff" opacity=".9"/><g fill="#6aa86a"><circle cx="30" cy="196" r="34"/><circle cx="76" cy="200" r="28"/><circle cx="360" cy="196" r="30"/></g><rect y="210" width="400" height="150" fill="url(#${u}g)"/>${[230,262,300].map(y=>`<path d="M0 ${y}H400" stroke="#fff" opacity=".18" stroke-width="10"/>`).join("")}<g stroke="#fff" stroke-width="5" fill="none"><path d="M286 300V168H392V300"/></g><g stroke="#fff" stroke-width="1" opacity=".7">${[180,200,220,240,260,280].map(y=>`<path d="M290 ${y}H392"/>`).join("")}${[300,316,332,348,364,380].map(x=>`<path d="M${x} 170V300"/>`).join("")}</g>`,fx:`<g class="an-roll"><g transform="translate(${bx.toFixed(1)} ${by.toFixed(1)})"><g class="an-spin"><circle r="13" fill="#fff" stroke="#333" stroke-width="1.5"/><path d="M0 -6L5.7 -1.9L3.5 4.9H-3.5L-5.7 -1.9Z" fill="#333"/><path d="M0 -6V-13M5.7 -1.9L12.4 -4M3.5 4.9L7.6 10.5M-3.5 4.9L-7.6 10.5M-5.7 -1.9L-12.4 -4" stroke="#333" stroke-width="1"/></g></g></g><ellipse cx="${bx.toFixed(1)}" cy="${(by+14).toFixed(1)}" rx="12" ry="3" fill="#000" opacity=".12"/>`,footY:336};},
+ park:u=>({bg:`<defs>${lg(u+"sk","#a8d8f2","#eef8fc")}${lg(u+"g","#a6d688","#7dbc63")}</defs><rect width="400" height="360" fill="url(#${u}sk)"/><circle cx="330" cy="58" r="22" fill="#fbd86a"/><g class="an-cloud"><ellipse cx="90" cy="54" rx="28" ry="11" fill="#fff"/><ellipse cx="108" cy="46" rx="16" ry="11" fill="#fff"/></g><rect y="200" width="400" height="160" fill="url(#${u}g)"/><g><rect x="44" y="150" width="8" height="60" fill="#8a6440"/><circle cx="48" cy="140" r="32" fill="#6aaa6a"/><rect x="350" y="146" width="8" height="64" fill="#8a6440"/><circle cx="354" cy="134" r="34" fill="#5f9e62"/><circle cx="120" cy="196" r="16" fill="#7fbf74"/><circle cx="290" cy="198" r="14" fill="#7fbf74"/></g><path d="M170 200H230L320 360H80Z" fill="#ead7b6"/><path d="M200 210V360" stroke="#fff" stroke-width="3" stroke-dasharray="10 12" opacity=".7"/>`,fx:`<g stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85" class="an-speed"><path d="M70 150H130M60 190H120M76 230H136M270 160H330M280 200H340"/></g>`,footY:340}),
+ stage:u=>({bg:`<defs>${lg(u+"w","#f3e6f6","#e6d6ee")}</defs><rect width="400" height="292" fill="url(#${u}w)"/><path d="M0 0H60Q40 140 70 292H0Z" fill="#d47a92"/><path d="M400 0H340Q360 140 330 292H400Z" fill="#d47a92"/><path d="M0 0H400V26Q200 40 0 26Z" fill="#c06680"/><g class="an-light"><path d="M120 0L60 300H200Z" fill="#fff6c8" opacity=".55"/><path d="M290 0L210 300H350Z" fill="#fff6c8" opacity=".45"/></g><rect y="288" width="400" height="72" fill="#b98a5e"/><rect y="286" width="400" height="6" fill="#8f6440"/>`,fx:`<g font-family="Baloo 2" font-weight="800" font-size="30"><text class="an-note" x="100" y="150" fill="#e06a8a">♪</text><text class="an-note" style="animation-delay:.8s" x="270" y="130" fill="#8f74c8">♫</text><text class="an-note" style="animation-delay:1.6s" x="300" y="200" fill="#4fa88a">♪</text></g>`,footY:336})
+};
+SC.living2=SC.living;
+
+function sleepScene(L,u){
+ const k=L.kid?.92:1, bx=150+210*L.s;
+ let s=wall(u,"#eee8f6","#e0d8ee")+win(u,250,52,104,96,true)+curt(250,52,104,96,"#b8a8d8")+floorW(u,"#c9a6a0","#b48c88");
+ s+=`<rect x="14" y="230" width="52" height="62" rx="4" fill="#b88a60"/><rect x="20" y="246" width="40" height="18" rx="3" fill="#a07650"/><circle cx="40" cy="200" r="34" fill="#ffe9a8" opacity=".35"/><rect x="37" y="206" width="6" height="24" fill="#8a7a6a"/><path d="M22 208L30 182H50L58 208Z" fill="#f6d88a"/>`;
+ s+=`<rect x="70" y="160" width="24" height="140" rx="10" fill="#9c6e4a"/><rect x="80" y="264" width="300" height="34" rx="6" fill="#b48558"/><rect x="88" y="244" width="290" height="26" rx="8" fill="#fbf8f2"/><path d="M96 226Q94 214 110 214H152Q166 214 164 226V250Q164 258 150 258H108Q96 258 96 250Z" fill="#fff" stroke="#e3ddd3"/>`;
+ const head=headSVG(L,{},u,true);
+ s+=`<g transform="translate(152 240) rotate(-90) scale(${k})">${head}</g>`;
+ s+=`<path d="M150 232Q158 218 196 220Q${bx} 216 ${bx+26} 232L${bx+30} 274H144Z" fill="#f2c2cd" stroke="#d99aa8" stroke-width="1.5"/>`+ln(`M180 234Q230 228 ${bx} 236M196 252Q250 246 ${bx+10} 256`,"#d99aa8",1.4)+[[200,240],[240,256],[280,240],[320,256]].filter(([x])=>x<bx).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff" opacity=".8"/>`).join("");
+ s+=ln("M168 230L206 236",sh(L.topC,-.3),13)+ln("M168 230L206 236",L.topC,10.5)+handSVG([168,230],[210,236],L);
+ s+=`<g font-family="Baloo 2" font-weight="800" fill="#7f6fb0"><text class="an-z" x="150" y="190" font-size="22">Z</text><text class="an-z" style="animation-delay:1s" x="168" y="170" font-size="28">Z</text><text class="an-z" style="animation-delay:2s" x="190" y="150" font-size="34">Z</text></g>`;
+ return s;
+}
+let UID=0;
+function render(lookKey,poseKey){
+ const L=LOOKS[lookKey]||LOOKS.baba, P=POSES[poseKey]||POSES.phone, u="s"+(++UID);
+ const defs=`<defs>${lg(u+"t",sh(L.topC,.14),sh(L.topC,-.1),1,0)}<radialGradient id="${u}k" cx=".42" cy=".38" r=".75"><stop offset="0" stop-color="${sh(L.skin,.14)}"/><stop offset="1" stop-color="${sh(L.skin,-.05)}"/></radialGradient>${lg(u+"h",sh(L.hair,.22),L.hair)}</defs>`;
+ if(P.sleep) return defs+sleepScene(L,u);
+ const sc=SC[P.scene](u,P,L), s=L.s;
+ const ty = sc.tableY!=null ? sc.tableY+28+88*s : sc.footY+(P.seat?62*s:0);
+ const Z=sc.tableY!=null?1:1.05; const fig=`<ellipse cx="${P.x}" cy="${(sc.footY||400)+2}" rx="${34*s*Z}" ry="${6*s*Z}" fill="#000" opacity="${sc.tableY!=null?0:.13}"/><g transform="translate(${P.x} ${ty.toFixed(1)}) scale(${(s*Z).toFixed(3)})"><g class="${P.cls||""}">${figureSVG(L,P,u)}</g></g>`;
+ return defs+sc.bg+fig+(sc.front||"")+(sc.fx||"");
+}
+window.__render=render;
+
+/* ===================== DATA ===================== */
+const DEF={
+ who:[["baba","爸爸","bàba","Bố","baba"],["mama","妈妈","māma","Mẹ","mama"],["gege","哥哥","gēge","Anh trai","gege"],["jiejie","姐姐","jiějie","Chị gái","jiejie"],["didi","弟弟","dìdi","Em trai","didi"],["meimei","妹妹","mèimei","Em gái","meimei"],["yeye","爷爷","yéye","Ông","yeye"],["nainai","奶奶","nǎinai","Bà","nainai"]].map(([id,zh,py,vi,look])=>({id,zh,py,vi,look,on:1})),
+ act:[["phone","打电话","dǎ diànhuà","gọi điện thoại",1],["book","看书","kàn shū","đọc sách",1],["eat","吃饭","chī fàn","ăn cơm",1],["drink","喝水","hē shuǐ","uống nước",1],["sleep","睡觉","shuì jiào","ngủ",1],["sing","唱歌","chàng gē","hát",1],["dance","跳舞","tiào wǔ","nhảy múa",1],["tv","看电视","kàn diànshì","xem ti vi",1],["draw","画画儿","huà huàr","vẽ tranh",0],["write","写字","xiě zì","viết chữ",0],["ball","踢足球","tī zúqiú","đá bóng",0],["run","跑步","pǎo bù","chạy bộ",0]].map(([id,zh,py,vi,on])=>({id,zh,py,vi,pose:id,on}))
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let D={who:clone(DEF.who),act:clone(DEF.act),custom:[]};
+let S={src:"auto",q:"mix",t:3,n:10,teams:2,cd:1,gold:1};
+let PR={py:true,vi:true,snd:true};
+try{const d=JSON.parse(localStorage.getItem("shanka2"));if(d){if(Array.isArray(d.who))D.who=d.who;if(Array.isArray(d.act))D.act=d.act;if(Array.isArray(d.custom))D.custom=d.custom;Object.assign(S,d.S||{});Object.assign(PR,d.P||{});}}catch(e){}
+let saveT;
+function saveNow(){try{localStorage.setItem("shanka2",JSON.stringify({...D,S,P:PR}));}catch(e){toast("Bộ nhớ trình duyệt đã đầy – hãy bớt ảnh hoặc lưu bộ thẻ ra file.");}}
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(saveNow,300);};
+function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,3200);}
+
+function autoPy(t,sentence){
+ if(!t||!window.pinyinPro) return null;
+ try{
+  let s=pinyinPro.pinyin(t,{nonZh:"consecutive"});
+  if(sentence){s=s.replace(/\s*([，。？！、,.?!；;：:])\s*/g,(m,p)=>({"，":", ","。":". ","？":"? ","！":"! ","、":", ","；":"; ","：":": "}[p]||p+" ")).replace(/\s+/g," ").trim();return s.charAt(0).toUpperCase()+s.slice(1);}
+  const zh=t.replace(/[^\u4e00-\u9fff]/g,"");
+  return zh.length<=2?s.replace(/\s+/g,""):s;
+ }catch(e){return null}
+}
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+
+/* ===================== SOUND ===================== */
 let ac;
-function tone(f,t,d,type,v){ if(!P.snd) return; try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume();
-  const o=ac.createOscillator(), g=ac.createGain(), t0=ac.currentTime+t; o.type=type; o.frequency.value=f;
-  g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(v,t0+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+d+.02);}catch(e){} }
-const sFlip = () => { tone(600,0,.08,"triangle",.1); tone(900,.06,.1,"triangle",.08); };
-const sPoint = () => [659,880,1175].forEach((f,i) => tone(f,i*.08,.2,"triangle",.13));
-function speak(t){ if(!P.snd || !window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang="zh-CN"; u.rate=.85; speechSynthesis.speak(u);}catch(e){} }
+function tone(f,t,d,type,v){if(!PR.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+d+.02);}catch(e){}}
+const sFlip=()=>{tone(520,0,.08,"triangle",.1);tone(780,.06,.1,"triangle",.08);tone(1040,.12,.12,"triangle",.06);};
+const sPoint=()=>[659,880,1175].forEach((f,i)=>tone(f,i*.08,.2,"triangle",.13));
+const sGold=()=>[784,988,1175,1568].forEach((f,i)=>tone(f,i*.07,.25,"sine",.12));
+function speak(t){if(!PR.snd||!window.speechSynthesis||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="zh-CN";u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
 
-/* ================= GAME ================= */
+/* ===================== GAME ===================== */
+const TEAMC=[["A","#5fae9a"],["B","#e98aa0"],["C","#7fb3d9"]];
+let deck=[],idx=0,scores=[],seen=false,timerId=null,raf=null,cdT=null,busy=false;
+function pools(){
+ const W=D.who.filter(w=>w.on&&w.zh.trim()), A=D.act.filter(a=>a.on&&a.zh.trim());
+ const C=D.custom.filter(c=>(c.a||"").trim()||(c.q||"").trim());
+ return {W,A,C};
+}
 function build(){
-  const pairs = [];
-  S.who.forEach(w => S.act.forEach(a => pairs.push([w,a])));
-  shuffle(pairs);
-  const pick = [], usedW = {}, usedA = {};
-  // spread: prefer variety of people and actions
-  for(const p of pairs){ if(pick.length >= S.n) break; if((usedW[p[0]]||0) > S.n/S.who.length || (usedA[p[1]]||0) > S.n/S.act.length) continue; pick.push(p); usedW[p[0]] = (usedW[p[0]]||0)+1; usedA[p[1]] = (usedA[p[1]]||0)+1; }
-  for(const p of pairs){ if(pick.length >= S.n) break; if(!pick.includes(p)) pick.push(p); }
-  deck = pick.map(([w,a]) => ({w, a, qt: S.q==="mix" ? (Math.random()<.5?"who":"what") : S.q}));
-  idx = 0; scores = Array.from({length:S.teams}, () => 0);
+ const {W,A,C}=pools();
+ let auto=[];
+ if(S.src!=="custom"&&W.length&&A.length){
+  const pairs=[];W.forEach(w=>A.forEach(a=>pairs.push([w,a])));shuffle(pairs);
+  const lim=S.n||pairs.length, uw={}, ua={};
+  for(const p of pairs){if(auto.length>=lim)break;if((uw[p[0].id]||0)>lim/W.length||(ua[p[1].id]||0)>lim/A.length)continue;auto.push(p);uw[p[0].id]=(uw[p[0].id]||0)+1;ua[p[1].id]=(ua[p[1].id]||0)+1;}
+  for(const p of pairs){if(auto.length>=lim)break;if(!auto.includes(p))auto.push(p);}
+  auto=auto.map(([w,a])=>({kind:"auto",w,a,qt:S.q==="mix"?(Math.random()<.5?"who":"what"):S.q}));
+ }
+ const cus=S.src!=="auto"?shuffle(C.map(c=>({kind:"custom",c}))):[];
+ const lim=S.n||Infinity;
+ const take=cus.slice(0,lim); const rest=auto.slice(0,Math.max(0,lim-take.length));
+ deck=shuffle(take.concat(rest));
+ deck.forEach((c,i)=>c.gold=!!(S.gold&&i>0&&Math.random()<.2));
+ idx=0;scores=Array.from({length:S.teams},()=>0);
 }
 function sentence(c){
-  const W = WHO[c.w], A = ACT[c.a];
-  const q = c.qt==="who"
-    ? {zh:`谁在${A[0]}？`, html:`<span class="who">谁</span>在<span class="act">${A[0]}</span>？`, py:`Shéi zài ${A[1]}?`, vi:`Ai đang ${A[2]}?`}
-    : {zh:`${W[0]}在做什么？`, html:`<span class="who">${W[0]}</span>在<span class="act">做什么</span>？`, py:`${W[1][0].toUpperCase()+W[1].slice(1)} zài zuò shénme?`, vi:`${W[2]} đang làm gì?`};
-  const a = {zh:`${W[0]}在${A[0]}。`, py:`${W[1][0].toUpperCase()+W[1].slice(1)} zài ${A[1]}.`, vi:`${W[2]} đang ${A[2]}.`};
-  return {q, a};
+ if(c.kind==="custom"){
+  const k=c.c, hasQ=(k.q||"").trim();
+  return {q:hasQ?{zh:k.q,html:esc(k.q),py:k.qpy,vi:k.qvi}:{zh:"看图说一说！",html:"看图说一说！",py:"Kàn tú shuō yi shuō!",vi:"Nhìn hình nói một câu!"},a:{zh:k.a,py:k.apy,vi:k.avi}};
+ }
+ const W=c.w,A=c.a;
+ const q=c.qt==="who"
+  ?{zh:`谁在${A.zh}？`,html:`<span class="who">谁</span>在<span class="act">${esc(A.zh)}</span>？`,py:`Shéi zài ${A.py}?`,vi:`Ai đang ${A.vi}?`}
+  :{zh:`${W.zh}在做什么？`,html:`<span class="who">${esc(W.zh)}</span>在<span class="act">做什么</span>？`,py:`${cap(W.py)} zài zuò shénme?`,vi:`${W.vi} đang làm gì?`};
+ return {q,a:{zh:`${W.zh}在${A.zh}。`,py:`${cap(W.py)} zài ${A.py}.`,vi:`${W.vi} đang ${A.vi}.`}};
 }
+function cardArt(c){
+ if(c.kind==="custom"){const im=c.c.img||{};if(im.type==="photo"&&im.data)return `<img src="${im.data}" alt="Hình thẻ">`;return `<svg viewBox="0 0 400 360" role="img" aria-label="Hình thẻ">${render(im.look||"baba",im.pose||"phone")}</svg>`;}
+ return `<svg viewBox="0 0 400 360" role="img" aria-label="Hình thẻ">${render(c.w.look,c.a.pose)}</svg>`;
+}
+function stopTimers(){clearTimeout(timerId);clearTimeout(cdT);cancelAnimationFrame(raf);busy=false;$("flip").classList.remove("counting");$("cd").textContent="";}
 function drawCard(){
-  const c = deck[idx];
-  clearTimeout(timerId); cancelAnimationFrame(raf); $("tbar").style.width = "0";
-  $("flip").classList.remove("open"); seen = false;
-  $("no").textContent = `第 ${idx+1} 张`;
-  $("dots").innerHTML = deck.map((_,i) => `<i class="${i===idx?"on":i<idx?"done":""}"></i>`).join("");
-  setTimeout(() => { $("front").innerHTML = `<svg viewBox="0 0 260 240" role="img" aria-label="Hình thẻ">${figure(c.w, c.a)}</svg>`; }, 300);
-  $("q").innerHTML = `<b style="color:var(--soft);font-size:clamp(22px,3vw,30px)">Sẵn sàng chưa? 准备好了吗？</b>`;
-  $("ans").className = "ans"; $("ans").innerHTML = "";
-  $("bAgain").disabled = true; $("bAns").disabled = true;
-  $("bNext").textContent = idx === deck.length-1 ? "Xem kết quả →" : "Thẻ tiếp →";
+ const c=deck[idx]; stopTimers(); $("tbar").style.width="0";
+ const fl=$("flip"); fl.classList.remove("open","shine"); seen=false;
+ fl.classList.toggle("gold",!!c.gold); $("gb").hidden=!c.gold;
+ fl.classList.remove("deal"); void fl.offsetWidth; fl.classList.add("deal");
+ $("no").textContent=`第 ${idx+1} 张`;
+ $("dots").innerHTML=deck.map((d,i)=>`<i class="${i===idx?"on":i<idx?"done":""}"></i>`).join("");
+ setTimeout(()=>{$("front").innerHTML=cardArt(c);},320);
+ $("q").className="q";$("q").innerHTML=`<b style="color:var(--soft);font-size:clamp(22px,3vw,30px)">${c.gold?"✨ Thẻ vàng! 准备好了吗？":"准备好了吗？ Sẵn sàng chưa?"}</b>`;
+ $("ans").className="ans";$("ans").innerHTML="";
+ $("bAgain").disabled=true;$("bAns").disabled=true;
+ $("bNext").textContent=idx===deck.length-1?"Xem kết quả →":"Thẻ tiếp →";
+ if(c.gold) setTimeout(sGold,200);
 }
 function showQ(){
-  const {q} = sentence(deck[idx]);
-  $("q").innerHTML = `<b>${q.html}</b>${P.py?`<div class="p">${esc(q.py)}</div>`:""}${P.vi?`<div class="v">${esc(q.vi)}</div>`:""}`;
-  speak(q.zh);
+ const {q}=sentence(deck[idx]);
+ $("q").className="q";void $("q").offsetWidth;$("q").className="q in";
+ $("q").innerHTML=`<b>${q.html}</b>${PR.py&&q.py?`<div class="p">${esc(q.py)}</div>`:""}${PR.vi&&q.vi?`<div class="v">${esc(q.vi)}</div>`:""}`;
+ speak(q.zh);
+}
+function openCard(){
+ const fl=$("flip"); fl.classList.add("open","shine"); setTimeout(()=>fl.classList.remove("shine"),1400); sFlip();
+ if(!seen){seen=true;setTimeout(showQ,500);}
+ $("bAgain").disabled=false;$("bAns").disabled=false;
+ clearTimeout(timerId);cancelAnimationFrame(raf);
+ if(S.t>0){
+  const t0=performance.now(),dur=S.t*1000;
+  const step=now=>{const k=Math.min(1,(now-t0)/dur);$("tbar").style.width=(100-k*100)+"%";if(k<1)raf=requestAnimationFrame(step);};
+  raf=requestAnimationFrame(step);
+  timerId=setTimeout(()=>{fl.classList.remove("open");tone(420,0,.08,"triangle",.08);},dur+300);
+ } else $("tbar").style.width="100%";
 }
 function flash(){
-  $("flip").classList.add("open"); sFlip();
-  if(!seen){ seen = true; setTimeout(showQ, 450); }
-  $("bAgain").disabled = false; $("bAns").disabled = false;
-  clearTimeout(timerId); cancelAnimationFrame(raf);
-  if(S.t > 0){
-    const t0 = performance.now(), dur = S.t*1000;
-    const step = now => { const k = Math.min(1, (now-t0)/dur); $("tbar").style.width = (100 - k*100) + "%"; if(k<1) raf = requestAnimationFrame(step); };
-    raf = requestAnimationFrame(step);
-    timerId = setTimeout(() => { $("flip").classList.remove("open"); tone(420,0,.08,"triangle",.08); }, dur);
-  } else $("tbar").style.width = "100%";
+ if(busy||!deck.length) return;
+ if(!seen&&S.cd){
+  busy=true;let n=3;$("flip").classList.add("counting");
+  const tick=()=>{if(n===0){$("cd").textContent="";$("flip").classList.remove("counting");busy=false;openCard();return;}
+   const el=$("cd");el.textContent=n;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");tone(n===1?880:620,0,.14,"sine",.12);n--;cdT=setTimeout(tick,620);};
+  tick();
+ } else openCard();
 }
 function showAns(){
-  const {a} = sentence(deck[idx]);
-  clearTimeout(timerId); cancelAnimationFrame(raf);
-  $("flip").classList.add("open");
-  if(!seen){ seen = true; showQ(); }
-  $("ans").innerHTML = `<b>${esc(a.zh)}</b>${P.py?`<div class="p">${esc(a.py)}</div>`:""}${P.vi?`<div class="v">${esc(a.vi)}</div>`:""}`;
-  $("ans").classList.add("show");
-  setTimeout(() => speak(a.zh), 200);
+ if(busy) stopTimers();
+ const {a}=sentence(deck[idx]);
+ clearTimeout(timerId);cancelAnimationFrame(raf);
+ $("flip").classList.add("open");$("bAgain").disabled=false;$("bAns").disabled=false;
+ if(!seen){seen=true;showQ();}
+ $("ans").innerHTML=`<b>${esc(a.zh)}</b>${PR.py&&a.py?`<div class="p">${esc(a.py)}</div>`:""}${PR.vi&&a.vi?`<div class="v">${esc(a.vi)}</div>`:""}`+
+  Array.from({length:10},(_,i)=>{const r=90+Math.random()*60,t=i/10*6.28;return `<span class="star" style="--x:${(Math.cos(t)*r).toFixed(0)}px;--y:${(Math.sin(t)*r*.6).toFixed(0)}px">${["⭐","✨","🌸"][i%3]}</span>`;}).join("");
+ $("ans").className="ans";void $("ans").offsetWidth;$("ans").classList.add("show");
+ tone(988,0,.15,"triangle",.1);tone(1318,.1,.2,"triangle",.09);
+ setTimeout(()=>speak(a.zh),250);
 }
-function next(){
-  if(idx >= deck.length-1) return finish();
-  idx++; drawCard();
-}
+function next(){if(!deck.length)return;if(idx>=deck.length-1)return finish();idx++;drawCard();}
 function drawTeams(){
-  $("teamBox").hidden = S.teams === 0;
-  $("teams").innerHTML = scores.map((s,i) => `<div class="team"><i style="background:${TEAMC[i][1]}"></i><b>Đội ${TEAMC[i][0]}</b><button class="m" data-t="${i}" data-d="-1" aria-label="Trừ 1 điểm đội ${TEAMC[i][0]}">−</button><span class="sc">${s}</span><button style="background:${TEAMC[i][1]}" data-t="${i}" data-d="1" aria-label="Cộng 1 điểm đội ${TEAMC[i][0]}">+1</button></div>`).join("");
+ $("teamBox").hidden=S.teams===0;
+ const max=Math.max(0,...scores);
+ $("teams").innerHTML=scores.map((s,i)=>`<div class="team${s===max&&s>0?" lead":""}" data-row="${i}"><i style="background:${TEAMC[i][1]}"></i><b>Đội ${TEAMC[i][0]}${s===max&&s>0?" 👑":""}</b><button class="m" data-t="${i}" data-d="-1" aria-label="Trừ 1 điểm đội ${TEAMC[i][0]}">−</button><span class="sc">${s}</span><button style="background:${TEAMC[i][1]}" data-t="${i}" data-d="1" aria-label="Cộng điểm đội ${TEAMC[i][0]}">+${deck[idx]&&deck[idx].gold?2:1}</button></div>`).join("");
 }
-function addPoint(i, d){ if(i >= scores.length) return; scores[i] = Math.max(0, scores[i]+d); if(d>0) sPoint(); drawTeams(); }
+function addPoint(i,d){
+ if(i>=scores.length)return;
+ const v=d>0?(deck[idx]&&deck[idx].gold?2:1):-1;
+ scores[i]=Math.max(0,scores[i]+v); if(d>0){deck[idx]&&deck[idx].gold?sGold():sPoint();}
+ drawTeams();
+ if(d>0){const row=document.querySelector(`[data-row="${i}"]`);if(row){row.classList.add("bump");row.insertAdjacentHTML("beforeend",`<span class="plus">+${v}</span>`);}}
+}
 function finish(){
-  if(S.teams){
-    const max = Math.max(...scores), win = scores.map((s,i) => s===max ? i : -1).filter(i => i>=0);
-    $("resT").textContent = win.length > 1 ? "平局！Hòa nhau!" : `Đội ${TEAMC[win[0]][0]} 赢了！`;
-    $("resTxt").textContent = `Đã chơi ${deck.length} thẻ`;
-    $("resList").innerHTML = scores.map((s,i) => ({s,i})).sort((a,b) => b.s-a.s).map(o => `<li style="color:${TEAMC[o.i][1]}">Đội ${TEAMC[o.i][0]}: ${o.s} điểm</li>`).join("");
-  } else { $("resT").textContent = "太棒了！"; $("resTxt").textContent = `Em đã nói xong ${deck.length} câu!`; $("resList").innerHTML = ""; }
-  $("resOv").classList.add("show"); sPoint(); petals();
+ if(S.teams){
+  const max=Math.max(...scores),win=scores.map((s,i)=>s===max?i:-1).filter(i=>i>=0);
+  $("resT").textContent=win.length>1?"平局！Hòa nhau!":`Đội ${TEAMC[win[0]][0]} 赢了！`;
+  $("resTxt").textContent=`Đã chơi ${deck.length} thẻ`;
+  $("resList").innerHTML=scores.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s).map(o=>`<li style="color:${TEAMC[o.i][1]}">Đội ${TEAMC[o.i][0]}: ${o.s} điểm</li>`).join("");
+ } else {$("resT").textContent="太棒了！";$("resTxt").textContent=`Em đã nói xong ${deck.length} câu!`;$("resList").innerHTML="";}
+ $("resOv").classList.add("show");sPoint();petals();
 }
-function petals(){
-  const cols = ["#ffb7c9","#bfe3cf","#c9e6f5","#d9c8f0","#ffe08a"];
-  $("fx").innerHTML = Array.from({length:60}, (_,i) => `<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()-.5)*240}px;animation-delay:${Math.random()*.8}s"></i>`).join("");
-  setTimeout(() => $("fx").innerHTML = "", 4200);
-}
+function petals(){const cols=["#ffb7c9","#bfe3cf","#c9e6f5","#d9c8f0","#ffe08a"];$("fx").innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()-.5)*240}px;animation-delay:${Math.random()*.8}s"></i>`).join("");setTimeout(()=>$("fx").innerHTML="",4200);}
 
-/* ================= SETUP ================= */
-function drawSetup(){
-  $("cWho").innerHTML = Object.entries(WHO).map(([k,v]) => `<button class="chip" data-g="who" data-k="${k}" aria-pressed="${S.who.includes(k)}"><b>${v[0]}</b><small>${v[1]} · ${v[2]}</small></button>`).join("");
-  $("cAct").innerHTML = Object.entries(ACT).map(([k,v]) => `<button class="chip" data-g="act" data-k="${k}" aria-pressed="${S.act.includes(k)}"><b>${v[0]}</b><small>${v[1]} · ${v[2]}</small></button>`).join("");
-  const seg = (id, key, opts) => $(id).innerHTML = opts.map(([v,l]) => `<button data-s="${key}" data-v="${v}" aria-pressed="${S[key]===v}">${l}</button>`).join("");
-  seg("sQ","q",[["who","谁在…？ (Ai đang…?)"],["what","…在做什么？ (…đang làm gì?)"],["mix","Trộn cả hai"]]);
-  seg("sT","t",[[1,"1 giây"],[2,"2 giây"],[3,"3 giây"],[0,"Không giới hạn"]]);
-  seg("sN","n",[[6,"6 thẻ"],[10,"10 thẻ"],[16,"16 thẻ"],[24,"24 thẻ"]]);
-  seg("sTeam","teams",[[0,"Không chia đội"],[2,"2 đội"],[3,"3 đội"]]);
-  const total = S.who.length * S.act.length;
-  $("setCnt").textContent = total ? `${S.who.length} thành viên × ${S.act.length} hoạt động · chơi ${Math.min(S.n,total)} thẻ` : "Hãy chọn ít nhất 1 thành viên và 1 hoạt động";
-  $("setGo").disabled = !total;
+/* ===================== EDITOR ===================== */
+const lookOpts=v=>Object.entries(LOOKS).map(([k,o])=>`<option value="${k}"${v===k?" selected":""}>${o.n}</option>`).join("");
+const poseOpts=v=>Object.entries(POSES).map(([k,o])=>`<option value="${k}"${v===k?" selected":""}>${o.n}</option>`).join("");
+function rowWord(list,it,i){
+ return `<div class="er" data-l="${list}" data-i="${i}"><input type="checkbox" data-f="on" ${it.on?"checked":""} aria-label="Dùng trong game"><input data-f="zh" class="zh" value="${esc(it.zh)}" placeholder="汉字" aria-label="Chữ Hán"><input data-f="py" value="${esc(it.py)}" placeholder="pinyin" aria-label="Pinyin"><input data-f="vi" value="${esc(it.vi)}" placeholder="Nghĩa" aria-label="Nghĩa"><select data-f="${list==="who"?"look":"pose"}" aria-label="Hình vẽ">${list==="who"?lookOpts(it.look):poseOpts(it.pose)}</select><button class="x" data-del aria-label="Xoá dòng">✕</button></div>`;
 }
-$("setOv").addEventListener("click", e => {
-  const c = e.target.closest(".chip");
-  if(c){ const g = c.dataset.g, k = c.dataset.k; S[g] = S[g].includes(k) ? S[g].filter(x => x!==k) : [...S[g], k]; drawSetup(); return; }
-  const s = e.target.closest("[data-s]");
-  if(s){ const v = s.dataset.v; S[s.dataset.s] = isNaN(+v) ? v : +v; drawSetup(); }
+function picHTML(c){const im=c.img||{};return im.type==="photo"&&im.data?`<img src="${im.data}" alt="">`:`<svg viewBox="0 0 400 360">${render(im.look||"baba",im.pose||"phone")}</svg>`;}
+function rowCus(c,i){
+ const im=c.img||{}, photo=im.type==="photo";
+ return `<div class="cc" data-i="${i}"><div class="th"><div class="pic">${picHTML(c)}</div><div class="thb"><button class="sm" data-photo>Tải ảnh</button>${photo?`<button class="sm" data-usedraw>Dùng hình vẽ</button>`:""}</div>${photo?"":`<select data-f="look" aria-label="Nhân vật">${lookOpts(im.look||"baba")}</select><select data-f="pose" aria-label="Hoạt động">${poseOpts(im.pose||"phone")}</select>`}</div>
+ <div class="ff"><label>Câu hỏi (có thể để trống)</label><input data-f="q" class="zh" value="${esc(c.q)}" placeholder="谁在打电话？"><input data-f="qpy" value="${esc(c.qpy)}" placeholder="pinyin"><input data-f="qvi" value="${esc(c.qvi)}" placeholder="Nghĩa tiếng Việt">
+ <label>Đáp án – cả câu</label><input data-f="a" class="zh" value="${esc(c.a)}" placeholder="妈妈在打电话。"><input data-f="apy" value="${esc(c.apy)}" placeholder="pinyin"><input data-f="avi" value="${esc(c.avi)}" placeholder="Nghĩa tiếng Việt"></div>
+ <button class="x" data-del aria-label="Xoá thẻ">✕</button></div>`;
+}
+function drawEditor(){
+ $("edWho").innerHTML=D.who.map((w,i)=>rowWord("who",w,i)).join("");
+ $("edAct").innerHTML=D.act.map((a,i)=>rowWord("act",a,i)).join("");
+ $("edCus").innerHTML=D.custom.length?D.custom.map(rowCus).join(""):`<div class="empty">Chưa có thẻ nào. Bấm "+ Thêm thẻ" để soạn.</div>`;
+}
+function drawPlay(){
+ const seg=(id,key,opts)=>$(id).innerHTML=opts.map(([v,l])=>`<button data-s="${key}" data-v="${v}" aria-pressed="${S[key]==v}">${l}</button>`).join("");
+ seg("sSrc","src",[["auto","Tự ghép từ vựng"],["custom","Thẻ tự soạn"],["both","Cả hai"]]);
+ seg("sQ","q",[["who","谁在…？ (Ai đang…?)"],["what","…在做什么？ (…đang làm gì?)"],["mix","Trộn cả hai"]]);
+ seg("sT","t",[[1,"1 giây"],[2,"2 giây"],[3,"3 giây"],[5,"5 giây"],[0,"Không giới hạn"]]);
+ seg("sN","n",[[6,"6 thẻ"],[10,"10 thẻ"],[16,"16 thẻ"],[24,"24 thẻ"],[0,"Tất cả"]]);
+ seg("sTeam","teams",[[0,"Không chia đội"],[2,"2 đội"],[3,"3 đội"]]);
+ $("sFx").innerHTML=`<button data-tg="cd" aria-pressed="${!!S.cd}">Đếm ngược 3-2-1</button><button data-tg="gold" aria-pressed="${!!S.gold}">Thẻ vàng ×2 điểm (ngẫu nhiên)</button>`;
+ updCount();
+}
+function updCount(){
+ const {W,A,C}=pools();
+ const auto=S.src!=="custom"?W.length*A.length:0, cus=S.src!=="auto"?C.length:0, tot=auto+cus;
+ const play=S.n?Math.min(S.n,tot):tot;
+ let t=[]; if(S.src!=="custom")t.push(`${W.length} nhân vật × ${A.length} hoạt động`); if(S.src!=="auto")t.push(`${C.length} thẻ tự soạn`);
+ $("setCnt").textContent=tot?`${t.join(" + ")} · chơi ${play} thẻ`:"Chưa có thẻ nào – hãy chọn từ vựng hoặc soạn thẻ";
+ $("setGo").disabled=!tot;
+}
+function openSetup(tab){drawPlay();drawEditor();if(tab)selTab(tab);$("setOv").classList.add("show");}
+function selTab(t){document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==t);}
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)selTab(b.dataset.tab);});
+$("setOv").addEventListener("click",e=>{
+ const s=e.target.closest("[data-s]");if(s){const v=s.dataset.v;S[s.dataset.s]=isNaN(+v)?v:+v;save();drawPlay();return;}
+ const g=e.target.closest("[data-tg]");if(g){S[g.dataset.tg]=S[g.dataset.tg]?0:1;save();drawPlay();}
 });
-$("setGo").addEventListener("click", () => { save(); $("setOv").classList.remove("show"); build(); drawTeams(); drawCard(); $("bFlip").focus(); });
-$("tSet").addEventListener("click", () => { drawSetup(); $("setOv").classList.add("show"); });
-$("resAgain").addEventListener("click", () => { $("resOv").classList.remove("show"); build(); drawTeams(); drawCard(); });
-$("resSet").addEventListener("click", () => { $("resOv").classList.remove("show"); drawSetup(); $("setOv").classList.add("show"); });
+// vocab editing
+function onWord(e){
+ const row=e.target.closest(".er");if(!row||row.classList.contains("hd"))return;
+ const list=row.dataset.l,i=+row.dataset.i,it=D[list][i],f=e.target.dataset.f;
+ if(e.type==="click"&&e.target.closest("[data-del]")){D[list].splice(i,1);save();drawEditor();updCount();return;}
+ if(!f)return;
+ if(f==="on")it.on=e.target.checked?1:0;
+ else it[f]=e.target.value;
+ if(f==="zh"&&(it.pyAuto||!it.py)){const p=autoPy(it.zh,false);if(p!=null){it.py=p;it.pyAuto=1;row.querySelector('[data-f="py"]').value=p;}}
+ if(f==="py")it.pyAuto=0;
+ save();updCount();
+}
+["edWho","edAct"].forEach(id=>{$(id).addEventListener("input",onWord);$(id).addEventListener("change",onWord);$(id).addEventListener("click",onWord);});
+document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{const l=b.dataset.add;D[l].push(l==="who"?{id:"w"+Date.now(),zh:"",py:"",vi:"",look:"baba",on:1}:{id:"a"+Date.now(),zh:"",py:"",vi:"",pose:"phone",on:1});save();drawEditor();updCount();const r=$(l==="who"?"edWho":"edAct").lastElementChild;r&&r.querySelector(".zh").focus();}));
+$("vReset").addEventListener("click",e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Bấm lần nữa để khôi phục (mất phần đã sửa)";setTimeout(()=>{delete b.dataset.sure;b.textContent="Khôi phục từ vựng mặc định";},3500);return;}D.who=clone(DEF.who);D.act=clone(DEF.act);delete b.dataset.sure;b.textContent="Khôi phục từ vựng mặc định";save();drawEditor();updCount();toast("Đã khôi phục từ vựng mặc định");});
+// custom cards
+let photoTarget=-1;
+function onCus(e){
+ const row=e.target.closest(".cc");if(!row)return;
+ const i=+row.dataset.i,c=D.custom[i];
+ if(e.type==="click"){
+  if(e.target.closest("[data-del]")){D.custom.splice(i,1);save();drawEditor();updCount();return;}
+  if(e.target.closest("[data-photo]")){photoTarget=i;$("fPhoto").value="";$("fPhoto").click();return;}
+  if(e.target.closest("[data-usedraw]")){c.img={type:"draw",look:"baba",pose:"phone"};save();drawEditor();return;}
+  return;
+ }
+ const f=e.target.dataset.f;if(!f)return;
+ if(f==="look"||f==="pose"){c.img=c.img||{type:"draw"};c.img.type="draw";c.img[f]=e.target.value;row.querySelector(".pic").innerHTML=picHTML(c);save();return;}
+ c[f]=e.target.value;
+ if((f==="q"||f==="a")&&(c[f+"Auto"]||!c[f+"py"])){const p=autoPy(c[f],true);if(p!=null){c[f+"py"]=p;c[f+"Auto"]=1;row.querySelector(`[data-f="${f}py"]`).value=p;}}
+ if(f==="qpy")c.qAuto=0; if(f==="apy")c.aAuto=0;
+ save();updCount();
+}
+$("edCus").addEventListener("input",onCus);$("edCus").addEventListener("change",onCus);$("edCus").addEventListener("click",onCus);
+$("cAdd").addEventListener("click",()=>{D.custom.push({q:"",qpy:"",qvi:"",a:"",apy:"",avi:"",img:{type:"draw",look:"mama",pose:"phone"}});save();drawEditor();updCount();const r=$("edCus").lastElementChild;r&&r.querySelector('[data-f="q"]').focus();});
+function readImg(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=640,k=Math.min(1,m/Math.max(im.width,im.height));const cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL("image/jpeg",.82));};im.onerror=rej;im.src=r.result;};r.onerror=rej;r.readAsDataURL(file);});}
+$("fPhoto").addEventListener("change",async e=>{const f=e.target.files[0];if(!f||photoTarget<0)return;try{const data=await readImg(f);D.custom[photoTarget].img={type:"photo",data};saveNow();drawEditor();}catch(err){toast("Không đọc được ảnh này");}});
+$("cExp").addEventListener("click",()=>{try{const blob=new Blob([JSON.stringify({app:"shanka",v:2,who:D.who,act:D.act,custom:D.custom})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bo-the-lat-nhanh.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);}catch(e){toast("Trình duyệt này không cho tải file");}});
+$("cImp").addEventListener("click",()=>{$("fJson").value="";$("fJson").click();});
+$("fJson").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=="shanka")throw 0;if(Array.isArray(d.who))D.who=d.who;if(Array.isArray(d.act))D.act=d.act;if(Array.isArray(d.custom))D.custom=d.custom;saveNow();drawEditor();updCount();toast("Đã mở bộ thẻ");}catch(err){toast("File không đúng định dạng bộ thẻ");}};r.readAsText(f);});
 
-/* ================= CONTROLS ================= */
-$("bFlip").addEventListener("click", flash);
-$("bAgain").addEventListener("click", flash);
-$("bAns").addEventListener("click", showAns);
-$("bNext").addEventListener("click", next);
-$("flip").addEventListener("click", flash);
-$("teams").addEventListener("click", e => { const b = e.target.closest("button"); if(b) addPoint(+b.dataset.t, +b.dataset.d); });
-document.addEventListener("keydown", e => {
-  if(document.querySelector(".ov.show") || /INPUT/.test(e.target.tagName)) return;
-  if(e.key===" "){ e.preventDefault(); flash(); }
-  else if(e.key==="a"||e.key==="A") showAns();
-  else if(e.key==="ArrowRight") next();
-  else if(e.key==="r"||e.key==="R") flash();
-  else if(/^[1-3]$/.test(e.key) && S.teams) addPoint(+e.key-1, 1);
+$("setGo").addEventListener("click",()=>{saveNow();build();if(!deck.length){toast("Chưa có thẻ nào");return;}$("setOv").classList.remove("show");drawTeams();drawCard();$("bFlip").focus();});
+$("tSet").addEventListener("click",()=>openSetup());
+$("resAgain").addEventListener("click",()=>{$("resOv").classList.remove("show");build();drawTeams();drawCard();});
+$("resSet").addEventListener("click",()=>{$("resOv").classList.remove("show");openSetup();});
+
+/* ===================== CONTROLS ===================== */
+$("bFlip").addEventListener("click",flash);
+$("bAgain").addEventListener("click",()=>{if(seen)openCard();else flash();});
+$("bAns").addEventListener("click",showAns);
+$("bNext").addEventListener("click",next);
+$("flip").addEventListener("click",()=>{if(seen&&!$("flip").classList.contains("open"))openCard();else if(!seen)flash();});
+$("teams").addEventListener("click",e=>{const b=e.target.closest("button");if(b)addPoint(+b.dataset.t,+b.dataset.d);});
+document.addEventListener("keydown",e=>{
+ if(document.querySelector(".ov.show")||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(e.key===" "){e.preventDefault();flash();}
+ else if(e.key==="a"||e.key==="A")showAns();
+ else if(e.key==="ArrowRight")next();
+ else if(e.key==="r"||e.key==="R"){if(seen)openCard();}
+ else if(/^[1-3]$/.test(e.key)&&S.teams)addPoint(+e.key-1,1);
 });
-const tg = (id,k) => { $(id).setAttribute("aria-pressed", P[k]); $(id).addEventListener("click", () => { P[k] = !P[k]; save(); $(id).setAttribute("aria-pressed", P[k]); if(seen) showQ(); if($("ans").classList.contains("show")) showAns(); }); };
-tg("tPy","py"); tg("tVi","vi"); tg("tSnd","snd");
-$("tFull").addEventListener("click", async () => { try{ if(document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }catch(e){} });
+const tg=(id,k)=>{$(id).setAttribute("aria-pressed",PR[k]);$(id).addEventListener("click",()=>{PR[k]=!PR[k];save();$(id).setAttribute("aria-pressed",PR[k]);if(seen)showQ();if($("ans").classList.contains("show"))showAns();});};
+tg("tPy","py");tg("tVi","vi");tg("tSnd","snd");
+$("tFull").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){}});
 
-build(); drawTeams(); drawCard(); drawSetup(); $("setOv").classList.add("show");
+build();drawTeams();if(deck.length)drawCard();openSetup();
 }
 </script>
 </body>
