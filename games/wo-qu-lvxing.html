@@ -150,6 +150,28 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ing svg{width:56px;height:56px}
 .ing b{font:800 18px "Noto Sans SC"}.ing small{font:700 12px "Baloo 2";color:#5e8a73}
 .ing:hover{border-color:#ffc7a8}
+.tray3{display:flex;gap:12px;justify-content:center}
+.tslot{width:110px;height:120px;border:3px dashed #e6d5c3;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fffaf2}
+.tslot svg{width:64px;height:64px}.tslot b{font:800 18px "Noto Sans SC"}.tslot span{font:800 36px "Baloo 2";color:#d9c6b6}
+.kim{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-items:center}
+.kplate{display:grid;grid-template-columns:repeat(4,64px);gap:6px;background:#fff;border-radius:50%;padding:26px 30px;box-shadow:0 0 0 4px #efe6dc}
+.kp{border:0;background:none;padding:0}.kp svg{width:60px}
+.kbowl{display:flex;flex-direction:column;align-items:center}
+.cars{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.carb{border:3px solid var(--line);background:#fff;border-radius:18px;padding:10px}
+.carb.ok{border-color:#7fb98f;background:#e3f2e8}.carb.no{animation:sh .4s}
+.eif{display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap}
+.eq{flex:1 1 280px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pitch{background:linear-gradient(#9fd39a,#7fbf7a);border-radius:20px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px;position:relative}
+.goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.goalb{border:0;background:rgba(255,255,255,.2);border-radius:14px;padding:6px;color:#fff}
+.goalb b{display:block;font:800 20px "Noto Sans SC";text-shadow:0 1px 2px rgba(0,0,0,.3)}.goalb small{color:#f3fff0;font-weight:700}
+.goalb.in{background:rgba(255,255,255,.45)}.goalb.miss{background:rgba(181,89,106,.35)}
+.ball{font-size:34px}
+.grid54{display:grid;grid-template-columns:repeat(5,minmax(0,64px));gap:4px;justify-content:center;background:#f2c98a;border-radius:16px;padding:8px;width:max-content;margin:0 auto}
+.cell{aspect-ratio:1;background:#f7dcaa;border-radius:10px;display:grid;place-items:center;position:relative}
+.cell svg{width:90%;height:90%;position:absolute}
+.dirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
 .fx i{position:absolute;top:-20px;width:14px;height:12px;border-radius:12px 0 12px 0;animation:fall 3s linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(600deg)}}
@@ -624,6 +646,111 @@ function mgClick(t){
     } else { sNo(); t.classList.remove("no"); void t.offsetWidth; t.classList.add("no"); }
   }
 }
+
+/* ===== 6 more mini games ===== */
+Object.assign(MINI, {jp:{id:"sushi",name:"Cuốn sushi"}, kr:{id:"kimchi",name:"Gắp kim chi"}, de:{id:"car",name:"Chọn ô tô"}, fr:{id:"eiffel",name:"Leo tháp Eiffel"}, es:{id:"goal",name:"Sút bóng"}, ar:{id:"camel",name:"Lạc đà tìm ốc đảo"}});
+const SUSHI_ING = {rice:PHO_ING.rice,
+  fish:["鱼","yú",`<path d="M14 54Q34 30 70 40L88 28V76L70 64Q34 76 14 54Z" fill="#ff9f7a"/><g stroke="#fff" stroke-width="3" opacity=".8"><path d="M34 44L40 62M48 42L54 64M62 44L66 62"/></g><circle cx="24" cy="50" r="3" fill="#4a2f35"/>`],
+  nori:["海苔","hǎitái",`<rect x="18" y="22" width="64" height="56" rx="4" fill="#1f3b2a"/><g stroke="#2f5a40" stroke-width="2"><path d="M26 34H74M26 48H74M26 62H74"/></g>`],
+  bread:PHO_ING.bread, banana:["香蕉","xiāngjiāo",`<path d="M14 40Q24 84 74 80Q90 76 88 66Q60 74 42 58Q30 46 26 30Z" fill="#ffd23f"/><path d="M24 30L30 26" stroke="#7a4a2a" stroke-width="6"/>`],
+  milk:["牛奶","niúnǎi",`<path d="M30 30L40 16H60L70 30V88H30Z" fill="#fff" stroke="#6fb3ff" stroke-width="4"/><rect x="30" y="46" width="40" height="24" fill="#6fb3ff"/>`]};
+const COLORS = [["红色","hóngsè","đỏ","#e85d5d"],["黄色","huángsè","vàng","#f4c430"],["蓝色","lánsè","xanh dương","#4f8fd6"],["绿色","lǜsè","xanh lá","#5fae6a"],["粉色","fěnsè","hồng","#f49ab0"],["紫色","zǐsè","tím","#9a7fcf"]];
+const EIFFEL_Q = [
+  {q:"这是什么？", qpy:"Zhè shì shénme?", qvi:"Đây là gì?", art:"baguette", opts:[["法棍","fǎgùn"],["寿司","shòusī"],["泡菜","pàocài"]], a:0},
+  {q:"埃菲尔铁塔在哪儿？", qpy:"Āifēi'ěr Tiětǎ zài nǎr?", qvi:"Tháp Eiffel ở đâu?", art:"eiffel", opts:[["北京","Běijīng"],["巴黎","Bālí"],["东京","Dōngjīng"]], a:1},
+  {q:"Bonjour 是什么意思？", qpy:"Bonjour shì shénme yìsi?", qvi:"Bonjour nghĩa là gì?", art:"", opts:[["再见","zàijiàn"],["谢谢","xièxie"],["你好","nǐ hǎo"]], a:2}];
+const CAMEL_PATHS = [["前","左","前","右","前"],["前","右","前","左","前"],["左","前","前","右","前"]];
+const DIR = {"前":["往前走","wǎng qián zǒu","Đi thẳng lên",0,-1],"左":["往左走","wǎng zuǒ zǒu","Rẽ trái",-1,0],"右":["往右走","wǎng yòu zǒu","Rẽ phải",1,0]};
+function goalPool(){ const out = []; C.forEach(c => { c.land.forEach(x => out.push(x)); c.food.forEach(x => out.push(x)); }); return out.filter(x => x[4]); }
+
+const _start = startMini;
+startMini = function(){
+  const id = MINI[cur.id].id;
+  if(id==="sushi") MG = {id, got:[], ord:Object.keys(SUSHI_ING).sort(() => Math.random()-.5)};
+  else if(id==="kimchi") MG = {id, round:0, n:0, inBowl:0};
+  else if(id==="car") MG = {id, round:0};
+  else if(id==="eiffel") MG = {id, floor:0};
+  else if(id==="goal") MG = {id, round:0, score:0};
+  else if(id==="camel"){ const p = CAMEL_PATHS[Math.floor(Math.random()*CAMEL_PATHS.length)]; MG = {id, path:p, step:0, x:2, y:3}; }
+  else return _start();
+  nextMini();
+};
+const _next = nextMini;
+nextMini = function(){
+  if(MG.id==="kimchi"){ let n; do { n = 2 + Math.floor(Math.random()*6); } while(n===MG.n); MG.n = n; MG.inBowl = 0; }
+  else if(MG.id==="car"){ const opts = [...COLORS].sort(() => Math.random()-.5).slice(0,4); MG.opts = opts; MG.target = opts[Math.floor(Math.random()*4)]; }
+  else if(MG.id==="goal"){ const pool = goalPool(); const pick = pool[Math.floor(Math.random()*pool.length)]; const others = pool.filter(x => x!==pick).sort(() => Math.random()-.5).slice(0,2); MG.item = pick; MG.opts = [pick, ...others].sort(() => Math.random()-.5); MG.shot = null; }
+  else if(!["sushi","eiffel","camel"].includes(MG.id)) return _next();
+  drawBody(); const t = miniPrompt(); if(t) speak(t[0]);
+};
+const _prompt = miniPrompt;
+miniPrompt = function(){
+  if(MG.id==="sushi") return ["做寿司要米饭、鱼和海苔。","Zuò shòusī yào mǐfàn, yú hé hǎitái.","Làm sushi cần cơm, cá và rong biển."];
+  if(MG.id==="kimchi") return [`请夹${NUMZH[MG.n]}块泡菜。`, `Qǐng jiā ${NUMPY[MG.n]} kuài pàocài.`, `Hãy gắp ${MG.n} miếng kim chi.`];
+  if(MG.id==="car"){ const c = MG.target; return [`我要一辆${c[0]}的汽车。`, `Wǒ yào yí liàng ${c[1]} de qìchē.`, `Tớ muốn một chiếc ô tô màu ${c[2]}.`]; }
+  if(MG.id==="eiffel"){ const q = EIFFEL_Q[MG.floor]; return q ? [q.q, q.qpy, q.qvi] : ["我们到塔顶了！","Wǒmen dào tǎdǐng le!","Chúng mình lên tới đỉnh tháp rồi!"]; }
+  if(MG.id==="goal") return ["这是什么？","Zhè shì shénme?","Đây là gì? Sút bóng vào khung thành đúng nhé!"];
+  if(MG.id==="camel"){ const d = MG.path[MG.step]; return d ? [DIR[d][0]+"！", DIR[d][1]+"!", DIR[d][2]] : ["找到绿洲了！","Zhǎodào lǜzhōu le!","Tìm thấy ốc đảo rồi!"]; }
+  return _prompt();
+};
+function carSvg(col){ return `<svg viewBox="0 0 120 70"><path d="M10 46Q10 34 22 32L36 18Q42 12 52 12H76Q86 12 92 20L104 32Q114 34 114 46V52H10Z" fill="${col}"/><path d="M40 22H58V32H32Z M62 22H80L90 32H62Z" fill="#dff1fb"/><rect x="10" y="44" width="104" height="8" fill="rgba(0,0,0,.12)"/><circle cx="32" cy="54" r="10" fill="#3c3c46"/><circle cx="32" cy="54" r="4" fill="#c9d1d9"/><circle cx="92" cy="54" r="10" fill="#3c3c46"/><circle cx="92" cy="54" r="4" fill="#c9d1d9"/><circle cx="110" cy="40" r="3" fill="#ffe27a"/></svg>`; }
+const _html = miniHtml;
+miniHtml = function(){
+  if(!MG) startMini();
+  if(!["sushi","kimchi","car","eiffel","goal","camel"].includes(MG.id)) return _html();
+  let h = `<div class="mg">${promptHtml()}`;
+  if(MG.id==="sushi"){
+    const done = MG.got.length===3;
+    h += `<div class="mgstage">${done ? `<svg viewBox="0 0 200 130" style="width:min(320px,80vw);border-radius:20px">${ART.sushi()}</svg>` : `<div class="tray3">${["rice","fish","nori"].map((k,i) => `<div class="tslot">${MG.got[i] ? `<svg viewBox="0 0 100 100">${SUSHI_ING[MG.got[i]][2]}</svg><b>${SUSHI_ING[MG.got[i]][0]}</b>` : `<span>?</span>`}</div>`).join("")}</div>`}</div>
+      ${done ? "" : `<div class="ings">${MG.ord.map(k => MG.got.includes(k) ? "" : `<button class="ing" data-mg="sushi" data-k="${k}"><svg viewBox="0 0 100 100">${SUSHI_ING[k][2]}</svg><b>${SUSHI_ING[k][0]}</b>${P.py?`<small>${SUSHI_ING[k][1]}</small>`:""}</button>`).join("")}</div>`}
+      <div class="mgbar"><span>${MG.got.length}/3 nguyên liệu</span></div>`;
+  }
+  if(MG.id==="kimchi"){
+    h += `<div class="kim"><div class="kplate">${Array.from({length:8 - MG.inBowl},(_,i) => `<button class="kp" data-mg="kpick" aria-label="Miếng kim chi"><svg viewBox="0 0 60 40"><path d="M6 30Q4 10 22 8Q36 2 48 12Q58 22 50 32Q30 38 6 30Z" fill="#e8553f"/><path d="M14 24Q24 14 36 20" stroke="#ffb3a1" stroke-width="4" fill="none" stroke-linecap="round"/></svg></button>`).join("")}</div>
+      <div class="kbowl"><svg viewBox="0 0 160 90" style="width:200px"><path d="M10 30H150Q146 84 80 86Q14 84 10 30Z" fill="#c9d1d9"/><ellipse cx="80" cy="30" rx="70" ry="14" fill="#9aa5b1"/>${Array.from({length:MG.inBowl},(_,i) => `<ellipse cx="${46+(i%4)*22}" cy="${28-(Math.floor(i/4))*8}" rx="12" ry="7" fill="#e8553f"/>`).join("")}</svg><b style="font-size:28px">${MG.inBowl}</b></div></div>
+      <div class="mgbar"><span>Lượt ${MG.round+1}/3</span><button class="b" data-mg="kback">↶ Bỏ bớt 1 miếng</button><button class="b main" data-mg="kcheck">✓ Kiểm tra</button></div>`;
+  }
+  if(MG.id==="car"){
+    h += `<div class="cars">${MG.opts.map(c => `<button class="carb" data-mg="car" data-c="${c[0]}" aria-label="Ô tô">${carSvg(c[3])}</button>`).join("")}</div>
+      <div class="mgbar"><span>Lượt ${MG.round+1}/3</span></div>`;
+  }
+  if(MG.id==="eiffel"){
+    const q = EIFFEL_Q[MG.floor], fy = [196, 150, 104, 46][MG.floor];
+    h += `<div class="eif"><svg viewBox="0 0 160 220" style="width:180px"><path d="M80 8L88 50L98 96L116 206H100L90 170H70L60 206H44L62 96L72 50Z" fill="#a98f7a"/><path d="M60 96H100M68 52H92M64 150H96" stroke="#8a6a50" stroke-width="5"/>${[["一层",150],["二层",96],["三层",52]].map(([t,y],i)=>`<text x="124" y="${y+4}" font-family="Noto Sans SC" font-weight="700" font-size="13" fill="${MG.floor>i?"#7fb98f":"#c9b3a8"}">${t}</text>`).join("")}<g transform="translate(80 ${fy})"><circle cx="0" cy="-14" r="7" fill="#f3d2b8"/><path d="M-7 -6H7L5 8H-5Z" fill="#e98aa0"/><path d="M-6 -20Q0 -28 6 -20" fill="#4a2f35"/></g></svg>
+      <div class="eq">${q ? `${q.art?`<svg class="art" viewBox="0 0 200 130" style="max-width:220px;border-radius:16px">${ART[q.art]()}</svg>`:""}<div class="opts">${q.opts.map((o,i) => `<button class="opt" data-mg="eq" data-i="${i}">${esc(o[0])}${P.py?`<small>${esc(o[1])}</small>`:""}</button>`).join("")}</div>` : `<p style="font:800 22px 'Baloo 2'">🎉 Em đã leo lên đỉnh tháp Eiffel!</p>`}</div></div>
+      <div class="mgbar"><span>${MG.floor>0?`我们到第${["一","二","三"][MG.floor-1]}层了！`:"Trả lời đúng để leo lên tầng 1"}</span></div>`;
+  }
+  if(MG.id==="goal"){
+    h += `<div class="pitch"><svg class="art" viewBox="0 0 200 130" style="max-width:200px;border-radius:16px">${ART[MG.item[4]]()}</svg>
+      <div class="goals">${MG.opts.map((o,i) => `<button class="goalb${MG.shot===i?(o===MG.item?" in":" miss"):""}" data-mg="shoot" data-i="${i}"><svg viewBox="0 0 120 70"><rect x="6" y="6" width="108" height="60" fill="none" stroke="#fff" stroke-width="5"/><g stroke="#fff" stroke-width="1" opacity=".6">${Array.from({length:10},(_,k)=>`<path d="M${12+k*10} 8V64"/>`).join("")}${Array.from({length:5},(_,k)=>`<path d="M8 ${16+k*10}H112"/>`).join("")}</g>${MG.shot===i?`<circle cx="${o===MG.item?60:100}" cy="${o===MG.item?38:12}" r="9" fill="#fff" stroke="#3c3c46" stroke-width="2"/>`:""}</svg><b>${esc(o[0])}</b>${P.py?`<small>${esc(o[1])}</small>`:""}</button>`).join("")}</div>
+      <div class="ball">⚽</div></div>
+      <div class="mgbar"><span>Lượt ${MG.round+1}/5 · Ghi bàn: ${MG.score}</span>${MG.shot!=null?`<button class="b main" data-mg="gnext">${MG.round>=4?"Xem kết quả":"Lượt tiếp →"}</button>`:""}</div>`;
+  }
+  if(MG.id==="camel"){
+    const ox = [2,2,2][0], path = MG.path; let x = 2, y = 3; path.forEach(d => { x += DIR[d][3]; y += DIR[d][4]; }); MG.goal = [x,y];
+    h += `<div class="grid54">${Array.from({length:20},(_,i) => { const cx = i%5, cy = Math.floor(i/5);
+      const here = cx===MG.x && cy===MG.y, oasis = cx===MG.goal[0] && cy===MG.goal[1];
+      return `<div class="cell">${oasis?`<svg viewBox="0 0 60 60"><ellipse cx="30" cy="44" rx="22" ry="8" fill="#6fc3d9"/><path d="M30 44V20" stroke="#8b5a3c" stroke-width="4"/><path d="M30 20Q16 14 8 22M30 20Q44 14 52 22M30 20Q22 8 14 8M30 20Q38 8 46 8" stroke="#4f9a3a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`:""}${here?`<svg class="cam" viewBox="0 0 60 60"><g fill="#b07a48"><ellipse cx="28" cy="34" rx="16" ry="8"/><ellipse cx="24" cy="26" rx="6" ry="6"/><ellipse cx="34" cy="27" rx="5" ry="5"/><path d="M40 32Q48 22 46 14L50 12Q54 24 44 36Z"/><ellipse cx="49" cy="12" rx="5" ry="3"/><rect x="16" y="38" width="3" height="12"/><rect x="22" y="38" width="3" height="12"/><rect x="31" y="38" width="3" height="12"/><rect x="37" y="38" width="3" height="12"/></g></svg>`:""}</div>`; }).join("")}</div>
+      ${MG.step < path.length ? `<div class="dirs">${["左","前","右"].map(d => `<button class="opt" data-mg="dir" data-d="${d}">${DIR[d][0]}${P.py?`<small>${DIR[d][1]}</small>`:""}</button>`).join("")}</div>` : ""}
+      <div class="mgbar"><span>Bước ${Math.min(MG.step+1,path.length)}/${path.length}</span></div>`;
+  }
+  return h + `<div class="res" id="mgres"></div></div>`;
+};
+const _click = mgClick;
+mgClick = function(t){
+  const a = t.dataset.mg;
+  const bad = () => { sNo(); t.classList.remove("no"); void t.offsetWidth; t.classList.add("no"); };
+  if(a==="sushi"){ const k = t.dataset.k; if(["rice","fish","nori"].includes(k)){ MG.got.push(k); tone(660,0,.12,"triangle",.14); drawBody(); if(MG.got.length===3){ speak("寿司做好了！"); mgWin("🎉 寿司做好了！Em cuốn sushi giỏi quá!"); } } else bad(); return; }
+  if(a==="kpick"){ if(MG.inBowl < 8){ MG.inBowl++; tone(400+MG.inBowl*50,0,.08,"sine",.1); drawBody(); } return; }
+  if(a==="kback"){ if(MG.inBowl>0){ MG.inBowl--; drawBody(); } return; }
+  if(a==="kcheck"){ if(MG.inBowl===MG.n){ MG.round++; if(MG.round>=3){ drawBody(); mgWin("🎉 你真棒！Em gắp đúng cả 3 lượt!"); } else { sOk(); nextMini(); } } else { sNo(); const r=$("mgres"); r.textContent = `Em đang gắp ${MG.inBowl} miếng, đếm lại nhé!`; r.style.color="#b5596a"; } return; }
+  if(a==="car"){ if(t.dataset.c===MG.target[0]){ MG.round++; if(MG.round>=3){ mgWin("🎉 Em chọn đúng cả 3 chiếc ô tô!"); t.classList.add("ok"); } else { sOk(); t.classList.add("ok"); setTimeout(nextMini, 700); } } else bad(); return; }
+  if(a==="eq"){ const q = EIFFEL_Q[MG.floor]; if(+t.dataset.i===q.a){ MG.floor++; sOk(); drawBody(); const p = miniPrompt(); speak(MG.floor>=3 ? p[0] : `我们到第${["一","二","三"][MG.floor-1]}层了！`); if(MG.floor>=3) mgWin("🎉 我们到塔顶了！"); } else bad(); return; }
+  if(a==="shoot"){ if(MG.shot!=null) return; MG.shot = +t.dataset.i; const ok = MG.opts[MG.shot]===MG.item; if(ok){ MG.score++; sOk(); speak("进了！"); } else { sNo(); speak("没进！"); } drawBody(); const r=$("mgres"); r.textContent = ok ? "进了！Vào rồi!" : `没进！Đáp án đúng: ${MG.item[0]}`; r.style.color = ok ? "#3f6b56" : "#b5596a"; return; }
+  if(a==="gnext"){ MG.round++; if(MG.round>=5){ drawBody(); $("cBody").querySelector(".pitch").innerHTML = `<p style="font:800 26px 'Baloo 2'">Em ghi được ${MG.score}/5 bàn!</p>`; if(MG.score>=3) mgWin("🎉 太棒了！"); } else nextMini(); return; }
+  if(a==="dir"){ const d = MG.path[MG.step]; if(t.dataset.d===d){ MG.x += DIR[d][3]; MG.y += DIR[d][4]; MG.step++; tone(500,0,.12,"triangle",.12); drawBody(); if(MG.step>=MG.path.length){ speak("找到绿洲了！"); mgWin("🎉 找到绿洲了！Lạc đà tìm thấy ốc đảo!"); } else speak(DIR[MG.path[MG.step]][0]); } else bad(); return; }
+  return _click(t);
+};
 
 /* ================= CONTROLS ================= */
 $("goBtn").addEventListener("click", roll);
