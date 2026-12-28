@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我去旅行 – Du lịch vòng quanh thế giới</title>
+<meta name="description" content="Game du lịch tiếng Trung: máy bay bay vòng quanh 9 nước trên bản đồ, đến mỗi nước tìm hiểu cảnh đẹp, món ăn và văn hóa, trả lời câu hỏi để nhận dấu hộ chiếu. Việt Nam có nhiều thông tin hơn.">
+<meta name="claude:search" content="Trò chơi du lịch học tiếng Trung: bản đồ vòng tròn với 9 nước Anh, Ả Rập, Nga, Pháp, Đức, Hàn Quốc, Nhật Bản, Tây Ban Nha, Việt Nam. Gieo xúc xắc để máy bay bay tới nước tiếp theo, mở thẻ cảnh đẹp, món ăn, văn hóa có chữ Hán, pinyin, nghĩa tiếng Việt và hình minh họa, trả lời câu hỏi để đóng dấu hộ chiếu. Tông màu xuân pastel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff7f0;--ink:#4a2f35;--soft:#8a6a70;--card:#fffdf9;--line:#f2e2d4;--pink:#e98aa0;--green:#7fb98f;--blue:#7fb3d9;--purple:#a98fd0}
+:root,:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 "Baloo 2","Noto Sans SC",system-ui,sans-serif;overflow-x:clip;
+ background:radial-gradient(circle at 0 0,#ffe4ec 0,transparent 38%),radial-gradient(circle at 100% 10%,#e3f1fb 0,transparent 35%),radial-gradient(circle at 60% 100%,#e6f4ea 0,transparent 40%),var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+[hidden]{display:none!important}
+.b{min-height:44px;padding:0 16px;border-radius:99px;border:0;font-weight:800;font-size:15px;background:var(--card);box-shadow:0 3px 0 rgba(74,47,53,.12);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.b[aria-pressed=true]{background:#e3f2e8;color:#3f6b56}
+.b.main{background:var(--pink);color:#fff}
+.b:active{transform:translateY(2px)}
+.zh{font-family:"Noto Sans SC",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1240px;margin:0 auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font:900 clamp(28px,4vw,42px)/1.05 "Noto Sans SC";color:#d46a85}
+.top h1 small{display:block;font:700 15px "Baloo 2";color:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<header class="top">
+  <h1>我去旅行<small>Du lịch vòng quanh thế giới</small></h1>
+  <div class="tools">
+    <a class="b" href="../index.html">← Kho trò chơi</a>
+    <button class="b" id="tPy" aria-pressed="true">Pinyin</button>
+    <button class="b" id="tVi" aria-pressed="true">Tiếng Việt</button>
+    <button class="b" id="tSnd" aria-pressed="true">Âm thanh</button>
+    <button class="b" id="tFull">Toàn màn hình</button>
+    <button class="b" id="tRestart">Chơi lại</button>
+  </div>
+</header>
+
+<style>
+.layout{max-width:1240px;margin:0 auto;padding:10px 16px 20px;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.mapw{position:relative;background:var(--card);border-radius:30px;box-shadow:0 10px 30px rgba(74,47,53,.1);overflow:hidden}
+.mapw>svg{display:block;width:100%;height:auto}
+.st{cursor:pointer}
+.st:hover .disc{filter:brightness(1.04)}
+.st .disc{transition:transform .2s;transform-box:fill-box;transform-origin:center}
+.st.cur .disc{transform:scale(1.12)}
+.st.done .chk{opacity:1}
+.chk{opacity:0;transition:opacity .3s}
+#plane{transition:transform .45s cubic-bezier(.4,.1,.3,1)}
+.side{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border-radius:24px;padding:14px;box-shadow:0 6px 18px rgba(74,47,53,.08)}
+.box h2{margin:0 0 8px;font:800 18px "Baloo 2"}
+.dice{width:110px;height:110px;margin:4px auto 10px;border-radius:26px;background:#fff;box-shadow:0 0 0 4px #ffd6e0,0 8px 16px rgba(74,47,53,.15);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:16px;gap:4px}
+.dice i{border-radius:50%;background:#e98aa0;visibility:hidden}
+.dice.roll{animation:roll .6s}
+@keyframes roll{25%{transform:rotate(-20deg) scale(.9)}50%{transform:rotate(15deg) scale(1.08)}75%{transform:rotate(-8deg)}}
+.go{width:100%;min-height:58px;border-radius:18px;border:0;background:linear-gradient(135deg,#f49ab0,#e97a96);color:#fff;font:800 20px "Baloo 2";box-shadow:0 5px 0 #c95f7b}
+.go:disabled{opacity:.55}
+.go:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #c95f7b}
+.small{font-size:14px;color:var(--soft);font-weight:600;margin:8px 0 0;text-align:center}
+.pass{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stamp{aspect-ratio:1;border-radius:50%;border:2px dashed #e6d5c3;display:grid;place-items:center;text-align:center;font:700 13px/1.1 "Noto Sans SC";color:#d9c6b6;padding:4px}
+.stamp.got{border:3px solid var(--c);color:var(--c);transform:rotate(-8deg);background:#fff;animation:stampIn .5s}
+.stamp.got b{display:block;font-size:17px}
+@keyframes stampIn{0%{transform:scale(2) rotate(-20deg);opacity:0}}
+.wm{position:fixed;right:12px;bottom:10px;font:700 14px "Noto Sans SC";opacity:.5;pointer-events:none}
+</style>
+<div class="layout">
+  <div class="mapw"><svg id="map" viewBox="0 0 1000 680" role="img" aria-label="Bản đồ vòng quanh 9 nước"></svg></div>
+  <aside class="side">
+    <div class="box" style="text-align:center">
+      <h2>Gieo xúc xắc để bay</h2>
+      <div class="dice" id="dice" aria-live="polite"></div>
+      <button class="go" id="goBtn">掷骰子 · Gieo!</button>
+      <p class="small">Hoặc bấm thẳng vào một nước trên bản đồ.</p>
+    </div>
+    <div class="box">
+      <h2>Hộ chiếu của em <span id="pcount" style="color:var(--soft);font-size:15px"></span></h2>
+      <div class="pass" id="pass"></div>
+    </div>
+  </aside>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(255,247,240,.8);backdrop-filter:blur(5px);display:none;place-items:center;z-index:20;padding:14px}
+.ov.show{display:grid}
+.card{background:var(--card);border-radius:30px;width:min(860px,100%);max-height:94vh;overflow:auto;box-shadow:0 18px 44px rgba(74,47,53,.22);position:relative}
+.ch{padding:18px 70px 12px 22px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-radius:30px 30px 0 0}
+.ch h2{margin:0;font:900 clamp(30px,4.6vw,46px)/1.1 "Noto Sans SC"}
+.ch .py{font-weight:700;font-size:18px}
+.ch .vi{font-weight:700;color:var(--soft)}
+.ch .hello{margin-left:auto;background:#fff;border-radius:99px;padding:2px 14px;font-weight:800}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:22px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.tabs{display:flex;gap:6px;padding:10px 22px 0;flex-wrap:wrap}
+.tab{border:0;border-radius:99px;min-height:42px;padding:0 16px;font:800 16px "Baloo 2";background:#f7efe7}
+.tab span{font-family:"Noto Sans SC";margin-right:4px}
+.tab[aria-selected=true]{background:var(--ink);color:#fff}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;padding:14px 22px}
+.item{background:#fffaf4;border-radius:22px;overflow:hidden;border:2px solid var(--line)}
+.art{aspect-ratio:200/130;display:block;width:100%}
+.item .t{padding:8px 14px 12px}
+.item .t b{display:block;font:800 clamp(22px,2.6vw,28px)/1.2 "Noto Sans SC"}
+.item .t .p{color:#5e8a73;font-weight:700}
+.item .t .v{color:var(--soft);font-weight:700;font-size:15px}
+.item .t p{margin:4px 0 0;font-size:15px}
+.spk{border:0;background:#ffe2a8;border-radius:99px;min-height:36px;padding:0 12px;font-weight:800;margin-top:6px}
+.cult{padding:14px 18px}
+.cult b{display:block;font:700 clamp(20px,2.4vw,26px)/1.35 "Noto Sans SC"}
+.cf{padding:6px 22px 20px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.cf .b{flex:none}
+.lab{display:inline-block;margin:10px 14px 0;font:800 14px "Baloo 2";color:var(--soft)}
+.lab span{font-family:"Noto Sans SC";margin-right:4px}
+.cult.only{padding-top:14px}
+.quiz{padding:16px 22px 22px;text-align:center}
+.quiz h3{margin:0 0 4px;font:800 clamp(22px,3vw,30px)/1.3 "Noto Sans SC"}
+.quiz .qv{color:var(--soft);font-weight:700;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.opt{min-height:68px;border-radius:18px;border:3px solid var(--line);background:#fff;font:800 22px/1.2 "Noto Sans SC";display:flex;flex-direction:column;align-items:center;justify-content:center}
+.opt small{font:700 13px "Baloo 2";color:#5e8a73}
+.opt.ok{border-color:#7fb98f;background:#e3f2e8}
+.opt.no{border-color:#e07a8a;background:#fbe9ec;animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.res{margin-top:12px;font:800 22px "Baloo 2";min-height:1.4em}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.fx i{position:absolute;top:-20px;width:14px;height:12px;border-radius:12px 0 12px 0;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(600deg)}}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="cName">
+  <div class="card" id="card">
+    <button class="x" id="cClose" aria-label="Đóng">✕</button>
+    <div class="ch" id="cHead"><h2 id="cName"></h2><span class="py" id="cPy"></span><span class="vi" id="cVi"></span><span class="hello" id="cHello"></span></div>
+    <div id="cBody"></div>
+  </div>
+</div>
+<div class="fx" id="fx"></div>
+<div class="wm">淑英所属</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ================= ART (viewBox 0 0 200 130) ================= */
+const sky = (c1="#dff0fb", c2="#fff7f0") => `<defs><linearGradient id="g${Math.random().toString(36).slice(2,7)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>`;
+const bg = (c1, c2) => { const id = "g" + Math.random().toString(36).slice(2,8); return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="200" height="130" fill="url(#${id})"/>`; };
+const plate = (cx=100, cy=100, rx=70, ry=16) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" stroke="#e8dcd0" stroke-width="3"/>`;
+const ART = {
+bigben:()=>bg("#dcecfa","#fff6ee")+`<rect x="0" y="108" width="200" height="22" fill="#cfe6c9"/><rect x="82" y="34" width="36" height="78" fill="#d9b98a"/><rect x="78" y="40" width="44" height="30" rx="4" fill="#c9a26e"/><circle cx="100" cy="55" r="11" fill="#fff" stroke="#8a6a50" stroke-width="2.5"/><path d="M100 55V48M100 55L105 58" stroke="#4a2f35" stroke-width="2"/><path d="M80 34L100 8L120 34Z" fill="#6e7f99"/><rect x="88" y="78" width="6" height="12" fill="#a8865a"/><rect x="106" y="78" width="6" height="12" fill="#a8865a"/><rect x="88" y="94" width="6" height="12" fill="#a8865a"/><rect x="106" y="94" width="6" height="12" fill="#a8865a"/><rect x="20" y="86" width="56" height="26" fill="#e0c79f"/><rect x="124" y="86" width="60" height="26" fill="#e0c79f"/>`,
+desert:()=>bg("#fde9c8","#fff6e5")+`<circle cx="160" cy="30" r="16" fill="#ffd166"/><path d="M0 100Q50 70 100 96T200 90V130H0Z" fill="#f2c98a"/><path d="M0 115Q60 98 120 114T200 110V130H0Z" fill="#e8b66e"/><g fill="#b07a48"><ellipse cx="82" cy="88" rx="24" ry="11"/><ellipse cx="78" cy="77" rx="9" ry="9"/><ellipse cx="94" cy="78" rx="8" ry="8"/><path d="M102 86Q114 70 112 58L118 56Q122 74 108 92Z"/><ellipse cx="117" cy="56" rx="8" ry="5"/><rect x="64" y="94" width="4" height="18"/><rect x="74" y="94" width="4" height="18"/><rect x="88" y="94" width="4" height="18"/><rect x="98" y="94" width="4" height="18"/></g><circle cx="120" cy="55" r="1.4" fill="#4a2f35"/>`,
+redsq:()=>bg("#e3f1fb","#fff4ec")+`<rect x="0" y="108" width="200" height="22" fill="#e9c4b8"/><rect x="48" y="66" width="104" height="44" fill="#d96b5f"/><g><rect x="62" y="52" width="16" height="20" fill="#f2d2a9"/><path d="M58 54Q70 26 82 54Z" fill="#7fb98f"/><path d="M70 30V22" stroke="#d9a441" stroke-width="2"/><rect x="92" y="36" width="16" height="36" fill="#f2d2a9"/><path d="M86 40Q100 6 114 40Z" fill="#e98aa0"/><path d="M100 12V4" stroke="#d9a441" stroke-width="2"/><rect x="122" y="52" width="16" height="20" fill="#f2d2a9"/><path d="M118 54Q130 26 142 54Z" fill="#7fb3d9"/><path d="M130 30V22" stroke="#d9a441" stroke-width="2"/></g><g stroke="#f2d2a9" stroke-width="3"><path d="M58 54H82M58 60H82" opacity=".0"/></g><path d="M58 47Q70 40 82 47" stroke="#fff" stroke-width="2" fill="none"/><path d="M86 28Q100 20 114 28" stroke="#ffd166" stroke-width="2" fill="none"/><rect x="92" y="86" width="16" height="24" rx="8" fill="#8a3f2b"/>`,
+eiffel:()=>bg("#e7e1f6","#fff4f6")+`<rect x="0" y="110" width="200" height="20" fill="#cfe6c9"/><path d="M100 8L108 40L118 74L134 112H120L112 90H88L80 112H66L82 74L92 40Z" fill="#a98f7a"/><path d="M84 74H116M90 44H110" stroke="#8a6a50" stroke-width="4"/><path d="M88 90Q100 78 112 90" fill="#fff7f0"/><path d="M96 54L104 70M104 54L96 70" stroke="#8a6a50" stroke-width="2"/><g fill="#ffb7c9"><circle cx="30" cy="100" r="12"/><circle cx="170" cy="100" r="12"/></g>`,
+castle:()=>bg("#dff0fb","#f3f8ee")+`<path d="M0 104Q40 70 80 96T200 84V130H0Z" fill="#a9d4a8"/><rect x="70" y="56" width="62" height="46" fill="#f4efe6"/><rect x="58" y="44" width="16" height="58" fill="#efe7da"/><rect x="128" y="50" width="14" height="52" fill="#efe7da"/><rect x="94" y="30" width="16" height="72" fill="#efe7da"/><path d="M56 46L66 18L76 46Z" fill="#7fb3d9"/><path d="M126 52L135 28L144 52Z" fill="#7fb3d9"/><path d="M92 32L102 4L112 32Z" fill="#5f9fbf"/><g fill="#9ab"><rect x="80" y="66" width="7" height="10" rx="3"/><rect x="114" y="66" width="7" height="10" rx="3"/><rect x="98" y="44" width="7" height="10" rx="3"/></g><rect x="96" y="84" width="12" height="18" rx="6" fill="#b5835a"/>`,
+palace:()=>bg("#e3f1fb","#fff4ec")+`<path d="M0 80Q40 40 80 70T150 50T200 64V130H0Z" fill="#b9d8c0"/><rect x="0" y="108" width="200" height="22" fill="#e8dcc8"/><rect x="46" y="70" width="108" height="38" fill="#fff4e6"/><g fill="#c0392b"><rect x="54" y="72" width="6" height="36"/><rect x="80" y="72" width="6" height="36"/><rect x="114" y="72" width="6" height="36"/><rect x="140" y="72" width="6" height="36"/></g><rect x="92" y="80" width="16" height="28" fill="#7fb98f"/><path d="M28 72Q100 56 172 72L160 60Q100 46 40 60Z" fill="#5c6b7a"/><path d="M40 60Q100 46 160 60L150 50Q100 38 50 50Z" fill="#6e7f99"/><path d="M24 74L36 66M176 74L164 66" stroke="#5c6b7a" stroke-width="5" stroke-linecap="round"/>`,
+fuji:()=>bg("#e3f1fb","#ffeef3")+`<circle cx="156" cy="32" r="14" fill="#ff9bb3"/><path d="M10 118L84 36Q100 26 116 36L190 118Z" fill="#7fa6c9"/><path d="M72 50L84 36Q100 26 116 36L128 50L118 46L108 54L100 46L90 54L82 46Z" fill="#fff"/><path d="M0 118H200V130H0Z" fill="#b9d8c0"/><g fill="#ffb7c9"><circle cx="20" cy="104" r="10"/><circle cx="34" cy="96" r="9"/><circle cx="176" cy="102" r="10"/></g><path d="M24 118V106M178 118V108" stroke="#8b5a3c" stroke-width="3"/>`,
+sagrada:()=>bg("#fde9d6","#fff7f0")+`<rect x="0" y="112" width="200" height="18" fill="#e8d6bf"/><path d="M52 112V60Q58 34 64 60V112Z" fill="#d9b98a"/><path d="M70 112V44Q77 10 84 44V112Z" fill="#cfa877"/><path d="M116 112V44Q123 10 130 44V112Z" fill="#cfa877"/><path d="M136 112V60Q142 34 148 60V112Z" fill="#d9b98a"/><path d="M88 112V30Q100 -6 112 30V112Z" fill="#c49a66"/><g fill="#fff4e6"><circle cx="58" cy="52" r="3"/><circle cx="77" cy="34" r="3"/><circle cx="100" cy="18" r="4"/><circle cx="123" cy="34" r="3"/><circle cx="142" cy="52" r="3"/></g><path d="M44 112V90H156V112Z" fill="#d9b98a"/><path d="M92 112V96Q100 86 108 96V112Z" fill="#8a6a50"/>`,
+halong:()=>bg("#dff0fb","#e6f4ea")+`<rect x="0" y="86" width="200" height="44" fill="#8fc9d9"/><path d="M14 92Q18 40 34 36Q48 40 52 92Z" fill="#6fa58a"/><path d="M60 92Q66 24 84 22Q100 30 100 92Z" fill="#5f9a7e"/><path d="M120 92Q126 46 142 44Q156 50 158 92Z" fill="#6fa58a"/><path d="M164 92Q170 60 180 58Q192 62 194 92Z" fill="#7fb38f"/><path d="M104 104H140L134 114H110Z" fill="#b5835a"/><path d="M120 104V78L136 100Z" fill="#f2b8c0"/><path d="M0 98Q20 94 40 98T80 98T120 98T160 98T200 98" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`,
+hoguom:()=>bg("#e3f1fb","#eef7ee")+`<rect x="0" y="80" width="200" height="50" fill="#9fd1c4"/><path d="M0 80Q100 70 200 80" stroke="#7fb98f" stroke-width="10" fill="none"/><rect x="80" y="84" width="40" height="8" rx="3" fill="#b5a28a"/><rect x="86" y="62" width="28" height="22" fill="#d9c9ae"/><rect x="90" y="44" width="20" height="18" fill="#d9c9ae"/><rect x="94" y="30" width="12" height="14" fill="#d9c9ae"/><path d="M82 62H118M86 44H114M90 30H110" stroke="#9a7e5e" stroke-width="3"/><g fill="#8a6a50"><rect x="92" y="68" width="5" height="9" rx="2"/><rect x="103" y="68" width="5" height="9" rx="2"/><rect x="98" y="49" width="4" height="8" rx="2"/></g><path d="M80 92Q100 100 120 92" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/><g fill="#7fb98f"><circle cx="20" cy="70" r="14"/><circle cx="182" cy="70" r="14"/></g>`,
+hoian:()=>bg("#fde9c8","#fff4e6")+`<rect x="0" y="40" width="70" height="90" fill="#f7cf6b"/><rect x="130" y="40" width="70" height="90" fill="#f7cf6b"/><path d="M-4 44L35 26L74 44Z" fill="#b5653a"/><path d="M126 44L165 26L204 44Z" fill="#b5653a"/><rect x="18" y="70" width="34" height="60" fill="#7fb98f"/><rect x="148" y="70" width="34" height="60" fill="#7fb98f"/><path d="M0 30Q100 60 200 30" stroke="#8a6a50" stroke-width="1.5" fill="none"/><g>${[[30,38,"#e63946"],[62,48,"#ffd166"],[100,52,"#e98aa0"],[138,48,"#a98fd0"],[170,38,"#e63946"]].map(([x,y,c])=>`<path d="M${x} ${y-6}V${y}" stroke="#8a6a50" stroke-width="1.5"/><ellipse cx="${x}" cy="${y+10}" rx="9" ry="11" fill="${c}"/><rect x="${x-5}" y="${y-1}" width="10" height="3" fill="#d9a441"/><rect x="${x-5}" y="${y+20}" width="10" height="3" fill="#d9a441"/>`).join("")}</g><rect x="0" y="122" width="200" height="8" fill="#d9c2a0"/>`,
+fishchips:()=>bg("#fdf0e3","#fff8f2")+plate(100,98)+`<path d="M50 86Q60 66 92 70Q112 72 118 84L128 76V96L118 90Q106 100 84 98Q58 98 50 86Z" fill="#f2b45c"/><g stroke="#e0973a" stroke-width="2" fill="none"><path d="M70 76Q74 86 70 94M86 74Q90 86 86 96"/></g><g fill="#ffd166" stroke="#e8b04a" stroke-width="1.5"><rect x="122" y="62" width="8" height="34" rx="3" transform="rotate(14 126 79)"/><rect x="134" y="64" width="8" height="32" rx="3" transform="rotate(-8 138 80)"/><rect x="144" y="66" width="8" height="30" rx="3" transform="rotate(20 148 81)"/><rect x="130" y="70" width="8" height="28" rx="3" transform="rotate(-20 134 84)"/></g><path d="M60 92L52 100" stroke="#ffe27a" stroke-width="6" stroke-linecap="round"/>`,
+dates:()=>bg("#fdf0e3","#fff8f2")+`<path d="M44 80H156Q150 116 100 116Q50 116 44 80Z" fill="#d9a066"/><ellipse cx="100" cy="80" rx="56" ry="12" fill="#c98b52"/>${[[70,74],[88,70],[106,72],[124,74],[80,80],[98,80],[116,80],[134,80],[64,82]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="10" ry="6" fill="#7a3e22" transform="rotate(-15 ${x} ${y})"/><ellipse cx="${x-3}" cy="${y-2}" rx="3" ry="1.5" fill="#b5653a"/>`).join("")}`,
+borscht:()=>bg("#fdecef","#fff8f4")+plate(100,104,76,16)+`<path d="M46 72H154Q150 108 100 108Q50 108 46 72Z" fill="#fff" stroke="#e8dcd0" stroke-width="3"/><ellipse cx="100" cy="72" rx="54" ry="12" fill="#c2335a"/><ellipse cx="108" cy="70" rx="12" ry="5" fill="#fff"/><g stroke="#7fb98f" stroke-width="3"><path d="M90 70L96 66M86 74L92 72"/></g><path d="M80 54Q76 44 82 36M100 52Q96 42 102 34M120 54Q116 44 122 36" stroke="#e8dcd0" stroke-width="3" fill="none"/>`,
+baguette:()=>bg("#fdf0e3","#fff8f2")+`<rect x="20" y="58" width="160" height="34" rx="17" fill="#e8a95c" transform="rotate(-12 100 75)"/><g stroke="#f7d79a" stroke-width="5" stroke-linecap="round" transform="rotate(-12 100 75)"><path d="M48 66L58 78M78 66L88 78M108 66L118 78M138 66L148 78"/></g><rect x="56" y="94" width="88" height="18" rx="4" fill="#fff" stroke="#e8dcd0" stroke-width="2"/><path d="M60 98H140" stroke="#7fb3d9" stroke-width="3"/>`,
+sausage:()=>bg("#fdf0e3","#fff8f2")+plate(100,98)+`<g><rect x="44" y="70" width="110" height="20" rx="10" fill="#b5653a" transform="rotate(-6 100 80)"/><rect x="50" y="88" width="104" height="18" rx="9" fill="#c47248" transform="rotate(4 100 96)"/></g><path d="M58 76Q80 70 100 76T144 74" stroke="#ffd166" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#fff" opacity=".4"><rect x="60" y="74" width="30" height="3" rx="1.5"/><rect x="66" y="92" width="30" height="3" rx="1.5"/></g>`,
+kimchi:()=>bg("#fdecef","#fff8f4")+plate(100,100)+`<path d="M60 96Q56 70 76 64Q90 58 104 66Q122 58 136 70Q148 82 138 96Z" fill="#e85d4a"/><path d="M70 88Q82 72 96 80M104 76Q116 70 128 84" stroke="#ffb3a1" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#7fb98f"><circle cx="86" cy="70" r="3"/><circle cx="118" cy="74" r="3"/></g><g fill="#fff4e6"><circle cx="96" cy="86" r="2"/><circle cx="110" cy="90" r="2"/></g>`,
+sushi:()=>bg("#fdecef","#fff8f4")+`<rect x="30" y="94" width="140" height="14" rx="4" fill="#c98b52"/><g>${[50,100,150].map(x=>`<rect x="${x-20}" y="74" width="40" height="22" rx="10" fill="#fff" stroke="#efe6dc" stroke-width="2"/><path d="M${x-22} 76Q${x} 56 ${x+22} 76Q${x} 70 ${x-22} 76Z" fill="#ff9f7a"/><path d="M${x-14} 70L${x-8} 64M${x-2} 66L${x+4} 61M${x+10} 68L${x+15} 64" stroke="#fff" stroke-width="2"/>`).join("")}</g>`,
+paella:()=>bg("#fdf0e3","#fff8f2")+`<ellipse cx="100" cy="88" rx="80" ry="26" fill="#3c3c46"/><ellipse cx="100" cy="84" rx="72" ry="21" fill="#f2c14e"/><path d="M24 84H8M176 84H192" stroke="#3c3c46" stroke-width="8" stroke-linecap="round"/>${[[70,78],[118,80],[96,88],[138,86],[60,90]].map(([x,y])=>`<path d="M${x-8} ${y}Q${x} ${y-12} ${x+8} ${y}Q${x} ${y-4} ${x-8} ${y}Z" fill="#ff7a59"/>`).join("")}<g fill="#7fb98f"><circle cx="86" cy="80" r="4"/><circle cx="110" cy="92" r="4"/><circle cx="130" cy="76" r="4"/></g><path d="M150 76L164 70L162 80Z" fill="#fff27a"/>`,
+pho:()=>bg("#eef7ee","#fff8f2")+plate(100,108,78,14)+`<path d="M34 64H166Q160 108 100 108Q40 108 34 64Z" fill="#fff" stroke="#e8dcd0" stroke-width="3"/><path d="M40 76Q100 90 160 76" stroke="#7fb3d9" stroke-width="3" fill="none"/><ellipse cx="100" cy="64" rx="66" ry="14" fill="#f6d8a8"/><path d="M50 64Q70 58 90 64T130 64T150 62" stroke="#fff" stroke-width="3" fill="none"/><g fill="#c47248"><ellipse cx="80" cy="62" rx="12" ry="5"/><ellipse cx="112" cy="60" rx="12" ry="5"/></g><g fill="#7fb98f"><ellipse cx="128" cy="66" rx="7" ry="3"/><ellipse cx="96" cy="68" rx="6" ry="3"/><ellipse cx="66" cy="66" rx="6" ry="3"/></g><path d="M148 30L122 62M158 34L130 64" stroke="#c98b52" stroke-width="3" stroke-linecap="round"/><path d="M76 46Q72 38 78 30M100 44Q96 36 102 28" stroke="#e8dcd0" stroke-width="3" fill="none"/>`,
+banhmi:()=>bg("#fdf0e3","#fff8f2")+`<path d="M24 78Q40 54 100 54Q160 54 176 78Q160 86 100 86Q40 86 24 78Z" fill="#e8a95c"/><path d="M30 80Q100 98 170 80L168 86Q100 104 32 86Z" fill="#7fb98f"/><path d="M34 84Q100 98 166 84" stroke="#e85d4a" stroke-width="5" fill="none"/><path d="M36 88Q100 104 164 88Q160 100 100 104Q40 100 36 88Z" fill="#e8a95c"/><g stroke="#f7d79a" stroke-width="4" stroke-linecap="round"><path d="M60 62L68 70M92 58L100 66M124 60L132 68"/></g><path d="M50 82L62 86M120 86L134 84" stroke="#ff9f43" stroke-width="4" stroke-linecap="round"/>`,
+nem:()=>bg("#eef7ee","#fff8f2")+plate(100,100)+`${[[62,80,-10],[96,76,4],[130,82,14],[80,92,-4],[116,94,8]].map(([x,y,r])=>`<rect x="${x-22}" y="${y-8}" width="44" height="16" rx="8" fill="#e0a04a" transform="rotate(${r} ${x} ${y})"/><path d="M${x-14} ${y-3}L${x-10} ${y+3}M${x} ${y-3}L${x+4} ${y+3}M${x+12} ${y-3}L${x+16} ${y+3}" stroke="#f2c27a" stroke-width="2" transform="rotate(${r} ${x} ${y})"/>`).join("")}<g fill="#7fb98f"><ellipse cx="152" cy="94" rx="10" ry="5"/><ellipse cx="48" cy="96" rx="10" ry="5"/></g>`,
+coffee:()=>bg("#f3ece4","#fff8f2")+`<rect x="70" y="72" width="60" height="44" rx="6" fill="#fff" fill-opacity=".7" stroke="#c9b3a8" stroke-width="3"/><rect x="74" y="94" width="52" height="18" fill="#c8a27a"/><rect x="74" y="80" width="52" height="14" fill="#6b4226"/><rect x="66" y="64" width="68" height="8" rx="3" fill="#b9c2cc"/><path d="M78 64V42H122V64Z" fill="#c9d1d9"/><rect x="74" y="36" width="52" height="8" rx="3" fill="#aab4be"/><path d="M96 66V72" stroke="#6b4226" stroke-width="3"/><path d="M148 92Q160 72 150 60" stroke="#e8dcd0" stroke-width="3" fill="none"/>`,
+aodai:()=>bg("#fdecef","#fff8f4")+`<circle cx="100" cy="24" r="12" fill="#f3d2b8"/><path d="M90 20Q100 6 112 18L114 40Q104 28 90 30Z" fill="#3c2a2e"/><path d="M88 40Q100 34 112 40L118 70L132 124H68L82 70Z" fill="#a98fd0"/><path d="M82 70L66 124H134L118 70" fill="none" stroke="#8f73bb" stroke-width="2"/><path d="M92 40L100 50L108 40" stroke="#fff" stroke-width="2" fill="none"/><g fill="#ffd6e0"><circle cx="96" cy="84" r="4"/><circle cx="106" cy="96" r="3"/><circle cx="92" cy="104" r="3"/></g><path d="M82 46L68 76M118 46L132 76" stroke="#a98fd0" stroke-width="9" stroke-linecap="round"/>`,
+nonla:()=>bg("#e6f4ea","#fff8f2")+`<path d="M20 96L100 26L180 96Q100 112 20 96Z" fill="#f2dca8"/><g stroke="#d9bf86" stroke-width="2" fill="none"><path d="M40 92L100 34M60 96L100 40M80 100L100 46M120 100L100 46M140 96L100 40M160 92L100 34"/><path d="M38 80Q100 92 162 80M56 64Q100 74 144 64M74 48Q100 56 126 48"/></g><path d="M50 98Q70 120 100 122Q130 120 150 98" stroke="#e98aa0" stroke-width="3" fill="none"/>`,
+puppet:()=>bg("#e3f1fb","#eef7ee")+`<rect x="20" y="30" width="160" height="16" fill="#c0392b"/><path d="M14 30L100 8L186 30Z" fill="#e8a317"/><rect x="24" y="46" width="10" height="44" fill="#c0392b"/><rect x="166" y="46" width="10" height="44" fill="#c0392b"/><rect x="0" y="86" width="200" height="44" fill="#8fc9b5"/><circle cx="74" cy="66" r="8" fill="#f3d2b8"/><path d="M64 74H84L88 92H60Z" fill="#e63946"/><rect x="66" y="56" width="16" height="6" rx="3" fill="#3c2a2e"/><path d="M110 78Q124 62 140 72Q150 66 156 76L150 82Q136 92 116 88Z" fill="#ffd166"/><circle cx="148" cy="72" r="2" fill="#4a2f35"/><path d="M0 92Q20 88 40 92T80 92T120 92T160 92T200 92" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`,
+chung:()=>bg("#fdecef","#fff8f4")+`<g transform="rotate(-6 100 76)"><rect x="56" y="34" width="88" height="80" rx="6" fill="#4c9a2a"/><path d="M56 60H144M56 90H144M84 34V114M116 34V114" stroke="#dce9b8" stroke-width="5"/><rect x="56" y="34" width="88" height="80" rx="6" fill="none" stroke="#2f6b1a" stroke-width="3"/></g><g fill="#ff9ebb"><circle cx="30" cy="40" r="9"/><circle cx="44" cy="28" r="8"/><circle cx="168" cy="98" r="9"/></g>`
+};
+
+/* ================= DATA ================= */
+const C = [
+ {id:"vn", zh:"越南", py:"Yuènán", vi:"Việt Nam", hello:"Xin chào!", col:"#e98aa0", soft:"#ffe4ec",
+  land:[["下龙湾","Xiàlóng Wān","Vịnh Hạ Long","Di sản thiên nhiên thế giới ở Quảng Ninh, có gần 2.000 đảo đá vôi trên biển.","halong"],
+        ["还剑湖","Huánjiàn Hú","Hồ Gươm (Hồ Hoàn Kiếm)","Trái tim của Hà Nội, giữa hồ có Tháp Rùa.","hoguom"],
+        ["会安古镇","Huì'ān Gǔzhèn","Phố cổ Hội An","Phố cổ ở Quảng Nam, nổi tiếng với nhà tường vàng và đèn lồng nhiều màu.","hoian"]],
+  food:[["河粉","héfěn","Phở","Món sợi bánh phở với nước dùng xương, ăn kèm thịt bò hoặc gà và rau thơm.","pho"],
+        ["越南面包","Yuènán miànbāo","Bánh mì","Bánh mì giòn kẹp pate, thịt, rau, dưa góp.","banhmi"],
+        ["春卷","chūnjuǎn","Nem rán (chả giò)","Cuốn bánh đa nem với nhân thịt, miến, mộc nhĩ rồi rán vàng.","nem"],
+        ["越南咖啡","Yuènán kāfēi","Cà phê phin","Cà phê pha bằng phin, thường uống với sữa đặc.","coffee"]],
+  cult:[["奥黛","àodài","Áo dài","Trang phục truyền thống của Việt Nam.","越南女孩喜欢穿奥黛。","Yuènán nǚhái xǐhuan chuān àodài.","Các bạn gái Việt Nam thích mặc áo dài.","aodai"],
+        ["斗笠","dǒulì","Nón lá","Chiếc nón làm từ lá, che nắng che mưa.","斗笠可以遮太阳。","Dǒulì kěyǐ zhē tàiyáng.","Nón lá có thể che nắng.","nonla"],
+        ["水上木偶戏","shuǐshàng mù'ǒuxì","Múa rối nước","Nghệ thuật dân gian biểu diễn trên mặt nước.","河内有水上木偶戏。","Hénèi yǒu shuǐshàng mù'ǒuxì.","Hà Nội có múa rối nước.","puppet"],
+        ["春节吃粽子","Chūnjié chī zòngzi","Tết ăn bánh chưng","Bánh chưng vuông gói lá dong, món không thể thiếu ngày Tết.","越南人春节吃粽子。","Yuènánrén Chūnjié chī zòngzi.","Người Việt ăn bánh chưng vào dịp Tết.","chung"]]},
+ {id:"jp", zh:"日本", py:"Rìběn", vi:"Nhật Bản", hello:"Konnichiwa!", col:"#e07a8a", soft:"#ffe9ee",
+  land:[["富士山","Fùshì Shān","Núi Phú Sĩ","Ngọn núi cao nhất Nhật Bản, đỉnh phủ tuyết trắng.","fuji"]],
+  food:[["寿司","shòusī","Sushi","Cơm trộn giấm cuộn hoặc đặt cá sống, rong biển.","sushi"]],
+  cult:[["鞠躬","jūgōng","Cúi chào","Người Nhật cúi chào khi gặp nhau.","日本人见面常常鞠躬。","Rìběnrén jiànmiàn chángcháng jūgōng.","Người Nhật thường cúi chào khi gặp nhau.",""]]},
+ {id:"kr", zh:"韩国", py:"Hánguó", vi:"Hàn Quốc", hello:"Annyeong!", col:"#7fb3d9", soft:"#e3f1fb",
+  land:[["景福宫","Jǐngfú Gōng","Cung Gyeongbok","Cung điện lớn nhất ở Seoul.","palace"]],
+  food:[["泡菜","pàocài","Kim chi","Rau cải muối cay, có trong hầu hết bữa ăn.","kimchi"]],
+  cult:[["铁筷子","tiě kuàizi","Đũa kim loại","Người Hàn thường dùng đũa bằng kim loại.","韩国人吃饭用铁筷子。","Hánguórén chīfàn yòng tiě kuàizi.","Người Hàn ăn cơm bằng đũa kim loại.",""]]},
+ {id:"ru", zh:"俄国", py:"Éguó", vi:"Nga", hello:"Privet!", col:"#a98fd0", soft:"#efe8f8",
+  land:[["红场","Hóng Chǎng","Quảng trường Đỏ","Quảng trường nổi tiếng ở Moskva, có nhà thờ mái tròn nhiều màu.","redsq"]],
+  food:[["罗宋汤","luósòngtāng","Súp củ dền (Borscht)","Súp màu đỏ nấu từ củ dền, bắp cải, ăn với kem chua.","borscht"]],
+  cult:[["冬天很冷","dōngtiān hěn lěng","Mùa đông rất lạnh","Mùa đông ở Nga rất lạnh và có nhiều tuyết.","俄国的冬天很冷。","Éguó de dōngtiān hěn lěng.","Mùa đông ở Nga rất lạnh.",""]]},
+ {id:"de", zh:"德国", py:"Déguó", vi:"Đức", hello:"Hallo!", col:"#d9a441", soft:"#fff4d6",
+  land:[["新天鹅堡","Xīn Tiān'é Bǎo","Lâu đài Neuschwanstein","Lâu đài trắng trên núi như trong truyện cổ tích.","castle"]],
+  food:[["香肠","xiāngcháng","Xúc xích Đức","Nước Đức có rất nhiều loại xúc xích.","sausage"]],
+  cult:[["汽车","qìchē","Ô tô","Nước Đức nổi tiếng về sản xuất ô tô.","德国的汽车很有名。","Déguó de qìchē hěn yǒumíng.","Ô tô của Đức rất nổi tiếng.",""]]},
+ {id:"fr", zh:"法国", py:"Fǎguó", vi:"Pháp", hello:"Bonjour!", col:"#8f9fd6", soft:"#eaeefa",
+  land:[["埃菲尔铁塔","Āifēi'ěr Tiětǎ","Tháp Eiffel","Tháp sắt nổi tiếng ở Paris.","eiffel"]],
+  food:[["法棍","fǎgùn","Bánh mì baguette","Bánh mì dài, vỏ giòn của nước Pháp.","baguette"]],
+  cult:[["首都巴黎","shǒudū Bālí","Thủ đô Paris","Paris là thủ đô của nước Pháp.","巴黎是法国的首都。","Bālí shì Fǎguó de shǒudū.","Paris là thủ đô của nước Pháp.",""]]},
+ {id:"uk", zh:"英国", py:"Yīngguó", vi:"Anh", hello:"Hello!", col:"#6fa3c7", soft:"#e3f1fb",
+  land:[["大本钟","Dàběn Zhōng","Tháp đồng hồ Big Ben","Tháp đồng hồ nổi tiếng ở London.","bigben"]],
+  food:[["炸鱼薯条","zhá yú shǔtiáo","Cá chiên và khoai tây chiên","Món ăn đường phố quen thuộc của người Anh.","fishchips"]],
+  cult:[["下午茶","xiàwǔchá","Trà chiều","Người Anh thích uống trà vào buổi chiều.","英国人喜欢喝下午茶。","Yīngguórén xǐhuan hē xiàwǔchá.","Người Anh thích uống trà chiều.",""]]},
+ {id:"es", zh:"西班牙", py:"Xībānyá", vi:"Tây Ban Nha", hello:"¡Hola!", col:"#ef8f6b", soft:"#ffeadf",
+  land:[["圣家堂","Shèngjiā Táng","Nhà thờ Sagrada Família","Nhà thờ nhiều tháp nhọn ở Barcelona, xây hơn 100 năm.","sagrada"]],
+  food:[["海鲜饭","hǎixiānfàn","Cơm hải sản Paella","Cơm vàng nấu trong chảo to với tôm, mực, đậu.","paella"]],
+  cult:[["足球","zúqiú","Bóng đá","Người Tây Ban Nha rất thích bóng đá.","西班牙人喜欢足球。","Xībānyárén xǐhuan zúqiú.","Người Tây Ban Nha thích bóng đá.",""]]},
+ {id:"ar", zh:"阿拉伯", py:"Ālābó", vi:"Ả Rập", hello:"Marhaba!", col:"#c9a26e", soft:"#fbeedd",
+  land:[["沙漠","shāmò","Sa mạc và lạc đà","Bán đảo Ả Rập có sa mạc rộng lớn, lạc đà đi qua sa mạc.","desert"]],
+  food:[["椰枣","yēzǎo","Quả chà là","Quả chà là ngọt, thường mời khách cùng cà phê.","dates"]],
+  cult:[["骆驼","luòtuo","Lạc đà","Lạc đà là con vật quen thuộc ở sa mạc.","沙漠里有很多骆驼。","Shāmò li yǒu hěn duō luòtuo.","Trong sa mạc có rất nhiều lạc đà.",""]]}
+];
+
+/* ================= STATE ================= */
+let P = {py:true, vi:true, snd:true};
+try{ Object.assign(P, JSON.parse(localStorage.getItem("lvxing-p")) || {}); }catch(e){}
+const saveP = () => { try{ localStorage.setItem("lvxing-p", JSON.stringify(P)); }catch(e){} };
+let pos = 0, stamps = new Set(), moving = false;
+
+/* ================= SOUND ================= */
+let ac;
+function tone(f,t,d,type,v,f2){ if(!P.snd) return; try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume();
+  const o=ac.createOscillator(), g=ac.createGain(), t0=ac.currentTime+t; o.type=type; o.frequency.setValueAtTime(f,t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t0+d);
+  g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(v,t0+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+d+.02);}catch(e){} }
+const sHop = () => tone(520,0,.18,"sine",.08,780);
+const sLand = () => { tone(659,0,.15,"triangle",.14); tone(880,.12,.25,"triangle",.14); };
+const sOk = () => [523,659,784,1047].forEach((f,i) => tone(f,i*.09,.3,"triangle",.13));
+const sNo = () => tone(300,0,.2,"triangle",.1,230);
+const sDice = () => { for(let i=0;i<6;i++) tone(300+Math.random()*300, i*.07, .05, "square", .03); };
+function speak(t){ if(!P.snd || !window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang="zh-CN"; u.rate=.85; speechSynthesis.speak(u);}catch(e){} }
+
+/* ================= MAP ================= */
+const CX = 500, CY = 352, RX = 390, RY = 238;
+const N = C.length;
+const ang = i => -Math.PI/2 + i * 2*Math.PI/N;
+const pt = i => [CX + RX*Math.cos(ang(i)), CY + RY*Math.sin(ang(i))];
+function drawMap(){
+  const land = (x,y,s,c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 20Q10 0 40 6Q60 -4 80 10Q100 6 96 30Q104 50 80 56Q60 70 36 58Q8 62 6 44Q-8 34 0 20Z" fill="${c}"/>`;
+  let s = `<defs><radialGradient id="sea" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#eaf6fb"/><stop offset="1" stop-color="#d6ecf6"/></radialGradient></defs>
+  <rect width="1000" height="680" fill="#fff9f3"/>
+  <ellipse cx="${CX}" cy="${CY}" rx="${RX+70}" ry="${RY+60}" fill="url(#sea)"/>
+  ${land(330,250,1.4,"#cfe8d2")}${land(520,220,1.8,"#d8edd0")}${land(560,380,1.1,"#cfe8d2")}${land(360,400,.9,"#e3f0d6")}
+  <g fill="#ffc6d6" opacity=".8"><circle cx="420" cy="290" r="10"/><circle cx="640" cy="270" r="9"/><circle cx="600" cy="410" r="8"/></g>
+  <ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="none" stroke="#f2b8c0" stroke-width="6" stroke-dasharray="4 16" stroke-linecap="round"/>
+  <text x="${CX}" y="${CY-10}" text-anchor="middle" font-family="Noto Sans SC" font-weight="900" font-size="60" fill="#d46a85">我去旅行</text>
+  <text x="${CX}" y="${CY+30}" text-anchor="middle" font-family="Baloo 2" font-weight="700" font-size="22" fill="#8a6a70">Wǒ qù lǚxíng</text>`;
+  C.forEach((c,i) => {
+    const [x,y] = pt(i);
+    s += `<g class="st${i===pos?" cur":""}${stamps.has(c.id)?" done":""}" data-i="${i}" role="button" tabindex="0" aria-label="${c.vi}">
+      <g class="disc"><circle cx="${x}" cy="${y}" r="58" fill="#fff" stroke="${c.col}" stroke-width="5"/>
+      <svg x="${x-46}" y="${y-48}" width="92" height="60" viewBox="0 0 200 130"><clipPath id="cl${i}"><rect width="200" height="130" rx="40"/></clipPath><g clip-path="url(#cl${i})">${ART[c.land[0][4]]()}</g></svg>
+      <text x="${x}" y="${y+34}" text-anchor="middle" font-family="Noto Sans SC" font-weight="900" font-size="22" fill="${c.col}">${c.zh}</text></g>
+      <g class="chk"><circle cx="${x+42}" cy="${y-40}" r="15" fill="#7fb98f"/><path d="M${x+35} ${y-40}L${x+40} ${y-34}L${x+50} ${y-46}" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+      ${i===0?`<text x="${x}" y="${y+80}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#8a6a70">起点 · Nhà mình</text>`:""}
+    </g>`;
+  });
+  const [px,py] = pt(pos);
+  s += `<g id="plane" style="transform:translate(${px}px,${py-80}px)"><g transform="translate(-30 -22)"><path d="M6 24L54 18Q62 18 62 24Q62 30 54 30L6 24Z" fill="#fff" stroke="#e98aa0" stroke-width="3"/><path d="M26 22L18 2H26L40 21Z" fill="#e98aa0"/><path d="M26 26L18 46H26L40 27Z" fill="#e98aa0"/><path d="M8 24L2 12H8L14 22Z" fill="#7fb3d9"/><circle cx="50" cy="23" r="2.6" fill="#7fb3d9"/><circle cx="43" cy="23" r="2.6" fill="#7fb3d9"/></g></g>`;
+  $("map").innerHTML = s;
+}
+function movePlane(){
+  const [px,py] = pt(pos);
+  $("plane").style.transform = `translate(${px}px,${py-80}px)`;
+  document.querySelectorAll(".st").forEach(g => g.classList.toggle("cur", +g.dataset.i===pos));
+}
+function drawPass(){
+  $("pass").innerHTML = C.map(c => stamps.has(c.id) ? `<div class="stamp got" style="--c:${c.col}"><span><b>${c.zh}</b>✓</span></div>` : `<div class="stamp">${c.zh}</div>`).join("");
+  $("pcount").textContent = `${stamps.size}/${N}`;
+}
+
+/* ================= DICE & MOVE ================= */
+const PIPS = {1:[4],2:[0,8],3:[0,4,8]};
+function showDice(n){ $("dice").innerHTML = Array.from({length:9},(_,k) => `<i style="visibility:${PIPS[n].includes(k)?"visible":"hidden"}"></i>`).join(""); $("dice").setAttribute("aria-label", "Xúc xắc: " + n); }
+function roll(){
+  if(moving) return;
+  moving = true; $("goBtn").disabled = true;
+  const n = 1 + Math.floor(Math.random()*3);
+  $("dice").classList.remove("roll"); void $("dice").offsetWidth; $("dice").classList.add("roll"); sDice();
+  let k = 0; const spin = setInterval(() => { showDice(1 + (k++ % 3)); }, 90);
+  setTimeout(() => { clearInterval(spin); showDice(n); hop(n); }, 650);
+}
+function hop(n){
+  if(n <= 0){ moving = false; $("goBtn").disabled = false; sLand(); openCard(pos); return; }
+  pos = (pos + 1) % N; movePlane(); sHop();
+  setTimeout(() => hop(n-1), 500);
+}
+function flyTo(i){
+  if(moving) return;
+  if(i === pos){ openCard(i); return; }
+  moving = true; pos = i; movePlane(); sHop();
+  setTimeout(() => { moving = false; sLand(); openCard(i); }, 520);
+}
+
+/* ================= CARD ================= */
+let cur = null, tab = "land";
+function openCard(i){
+  cur = C[i]; tab = cur.id==="vn" ? "land" : "all";
+  $("cHead").style.background = cur.soft;
+  $("cName").textContent = cur.zh; $("cName").style.color = cur.col;
+  $("cPy").textContent = P.py ? cur.py : ""; $("cVi").textContent = P.vi ? cur.vi : "";
+  $("cHello").textContent = cur.hello;
+  drawBody(); $("ov").classList.add("show"); $("cClose").focus();
+  speak("我们到" + cur.zh + "了！");
+}
+function itemHtml(it, kind){
+  const [zh, py, vi, desc, art] = it;
+  return `<div class="item">${art?`<svg class="art" viewBox="0 0 200 130" aria-hidden="true">${ART[art]()}</svg>`:""}
+    <div class="t"><b>${esc(zh)}</b>${P.py?`<div class="p">${esc(py)}</div>`:""}${P.vi?`<div class="v">${esc(vi)}</div><p>${esc(desc)}</p>`:""}
+    <button class="spk" data-say="${esc(zh)}">🔊 Nghe</button></div></div>`;
+}
+function cultHtml(it){
+  const [zh, py, vi, desc, szh, spy, svi, art] = it;
+  return `<div class="item">${art?`<svg class="art" viewBox="0 0 200 130" aria-hidden="true">${ART[art]()}</svg>`:""}
+    <div class="cult${art?"":" only"}"><span style="font-weight:800;color:${cur.col}">${esc(zh)}${P.py?` · ${esc(py)}`:""}${P.vi?` · ${esc(vi)}`:""}</span>
+    <b>${esc(szh)}</b>${P.py?`<div style="color:#5e8a73;font-weight:700">${esc(spy)}</div>`:""}${P.vi?`<div style="color:var(--soft);font-weight:700">${esc(svi)}</div>`:""}
+    <button class="spk" data-say="${esc(szh)}">🔊 Nghe câu</button></div></div>`;
+}
+function drawBody(){
+  const T = [["land","景点","Cảnh đẹp"],["food","美食","Món ăn"],["cult","文化","Văn hóa"]];
+  const list = cur[tab] || [];
+  const isVN = cur.id==="vn";
+  const allHtml = `<div class="items">${[["land","景点","Cảnh đẹp"],["food","美食","Món ăn"],["cult","文化","Văn hóa"]].map(([k,z,v]) => `<div><span class="lab"><span>${z}</span>${v}</span>${k==="cult" ? cultHtml(cur.cult[0]) : itemHtml(cur[k][0])}</div>`).join("")}</div>`;
+  $("cBody").innerHTML = `<div class="tabs" role="tablist">${(isVN ? T : [["all","全部","Tìm hiểu"]]).map(([k,z,v]) => `<button class="tab" role="tab" aria-selected="${k===tab}" data-tab="${k}"><span>${z}</span>${v}${cur[k] && cur[k].length>1?` (${cur[k].length})`:""}</button>`).join("")}<button class="tab" data-tab="quiz" style="margin-left:auto;background:${stamps.has(cur.id)?"#e3f2e8":"#ffe2a8"}">${stamps.has(cur.id)?"Đã có dấu ✓":"Nhận dấu hộ chiếu →"}</button></div>
+  ${tab==="quiz" ? quizHtml() : tab==="all" ? allHtml : `<div class="items">${list.map(it => tab==="cult" ? cultHtml(it) : itemHtml(it)).join("")}</div>`}
+  <div class="cf"><span style="color:var(--soft);font-weight:700">${cur.id==="vn"?"Việt Nam – quê hương của chúng mình":""}</span><button class="b main" id="cDone">Tiếp tục hành trình →</button></div>`;
+}
+/* quiz: which country is this landmark / food in? */
+let Q = null;
+function makeQ(){
+  const pool = [...cur.land.map(x => ({x,k:"land"})), ...cur.food.map(x => ({x,k:"food"}))];
+  const pick = pool[Math.floor(Math.random()*pool.length)];
+  const others = C.filter(c => c.id!==cur.id).sort(() => Math.random()-.5).slice(0,2);
+  const opts = [cur, ...others].sort(() => Math.random()-.5);
+  const q = pick.k==="land" ? `${pick.x[0]}在哪个国家？` : `${pick.x[0]}是哪个国家的美食？`;
+  const qpy = pick.k==="land" ? `${pick.x[1]} zài nǎge guójiā?` : `${pick.x[1]} shì nǎge guójiā de měishí?`;
+  const qvi = pick.k==="land" ? `${pick.x[2]} ở nước nào?` : `${pick.x[2]} là món ăn của nước nào?`;
+  Q = {q, qpy, qvi, art:pick.x[4], opts, done:false};
+}
+function quizHtml(){
+  if(!Q) makeQ();
+  return `<div class="quiz">${Q.art?`<svg class="art" viewBox="0 0 200 130" style="max-width:300px;margin:0 auto;border-radius:20px" aria-hidden="true">${ART[Q.art]()}</svg>`:""}
+    <h3>${esc(Q.q)}</h3>${P.py?`<div style="color:#5e8a73;font-weight:700">${esc(Q.qpy)}</div>`:""}${P.vi?`<div class="qv">${esc(Q.qvi)}</div>`:""}
+    <div class="opts">${Q.opts.map(o => `<button class="opt" data-id="${o.id}">${esc(o.zh)}${P.py?`<small>${esc(o.py)}</small>`:""}</button>`).join("")}</div>
+    <div class="res" id="qres"></div></div>`;
+}
+$("card").addEventListener("click", e => {
+  const t = e.target.closest("[data-tab]");
+  if(t){ tab = t.dataset.tab; if(tab==="quiz") makeQ(); drawBody(); return; }
+  const sp = e.target.closest("[data-say]"); if(sp){ speak(sp.dataset.say); return; }
+  const o = e.target.closest(".opt");
+  if(o && Q && !Q.done){
+    if(o.dataset.id === cur.id){
+      Q.done = true; o.classList.add("ok"); sOk(); petals();
+      $("qres").textContent = "答对了！Đúng rồi, đóng dấu hộ chiếu!"; $("qres").style.color = "#3f6b56";
+      stamps.add(cur.id); drawPass(); drawMap();
+      if(stamps.size === N) setTimeout(() => { $("qres").textContent = "🎉 恭喜！Em đã đi hết 9 nước!"; }, 900);
+    } else { o.classList.add("no"); sNo(); $("qres").textContent = "再想想！Thử lại nhé."; $("qres").style.color = "#b5596a"; }
+    return;
+  }
+  if(e.target.closest("#cDone") || e.target.closest("#cClose")) closeCard();
+});
+function closeCard(){ $("ov").classList.remove("show"); Q = null; $("goBtn").focus(); }
+function petals(){
+  const cols = ["#ffb7c9","#ffd1dc","#bfe3cf","#c9e6f5","#d9c8f0","#ffe08a"];
+  $("fx").innerHTML = Array.from({length:60}, (_,i) => `<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()-.5)*240}px;animation-delay:${Math.random()*.8}s"></i>`).join("");
+  setTimeout(() => $("fx").innerHTML = "", 4200);
+}
+
+/* ================= CONTROLS ================= */
+$("goBtn").addEventListener("click", roll);
+$("map").addEventListener("click", e => { const g = e.target.closest(".st"); if(g) flyTo(+g.dataset.i); });
+$("map").addEventListener("keydown", e => { const g = e.target.closest(".st"); if(g && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); flyTo(+g.dataset.i); } });
+document.addEventListener("keydown", e => {
+  if(e.key==="Escape" && $("ov").classList.contains("show")) closeCard();
+  else if(e.key===" " && !$("ov").classList.contains("show") && !/BUTTON|INPUT/.test(e.target.tagName) && !e.target.closest(".st")){ e.preventDefault(); roll(); }
+});
+const tg = (id,k,fn) => $(id).addEventListener("click", () => { P[k] = !P[k]; saveP(); $(id).setAttribute("aria-pressed", P[k]); fn && fn(); });
+tg("tPy","py", () => cur && $("ov").classList.contains("show") && (openCardRefresh()));
+tg("tVi","vi", () => cur && $("ov").classList.contains("show") && (openCardRefresh()));
+tg("tSnd","snd");
+function openCardRefresh(){ $("cPy").textContent = P.py ? cur.py : ""; $("cVi").textContent = P.vi ? cur.vi : ""; drawBody(); }
+["tPy","tVi","tSnd"].forEach((id,j) => $(id).setAttribute("aria-pressed", P[["py","vi","snd"][j]]));
+$("tFull").addEventListener("click", async () => { try{ if(document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }catch(e){} });
+$("tRestart").addEventListener("click", () => { pos = 0; stamps = new Set(); drawMap(); drawPass(); });
+
+showDice(1); drawMap(); drawPass();
+}
+</script>
+</body>
+</html>
