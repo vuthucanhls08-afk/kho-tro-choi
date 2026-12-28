@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中文闪卡抢答 – Lật thẻ nhanh YCT</title>
+<meta name="description" content="Game lật thẻ nhanh cho lớp YCT: thẻ chỉ hiện trong chốc lát, học sinh trả lời cả câu 谁在打电话？/ 妈妈在做什么？ Chủ đề gia đình và hoạt động, có chia đội tính điểm.">
+<meta name="claude:search" content="Trò chơi flash card tiếng Trung cho lớp YCT: thẻ hình thành viên gia đình đang làm một việc như gọi điện, đọc sách, ăn cơm, chỉ hiện vài giây rồi úp lại. Học sinh trả lời cả câu như 妈妈在打电话. Chọn từ đã học, thời gian lật, kiểu câu hỏi, chia đội tính điểm. Tông pastel mùa xuân.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff7f0;--ink:#4a2f35;--soft:#8a6a70;--card:#fffdf9;--line:#f2e2d4;--pink:#e98aa0;--teal:#5fae9a;--blue:#7fb3d9;--purple:#a98fd0}
+:root,:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 "Baloo 2","Noto Sans SC",system-ui,sans-serif;overflow-x:clip;
+ background:radial-gradient(circle at 0 0,#ffe4ec 0,transparent 40%),radial-gradient(circle at 100% 15%,#e2f1fa 0,transparent 35%),radial-gradient(circle at 50% 100%,#e6f4ea 0,transparent 40%),var(--bg)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+[hidden]{display:none!important}
+.b{min-height:46px;padding:0 18px;border-radius:99px;border:0;font-weight:800;font-size:16px;background:var(--card);box-shadow:0 3px 0 rgba(74,47,53,.12);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.b[aria-pressed=true]{background:#e3f2e8;color:#3f6b56}
+.b.main{background:var(--pink);color:#fff}
+.b.teal{background:var(--teal);color:#fff}
+.b:disabled{opacity:.45;cursor:not-allowed}
+.b:active:not(:disabled){transform:translateY(2px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1200px;margin:0 auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font:900 clamp(26px,4vw,40px)/1.05 "Noto Sans SC";color:#2f8f7f}
+.top h1 small{display:block;font:700 15px "Baloo 2";color:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<header class="top">
+  <h1>中文闪卡抢答<small>只看一眼，能说出整句吗？ · Nhìn một lần, nói được cả câu không?</small></h1>
+  <div class="tools">
+    <a class="b" href="../index.html">← Kho trò chơi</a>
+    <button class="b" id="tPy" aria-pressed="true">Pinyin</button>
+    <button class="b" id="tVi" aria-pressed="true">Tiếng Việt</button>
+    <button class="b" id="tSnd" aria-pressed="true">Âm thanh</button>
+    <button class="b" id="tFull">Toàn màn hình</button>
+    <button class="b" id="tSet">Cài đặt / Ván mới</button>
+  </div>
+</header>
+
+<style>
+.wrap{max-width:1200px;margin:0 auto;padding:14px 16px 30px;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.stage{background:var(--card);border-radius:30px;padding:18px;box-shadow:0 10px 30px rgba(74,47,53,.1);display:flex;flex-direction:column;align-items:center;gap:12px}
+.prog{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+.prog .no{background:var(--ink);color:#fff;border-radius:99px;padding:2px 16px;font:800 18px "Noto Sans SC"}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:22px;height:10px;border-radius:99px;background:#eadfd5}
+.dots i.on{background:#f2a65a}.dots i.done{background:#b9dcc6}
+.flip{width:max(240px,min(420px,86vw,calc((100svh - 430px) * 13 / 12)));aspect-ratio:13/12;perspective:1200px}
+.fin{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+.flip.open .fin{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:28px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.back{background:linear-gradient(135deg,#5fb8c4,#3f97a8);display:grid;place-items:center;box-shadow:0 0 0 8px #fff,0 0 0 12px #bfe4e8,0 14px 26px rgba(0,0,0,.15)}
+.back b{font:900 clamp(90px,16vw,150px) "Baloo 2";color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.12)}
+.back i{position:absolute;color:#fff3b0;font-style:normal;font-size:26px}
+.front{transform:rotateY(180deg);background:#fffaf2;box-shadow:0 0 0 8px #fff,0 0 0 12px #ffd9a8,0 14px 26px rgba(0,0,0,.15)}
+.front svg{width:100%;height:100%}
+.timer{width:max(240px,min(420px,86vw,calc((100svh - 430px) * 13 / 12)));height:10px;border-radius:99px;background:#f0e6dc;overflow:hidden}
+.timer i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2a65a,#e98aa0)}
+.q{text-align:center;min-height:96px}
+.q b{display:block;font:900 clamp(30px,5vw,52px)/1.2 "Noto Sans SC"}
+.q b .who{color:#2f8f7f}.q b .act{color:#e0703f}
+.q .p{color:#5e8a73;font-weight:700;font-size:19px}
+.q .v{color:var(--soft);font-weight:700}
+.ans{display:none;background:#e9f6ee;border:3px solid #b9dcc6;border-radius:20px;padding:10px 22px;text-align:center}
+.ans.show{display:block;animation:pop .4s}
+@keyframes pop{0%{transform:scale(.8);opacity:0}}
+.ans b{display:block;font:900 clamp(28px,4.4vw,44px)/1.25 "Noto Sans SC";color:#2f6b56}
+.ans .p{color:#5e8a73;font-weight:700;font-size:18px}.ans .v{color:var(--soft);font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.acts .b{min-height:52px;font-size:17px}
+.side{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border-radius:24px;padding:14px;box-shadow:0 6px 18px rgba(74,47,53,.08)}
+.box h2{margin:0 0 8px;font:800 18px "Baloo 2"}
+.team{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;background:#faf3ea;margin-bottom:8px}
+.team i{width:16px;height:16px;border-radius:50%}
+.team b{font:800 17px "Noto Sans SC";flex:1}
+.team .sc{font:800 26px "Baloo 2";min-width:36px;text-align:center}
+.team button{width:44px;height:44px;border-radius:50%;border:0;font:800 20px "Baloo 2";color:#fff}
+.team button.m{background:#d9c6b6;width:34px;height:34px;font-size:16px}
+.keys{font-size:14px;color:var(--soft);font-weight:600;margin:0}
+.keys kbd{background:#fff;border:1px solid var(--line);border-radius:6px;padding:0 6px;font:700 13px "Baloo 2"}
+.wm{position:fixed;right:12px;bottom:10px;font:700 14px "Noto Sans SC";opacity:.5;pointer-events:none}
+</style>
+<main class="wrap">
+  <section class="stage" aria-live="polite">
+    <div class="prog"><span class="no" id="no">第 1 张</span><div class="dots" id="dots"></div></div>
+    <div class="flip" id="flip"><div class="fin">
+      <div class="face back"><i style="left:16%;top:18%">✦</i><i style="right:16%;top:24%">✦</i><i style="left:22%;bottom:18%">✦</i><i style="right:20%;bottom:16%">✦</i><b>?</b></div>
+      <div class="face front" id="front"></div>
+    </div></div>
+    <div class="timer"><i id="tbar"></i></div>
+    <div class="q" id="q"></div>
+    <div class="ans" id="ans"></div>
+    <div class="acts">
+      <button class="b teal" id="bFlip">✦ Lật thẻ</button>
+      <button class="b" id="bAgain">Xem lại</button>
+      <button class="b" id="bAns">Đáp án</button>
+      <button class="b main" id="bNext">Thẻ tiếp →</button>
+    </div>
+  </section>
+  <aside class="side">
+    <div class="box" id="teamBox"><h2>Điểm các đội</h2><div id="teams"></div></div>
+    <div class="box"><h2>Phím tắt</h2><p class="keys"><kbd>Space</kbd> lật thẻ · <kbd>A</kbd> đáp án · <kbd>→</kbd> thẻ tiếp · <kbd>R</kbd> xem lại · phím số <kbd>1</kbd>–<kbd>3</kbd> cộng điểm đội</p></div>
+  </aside>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(255,247,240,.82);backdrop-filter:blur(5px);display:none;place-items:center;z-index:20;padding:14px}
+.ov.show{display:grid}
+.panel{background:var(--card);border-radius:28px;padding:20px 22px;width:min(760px,100%);max-height:94vh;overflow:auto;box-shadow:0 18px 44px rgba(74,47,53,.22)}
+.panel h2{margin:0 0 4px;font:900 32px "Noto Sans SC";color:#2f8f7f}
+.panel h3{margin:14px 0 6px;font:800 17px "Baloo 2"}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:14px;padding:4px 12px;min-height:44px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.chip b{font:800 18px "Noto Sans SC"}.chip small{font-size:12px;color:var(--soft)}
+.chip[aria-pressed=true]{border-color:#5fae9a;background:#e6f4ee}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:99px;min-height:44px;padding:0 16px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.panel .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.cnt{font-weight:800;color:#3f6b56}
+.res{text-align:center}
+.res h2{font-size:44px;color:#d46a85}
+.res ol{list-style:none;padding:0;font:800 22px "Baloo 2"}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.fx i{position:absolute;top:-20px;width:14px;height:12px;border-radius:12px 0 12px 0;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(600deg)}}
+</style>
+<div class="ov" id="setOv" role="dialog" aria-modal="true" aria-labelledby="setT">
+  <div class="panel">
+    <h2 id="setT">准备好了吗？</h2>
+    <p style="margin:0;color:var(--soft);font-weight:700">Chọn những từ lớp đã học, game sẽ tự ghép thành các thẻ.</p>
+    <h3>Thành viên gia đình</h3><div class="chips" id="cWho"></div>
+    <h3>Hoạt động</h3><div class="chips" id="cAct"></div>
+    <h3>Kiểu câu hỏi</h3><div class="seg" id="sQ"></div>
+    <h3>Thẻ hiện trong</h3><div class="seg" id="sT"></div>
+    <h3>Số thẻ</h3><div class="seg" id="sN"></div>
+    <h3>Chia đội</h3><div class="seg" id="sTeam"></div>
+    <div class="row"><span class="cnt" id="setCnt"></span><button class="b main" id="setGo" style="min-height:54px;font-size:19px">开始！Bắt đầu</button></div>
+  </div>
+</div>
+<div class="ov" id="resOv" role="dialog" aria-modal="true" aria-labelledby="resT">
+  <div class="panel res"><h2 id="resT">太棒了！</h2><p id="resTxt" style="font-weight:700"></p><ol id="resList"></ol>
+    <div class="row" style="justify-content:center"><button class="b" id="resAgain">Chơi lại bộ thẻ này</button><button class="b main" id="resSet">Chọn bộ thẻ mới</button></div></div>
+</div>
+<div class="fx" id="fx"></div>
+<div class="wm">淑英所属</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+/* ================= DATA ================= */
+const WHO = {
+  baba:["爸爸","bàba","Bố"], mama:["妈妈","māma","Mẹ"], gege:["哥哥","gēge","Anh trai"], jiejie:["姐姐","jiějie","Chị gái"],
+  didi:["弟弟","dìdi","Em trai"], meimei:["妹妹","mèimei","Em gái"], yeye:["爷爷","yéye","Ông"], nainai:["奶奶","nǎinai","Bà"]
+};
+const ACT = {
+  phone:["打电话","dǎ diànhuà","gọi điện thoại"], book:["看书","kàn shū","đọc sách"], eat:["吃饭","chī fàn","ăn cơm"], drink:["喝水","hē shuǐ","uống nước"],
+  sleep:["睡觉","shuì jiào","ngủ"], sing:["唱歌","chàng gē","hát"], dance:["跳舞","tiào wǔ","nhảy múa"], tv:["看电视","kàn diànshì","xem ti vi"],
+  draw:["画画儿","huà huàr","vẽ tranh"], write:["写字","xiě zì","viết chữ"], ball:["踢足球","tī zúqiú","đá bóng"], run:["跑步","pǎo bù","chạy bộ"]
+};
+
+/* ================= ART (viewBox 0 0 260 240) ================= */
+const LOOK = {
+  baba:{s:1, skin:"#f6d2b4", shirt:"#6fa8dc", pants:"#4a5a7a", hair:"short", hc:"#3c2a2e"},
+  mama:{s:.97, skin:"#f8d6bc", shirt:"#f29ab2", pants:"#5a6a8a", hair:"long", hc:"#5a3a30"},
+  gege:{s:.86, skin:"#f6d2b4", shirt:"#6cc08a", pants:"#4a5a7a", hair:"spiky", hc:"#2e2226"},
+  jiejie:{s:.84, skin:"#f8d6bc", shirt:"#b39ddb", pants:"#6a5a8a", hair:"pony", hc:"#4a3028"},
+  didi:{s:.7, skin:"#f8d6bc", shirt:"#ffd166", pants:"#5f8fbf", hair:"short", hc:"#2e2226"},
+  meimei:{s:.68, skin:"#fadbc4", shirt:"#ffb3c6", pants:"#ffb3c6", hair:"pigtail", hc:"#4a3028", dress:true},
+  yeye:{s:.95, skin:"#efc9a8", shirt:"#b5835a", pants:"#6a5a4a", hair:"bald", hc:"#d9d4cf", glasses:true, stache:true},
+  nainai:{s:.92, skin:"#f2cfb2", shirt:"#a98fd0", pants:"#6a5a7a", hair:"bun", hc:"#dcd6d0", glasses:true}
+};
+function head(L, closed){
+  const h = L.hc;
+  let back = "", front = "";
+  if(L.hair==="long") back = `<path d="M-30 -2Q-34 34 -22 44H22Q34 34 30 -2Q28 -32 0 -32Q-28 -32 -30 -2Z" fill="${h}"/>`;
+  if(L.hair==="pony") back = `<path d="M24 -14Q46 -8 40 26Q36 12 26 6Z" fill="${h}"/>`;
+  if(L.hair==="pigtail") back = `<circle cx="-30" cy="-6" r="10" fill="${h}"/><circle cx="30" cy="-6" r="10" fill="${h}"/><circle cx="-30" cy="-6" r="4" fill="#ff8fab"/><circle cx="30" cy="-6" r="4" fill="#ff8fab"/>`;
+  if(L.hair==="bun") back = `<circle cx="0" cy="-30" r="11" fill="${h}"/>`;
+  const fr = {
+    short:`<path d="M-26 -6Q-28 -30 0 -30Q28 -30 26 -6Q18 -18 0 -18Q-16 -18 -26 -6Z" fill="${h}"/>`,
+    long:`<path d="M-26 -4Q-26 -30 0 -30Q26 -30 26 -4Q14 -20 -4 -16Q-16 -14 -26 -4Z" fill="${h}"/>`,
+    spiky:`<path d="M-26 -6L-24 -22L-16 -18L-12 -32L-4 -22L4 -34L10 -22L18 -30L20 -18L26 -20L26 -6Q14 -16 0 -16Q-14 -16 -26 -6Z" fill="${h}"/>`,
+    pony:`<path d="M-26 -4Q-26 -30 0 -30Q26 -30 26 -6Q10 -18 -8 -14Q-18 -12 -26 -4Z" fill="${h}"/>`,
+    pigtail:`<path d="M-26 -4Q-26 -30 0 -30Q26 -30 26 -4Q16 -16 0 -14Q-16 -16 -26 -4Z" fill="${h}"/>`,
+    bald:`<path d="M-26 0Q-28 -10 -22 -14Q-26 4 -24 8Z M26 0Q28 -10 22 -14Q26 4 24 8Z" fill="${h}"/>`,
+    bun:`<path d="M-26 -4Q-26 -30 0 -30Q26 -30 26 -4Q14 -18 0 -18Q-14 -18 -26 -4Z" fill="${h}"/>`
+  }[L.hair];
+  const eyes = closed ? `<path d="M-13 2Q-9 6 -5 2M5 2Q9 6 13 2" stroke="#4a2f35" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : `<circle cx="-9" cy="2" r="3.4" fill="#4a2f35"/><circle cx="9" cy="2" r="3.4" fill="#4a2f35"/><circle cx="-8" cy="1" r="1.1" fill="#fff"/><circle cx="10" cy="1" r="1.1" fill="#fff"/>`;
+  const gl = L.glasses ? `<g fill="none" stroke="#6a5a5a" stroke-width="2"><circle cx="-9" cy="2" r="7"/><circle cx="9" cy="2" r="7"/><path d="M-2 2H2"/></g>` : "";
+  const st = L.stache ? `<path d="M-9 12Q0 8 9 12Q4 15 0 13Q-4 15 -9 12Z" fill="${h}"/>` : "";
+  return back + `<circle r="26" fill="${L.skin}"/>` + fr + eyes + gl + `<ellipse cx="-16" cy="10" rx="5" ry="3" fill="#ff9bb3" opacity=".6"/><ellipse cx="16" cy="10" rx="5" ry="3" fill="#ff9bb3" opacity=".6"/>` + st + (closed ? `<path d="M-4 14Q0 16 4 14" stroke="#c0392b" stroke-width="2" fill="none" stroke-linecap="round"/>` : `<path d="M-6 13Q0 19 6 13" stroke="#c0392b" stroke-width="2.4" fill="none" stroke-linecap="round"/>`);
+}
+// pose: hands [lx,ly,rx,ry] (local coords, feet at 0), legs, extra props inside figure, outside props in card coords, figure x
+const POSE = {
+  phone:{h:[-30,-80,22,-168], in:`<rect x="16" y="-190" width="12" height="24" rx="3" fill="#3c3c46"/><rect x="18" y="-187" width="8" height="15" rx="1.5" fill="#9fd3f0"/>`},
+  book:{h:[-16,-104,16,-104], in:`<path d="M-40 -124L0 -116L40 -124V-94L0 -86L-40 -94Z" fill="#fff" stroke="#e8a35a" stroke-width="3"/><path d="M0 -116V-86" stroke="#e8a35a" stroke-width="2.5"/><path d="M-32 -112L-8 -108M-32 -104L-8 -100M8 -108L32 -112M8 -100L32 -104" stroke="#c9b3a8" stroke-width="2"/>`},
+  eat:{h:[-18,-104,16,-150], in:`<path d="M-40 -110H4Q2 -88 -18 -88Q-38 -88 -40 -110Z" fill="#7fb3d9"/><ellipse cx="-18" cy="-110" rx="22" ry="6" fill="#fffaf0"/><path d="M12 -146L-4 -168M18 -146L4 -170" stroke="#b5835a" stroke-width="3" stroke-linecap="round"/>`},
+  drink:{h:[-30,-80,8,-152], in:`<path d="M-2 -174H18L15 -146H1Z" fill="#dff1fb" stroke="#7fb3d9" stroke-width="2.5"/><path d="M0 -164H17L15 -148H2Z" fill="#9fd3f0"/>`},
+  sing:{h:[-30,-80,24,-140], in:`<circle cx="26" cy="-156" r="7" fill="#5c6b7a"/><path d="M26 -148V-128" stroke="#3c3c46" stroke-width="4" stroke-linecap="round"/>`, out:`<g font-family="Baloo 2" font-weight="800" fill="#e98aa0" font-size="34"><text x="178" y="58">♪</text><text x="200" y="96" fill="#a98fd0">♫</text><text x="60" y="70" fill="#5fae9a">♪</text></g>`},
+  dance:{h:[-50,-186,50,-186], legs:"dance", out:`<g font-family="Baloo 2" font-weight="800" font-size="32"><text x="40" y="60" fill="#e98aa0">♪</text><text x="200" y="64" fill="#a98fd0">♫</text></g><g fill="#ffd166"><circle cx="64" cy="200" r="4"/><circle cx="196" cy="204" r="4"/><circle cx="210" cy="170" r="3"/></g>`},
+  tv:{x:178, h:[-30,-80,30,-80], out:`<rect x="18" y="74" width="104" height="74" rx="10" fill="#4a4a55"/><rect x="26" y="82" width="88" height="58" rx="6" fill="#bfe8f5"/><path d="M34 128Q54 100 70 118T106 112V140H34Z" fill="#7fc99a"/><circle cx="96" cy="96" r="8" fill="#ffd166"/><path d="M54 148L46 172M86 148L94 172" stroke="#4a4a55" stroke-width="6" stroke-linecap="round"/><path d="M36 172H104" stroke="#4a4a55" stroke-width="6" stroke-linecap="round"/>`},
+  draw:{x:96, h:[-30,-80,40,-128], in:`<path d="M40 -128L56 -146" stroke="#b5835a" stroke-width="4" stroke-linecap="round"/><circle cx="57" cy="-147" r="3.5" fill="#e98aa0"/>`, out:`<path d="M162 220L186 70L210 220M186 70V230" stroke="#b5835a" stroke-width="6" stroke-linecap="round" fill="none"/><rect x="150" y="62" width="76" height="92" rx="4" fill="#fff" stroke="#e6d5c3" stroke-width="3"/><circle cx="174" cy="94" r="12" fill="#ffd166"/><path d="M156 146Q176 112 192 132T222 124V148H156Z" fill="#9fd3a8"/><path d="M196 92L204 80L212 92Z" fill="#e98aa0"/>`},
+  write:{h:[-20,-92,20,-92], in:`<path d="M18 -92L34 -108" stroke="#3c3c46" stroke-width="4" stroke-linecap="round"/>`, out:`<rect x="40" y="168" width="180" height="16" rx="4" fill="#c98b52"/><rect x="56" y="184" width="12" height="50" fill="#b5835a"/><rect x="192" y="184" width="12" height="50" fill="#b5835a"/><path d="M96 168L104 150H170L164 168Z" fill="#fff" stroke="#e6d5c3" stroke-width="2"/><g font-family="Noto Sans SC" font-weight="700" font-size="13" fill="#4a2f35"><text x="112" y="164">你好</text></g>`, cut:true},
+  ball:{x:112, h:[-40,-110,36,-96], legs:"kick", out:`<circle cx="196" cy="206" r="20" fill="#fff" stroke="#4a2f35" stroke-width="3"/><path d="M196 196L204 202L201 212H191L188 202Z" fill="#4a2f35"/><path d="M152 222Q172 214 176 206" stroke="#c9b3a8" stroke-width="3" fill="none" stroke-dasharray="4 5"/>`},
+  run:{x:140, h:[-42,-120,38,-96], legs:"run", out:`<g stroke="#c9b3a8" stroke-width="5" stroke-linecap="round"><path d="M30 110H80M20 140H74M36 170H84"/></g>`},
+  sleep:{sleep:true}
+};
+function figure(key, act){
+  const L = LOOK[key], P = POSE[act], s = L.s;
+  if(P.sleep){
+    return `<rect width="260" height="240" fill="#e9e4f6"/><circle cx="210" cy="44" r="18" fill="#fff6c4"/><circle cx="218" cy="38" r="16" fill="#e9e4f6"/><g fill="#fff">${[[40,40],[80,26],[150,30],[120,60]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5"/>`).join("")}</g>
+      <rect x="20" y="150" width="220" height="50" rx="10" fill="#c98b52"/><rect x="20" y="118" width="20" height="96" rx="6" fill="#b5835a"/><rect x="220" y="140" width="20" height="74" rx="6" fill="#b5835a"/>
+      <rect x="40" y="128" width="64" height="30" rx="14" fill="#fff"/>
+      <g transform="translate(76 120) scale(${.9*s+.1})">${head(L, true)}</g>
+      <path d="M92 146Q96 128 130 130H222V176H92Z" fill="${L.shirt}"/><path d="M100 150H222" stroke="#fff" stroke-width="4" opacity=".5"/>
+      <g font-family="Baloo 2" font-weight="800" fill="#7f6fb0"><text x="118" y="96" font-size="22">Z</text><text x="140" y="78" font-size="28">Z</text><text x="168" y="56" font-size="34">Z</text></g>`;
+  }
+  const cx = P.x || 130;
+  const [lx,ly,rx,ry] = P.h;
+  const sx = 22, sy = -134;
+  const arm = (x0,y0,x1,y1) => { const mx = (x0+x1)/2 + (x1>x0?6:-6), my = (y0+y1)/2 + 8; return `<path d="M${x0} ${y0}Q${mx} ${my} ${x1} ${y1}" stroke="${L.shirt}" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="7" fill="${L.skin}"/>`; };
+  const legs = {
+    stand:`<path d="M-10 -72V-6M10 -72V-6" stroke="${L.pants}" stroke-width="15" stroke-linecap="round"/><ellipse cx="-12" cy="-2" rx="12" ry="6" fill="#4a3a40"/><ellipse cx="12" cy="-2" rx="12" ry="6" fill="#4a3a40"/>`,
+    run:`<path d="M-6 -72L-26 -36L-12 -8M8 -72L28 -40L44 -46" stroke="${L.pants}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="-12" cy="-4" rx="12" ry="6" fill="#4a3a40"/><ellipse cx="48" cy="-48" rx="12" ry="6" fill="#4a3a40" transform="rotate(-30 48 -48)"/>`,
+    kick:`<path d="M-8 -72V-6M8 -72L40 -30" stroke="${L.pants}" stroke-width="15" stroke-linecap="round" fill="none"/><ellipse cx="-10" cy="-2" rx="12" ry="6" fill="#4a3a40"/><ellipse cx="46" cy="-28" rx="12" ry="6" fill="#4a3a40" transform="rotate(-20 46 -28)"/>`,
+    dance:`<path d="M-8 -72L-22 -6M8 -72L36 -36" stroke="${L.pants}" stroke-width="15" stroke-linecap="round" fill="none"/><ellipse cx="-24" cy="-2" rx="12" ry="6" fill="#4a3a40"/><ellipse cx="42" cy="-34" rx="12" ry="6" fill="#4a3a40" transform="rotate(-30 42 -34)"/>`
+  }[P.legs || "stand"];
+  const torso = L.dress ? `<path d="M-20 -140Q0 -146 20 -140L30 -60H-30Z" fill="${L.shirt}"/>` : `<rect x="-24" y="-142" width="48" height="76" rx="18" fill="${L.shirt}"/>`;
+  const fig = `${legs}${torso}${arm(-sx, sy, lx, ly)}${arm(sx, sy, rx, ry)}<g transform="translate(0 -166)">${head(L, false)}</g>${P.in || ""}`;
+  const ground = `<rect width="260" height="240" fill="#fff7ec"/><rect y="200" width="260" height="40" fill="#f0e2cf"/><circle cx="34" cy="34" r="10" fill="#ffe1ea"/><circle cx="226" cy="30" r="8" fill="#e2f1fa"/>`;
+  return ground + (P.cut ? "" : (P.out || "")) + `<g transform="translate(${cx} 228) scale(${s})">${fig}</g>` + (P.cut ? P.out : "");
+}
+
+/* ================= STATE ================= */
+let S = {who:Object.keys(WHO), act:["phone","book","eat","drink","sleep","sing","dance","tv"], q:"mix", t:3, n:10, teams:2};
+let P = {py:true, vi:true, snd:true};
+try{ const d = JSON.parse(localStorage.getItem("shanka")); if(d){ Object.assign(S, d.S||{}); Object.assign(P, d.P||{}); } }catch(e){}
+const save = () => { try{ localStorage.setItem("shanka", JSON.stringify({S,P})); }catch(e){} };
+const TEAMC = [["A","#5fae9a"],["B","#e98aa0"],["C","#7fb3d9"]];
+let deck = [], idx = 0, scores = [], seen = false, timerId = null, raf = null;
+
+/* ================= SOUND ================= */
+let ac;
+function tone(f,t,d,type,v){ if(!P.snd) return; try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume();
+  const o=ac.createOscillator(), g=ac.createGain(), t0=ac.currentTime+t; o.type=type; o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(v,t0+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+d+.02);}catch(e){} }
+const sFlip = () => { tone(600,0,.08,"triangle",.1); tone(900,.06,.1,"triangle",.08); };
+const sPoint = () => [659,880,1175].forEach((f,i) => tone(f,i*.08,.2,"triangle",.13));
+function speak(t){ if(!P.snd || !window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang="zh-CN"; u.rate=.85; speechSynthesis.speak(u);}catch(e){} }
+
+/* ================= GAME ================= */
+function build(){
+  const pairs = [];
+  S.who.forEach(w => S.act.forEach(a => pairs.push([w,a])));
+  shuffle(pairs);
+  const pick = [], usedW = {}, usedA = {};
+  // spread: prefer variety of people and actions
+  for(const p of pairs){ if(pick.length >= S.n) break; if((usedW[p[0]]||0) > S.n/S.who.length || (usedA[p[1]]||0) > S.n/S.act.length) continue; pick.push(p); usedW[p[0]] = (usedW[p[0]]||0)+1; usedA[p[1]] = (usedA[p[1]]||0)+1; }
+  for(const p of pairs){ if(pick.length >= S.n) break; if(!pick.includes(p)) pick.push(p); }
+  deck = pick.map(([w,a]) => ({w, a, qt: S.q==="mix" ? (Math.random()<.5?"who":"what") : S.q}));
+  idx = 0; scores = Array.from({length:S.teams}, () => 0);
+}
+function sentence(c){
+  const W = WHO[c.w], A = ACT[c.a];
+  const q = c.qt==="who"
+    ? {zh:`谁在${A[0]}？`, html:`<span class="who">谁</span>在<span class="act">${A[0]}</span>？`, py:`Shéi zài ${A[1]}?`, vi:`Ai đang ${A[2]}?`}
+    : {zh:`${W[0]}在做什么？`, html:`<span class="who">${W[0]}</span>在<span class="act">做什么</span>？`, py:`${W[1][0].toUpperCase()+W[1].slice(1)} zài zuò shénme?`, vi:`${W[2]} đang làm gì?`};
+  const a = {zh:`${W[0]}在${A[0]}。`, py:`${W[1][0].toUpperCase()+W[1].slice(1)} zài ${A[1]}.`, vi:`${W[2]} đang ${A[2]}.`};
+  return {q, a};
+}
+function drawCard(){
+  const c = deck[idx];
+  clearTimeout(timerId); cancelAnimationFrame(raf); $("tbar").style.width = "0";
+  $("flip").classList.remove("open"); seen = false;
+  $("no").textContent = `第 ${idx+1} 张`;
+  $("dots").innerHTML = deck.map((_,i) => `<i class="${i===idx?"on":i<idx?"done":""}"></i>`).join("");
+  setTimeout(() => { $("front").innerHTML = `<svg viewBox="0 0 260 240" role="img" aria-label="Hình thẻ">${figure(c.w, c.a)}</svg>`; }, 300);
+  $("q").innerHTML = `<b style="color:var(--soft);font-size:clamp(22px,3vw,30px)">Sẵn sàng chưa? 准备好了吗？</b>`;
+  $("ans").className = "ans"; $("ans").innerHTML = "";
+  $("bAgain").disabled = true; $("bAns").disabled = true;
+  $("bNext").textContent = idx === deck.length-1 ? "Xem kết quả →" : "Thẻ tiếp →";
+}
+function showQ(){
+  const {q} = sentence(deck[idx]);
+  $("q").innerHTML = `<b>${q.html}</b>${P.py?`<div class="p">${esc(q.py)}</div>`:""}${P.vi?`<div class="v">${esc(q.vi)}</div>`:""}`;
+  speak(q.zh);
+}
+function flash(){
+  $("flip").classList.add("open"); sFlip();
+  if(!seen){ seen = true; setTimeout(showQ, 450); }
+  $("bAgain").disabled = false; $("bAns").disabled = false;
+  clearTimeout(timerId); cancelAnimationFrame(raf);
+  if(S.t > 0){
+    const t0 = performance.now(), dur = S.t*1000;
+    const step = now => { const k = Math.min(1, (now-t0)/dur); $("tbar").style.width = (100 - k*100) + "%"; if(k<1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    timerId = setTimeout(() => { $("flip").classList.remove("open"); tone(420,0,.08,"triangle",.08); }, dur);
+  } else $("tbar").style.width = "100%";
+}
+function showAns(){
+  const {a} = sentence(deck[idx]);
+  clearTimeout(timerId); cancelAnimationFrame(raf);
+  $("flip").classList.add("open");
+  if(!seen){ seen = true; showQ(); }
+  $("ans").innerHTML = `<b>${esc(a.zh)}</b>${P.py?`<div class="p">${esc(a.py)}</div>`:""}${P.vi?`<div class="v">${esc(a.vi)}</div>`:""}`;
+  $("ans").classList.add("show");
+  setTimeout(() => speak(a.zh), 200);
+}
+function next(){
+  if(idx >= deck.length-1) return finish();
+  idx++; drawCard();
+}
+function drawTeams(){
+  $("teamBox").hidden = S.teams === 0;
+  $("teams").innerHTML = scores.map((s,i) => `<div class="team"><i style="background:${TEAMC[i][1]}"></i><b>Đội ${TEAMC[i][0]}</b><button class="m" data-t="${i}" data-d="-1" aria-label="Trừ 1 điểm đội ${TEAMC[i][0]}">−</button><span class="sc">${s}</span><button style="background:${TEAMC[i][1]}" data-t="${i}" data-d="1" aria-label="Cộng 1 điểm đội ${TEAMC[i][0]}">+1</button></div>`).join("");
+}
+function addPoint(i, d){ if(i >= scores.length) return; scores[i] = Math.max(0, scores[i]+d); if(d>0) sPoint(); drawTeams(); }
+function finish(){
+  if(S.teams){
+    const max = Math.max(...scores), win = scores.map((s,i) => s===max ? i : -1).filter(i => i>=0);
+    $("resT").textContent = win.length > 1 ? "平局！Hòa nhau!" : `Đội ${TEAMC[win[0]][0]} 赢了！`;
+    $("resTxt").textContent = `Đã chơi ${deck.length} thẻ`;
+    $("resList").innerHTML = scores.map((s,i) => ({s,i})).sort((a,b) => b.s-a.s).map(o => `<li style="color:${TEAMC[o.i][1]}">Đội ${TEAMC[o.i][0]}: ${o.s} điểm</li>`).join("");
+  } else { $("resT").textContent = "太棒了！"; $("resTxt").textContent = `Em đã nói xong ${deck.length} câu!`; $("resList").innerHTML = ""; }
+  $("resOv").classList.add("show"); sPoint(); petals();
+}
+function petals(){
+  const cols = ["#ffb7c9","#bfe3cf","#c9e6f5","#d9c8f0","#ffe08a"];
+  $("fx").innerHTML = Array.from({length:60}, (_,i) => `<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()-.5)*240}px;animation-delay:${Math.random()*.8}s"></i>`).join("");
+  setTimeout(() => $("fx").innerHTML = "", 4200);
+}
+
+/* ================= SETUP ================= */
+function drawSetup(){
+  $("cWho").innerHTML = Object.entries(WHO).map(([k,v]) => `<button class="chip" data-g="who" data-k="${k}" aria-pressed="${S.who.includes(k)}"><b>${v[0]}</b><small>${v[1]} · ${v[2]}</small></button>`).join("");
+  $("cAct").innerHTML = Object.entries(ACT).map(([k,v]) => `<button class="chip" data-g="act" data-k="${k}" aria-pressed="${S.act.includes(k)}"><b>${v[0]}</b><small>${v[1]} · ${v[2]}</small></button>`).join("");
+  const seg = (id, key, opts) => $(id).innerHTML = opts.map(([v,l]) => `<button data-s="${key}" data-v="${v}" aria-pressed="${S[key]===v}">${l}</button>`).join("");
+  seg("sQ","q",[["who","谁在…？ (Ai đang…?)"],["what","…在做什么？ (…đang làm gì?)"],["mix","Trộn cả hai"]]);
+  seg("sT","t",[[1,"1 giây"],[2,"2 giây"],[3,"3 giây"],[0,"Không giới hạn"]]);
+  seg("sN","n",[[6,"6 thẻ"],[10,"10 thẻ"],[16,"16 thẻ"],[24,"24 thẻ"]]);
+  seg("sTeam","teams",[[0,"Không chia đội"],[2,"2 đội"],[3,"3 đội"]]);
+  const total = S.who.length * S.act.length;
+  $("setCnt").textContent = total ? `${S.who.length} thành viên × ${S.act.length} hoạt động · chơi ${Math.min(S.n,total)} thẻ` : "Hãy chọn ít nhất 1 thành viên và 1 hoạt động";
+  $("setGo").disabled = !total;
+}
+$("setOv").addEventListener("click", e => {
+  const c = e.target.closest(".chip");
+  if(c){ const g = c.dataset.g, k = c.dataset.k; S[g] = S[g].includes(k) ? S[g].filter(x => x!==k) : [...S[g], k]; drawSetup(); return; }
+  const s = e.target.closest("[data-s]");
+  if(s){ const v = s.dataset.v; S[s.dataset.s] = isNaN(+v) ? v : +v; drawSetup(); }
+});
+$("setGo").addEventListener("click", () => { save(); $("setOv").classList.remove("show"); build(); drawTeams(); drawCard(); $("bFlip").focus(); });
+$("tSet").addEventListener("click", () => { drawSetup(); $("setOv").classList.add("show"); });
+$("resAgain").addEventListener("click", () => { $("resOv").classList.remove("show"); build(); drawTeams(); drawCard(); });
+$("resSet").addEventListener("click", () => { $("resOv").classList.remove("show"); drawSetup(); $("setOv").classList.add("show"); });
+
+/* ================= CONTROLS ================= */
+$("bFlip").addEventListener("click", flash);
+$("bAgain").addEventListener("click", flash);
+$("bAns").addEventListener("click", showAns);
+$("bNext").addEventListener("click", next);
+$("flip").addEventListener("click", flash);
+$("teams").addEventListener("click", e => { const b = e.target.closest("button"); if(b) addPoint(+b.dataset.t, +b.dataset.d); });
+document.addEventListener("keydown", e => {
+  if(document.querySelector(".ov.show") || /INPUT/.test(e.target.tagName)) return;
+  if(e.key===" "){ e.preventDefault(); flash(); }
+  else if(e.key==="a"||e.key==="A") showAns();
+  else if(e.key==="ArrowRight") next();
+  else if(e.key==="r"||e.key==="R") flash();
+  else if(/^[1-3]$/.test(e.key) && S.teams) addPoint(+e.key-1, 1);
+});
+const tg = (id,k) => { $(id).setAttribute("aria-pressed", P[k]); $(id).addEventListener("click", () => { P[k] = !P[k]; save(); $(id).setAttribute("aria-pressed", P[k]); if(seen) showQ(); if($("ans").classList.contains("show")) showAns(); }); };
+tg("tPy","py"); tg("tVi","vi"); tg("tSnd","snd");
+$("tFull").addEventListener("click", async () => { try{ if(document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }catch(e){} });
+
+build(); drawTeams(); drawCard(); drawSetup(); $("setOv").classList.add("show");
+}
+</script>
+</body>
+</html>

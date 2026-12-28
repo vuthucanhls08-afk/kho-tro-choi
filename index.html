@@ -118,7 +118,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;f
 {
   // Mỗi game mới: thêm 1 dòng (mới nhất để trên cùng)
   const GAMES = [
-    {id:"travel", zh:"我去旅行", vi:"Du lịch vòng quanh thế giới", type:"Văn hóa & từ vựng", how:"Chơi một mình hoặc thi đấu 2–4 đội: gieo xúc xắc bay vòng quanh 9 nước, gặp ô sự kiện, chơi mini game, gom dấu hộ chiếu và nhận giấy chứng nhận.", time:"15–20 phút", level:"HSK 1–3", edit:false, isNew:true, glyph:"游", color:"#7fb3d9", url:"games/wo-qu-lvxing.html"},
+    {id:"flash", zh:"中文闪卡抢答", vi:"Lật thẻ nhanh", type:"Nói cả câu", how:"Thẻ hình chỉ hiện vài giây rồi úp lại, học sinh trả lời cả câu: 谁在打电话？ → 妈妈在打电话。 Chủ đề gia đình và hoạt động, chia đội tính điểm.", time:"10 phút", level:"YCT 1–2", edit:true, isNew:true, glyph:"卡", color:"#5fb8c4", url:"games/shan-ka.html"},
+    {id:"travel", zh:"我去旅行", vi:"Du lịch vòng quanh thế giới", type:"Văn hóa & từ vựng", how:"Chơi một mình hoặc thi đấu 2–4 đội: gieo xúc xắc bay vòng quanh 9 nước, gặp ô sự kiện, chơi mini game, gom dấu hộ chiếu và nhận giấy chứng nhận.", time:"15–20 phút", level:"HSK 1–3", edit:false, glyph:"游", color:"#7fb3d9", url:"games/wo-qu-lvxing.html"},
     {id:"dian", zh:"幸运点名", vi:"Gọi tên ngẫu nhiên", type:"Công cụ lớp học", how:"Mỗi học sinh là một nhãn dán con vật dễ thương. Bấm nút để chọn 1–3 bạn may mắn, đánh dấu bạn vắng, không gọi lặp lại.", time:"1–2 phút", level:"Mọi cấp", edit:true, glyph:"名", color:"#e98aa0", url:"games/xing-yun-dian-ming.html"},
     {id:"ba", zh:"把字句情景游戏", vi:"Tình huống câu chữ 把", type:"Ngữ pháp", how:"Đọc câu rồi kéo đồ vật vào đúng chỗ, hoặc xem hành động rồi ghép câu. 4 bối cảnh: dọn phòng, phân loại, nấu canh, Tết Việt.", time:"15–20 phút", level:"HSK 2–3", edit:false, glyph:"把", color:"#e07a6f", url:"games/ba-zi-ju.html"},
     {id:"train", zh:"小火车", vi:"Đoàn tàu nhỏ", type:"Sắp xếp câu", how:"Xếp các từ lên toa theo đúng thứ tự, đúng là tàu kéo còi xuất phát. Chọn được kiểu tàu và màu tàu.", time:"10 phút", level:"Mọi cấp", edit:true, glyph:"车", color:"#8fbf9a", url:"games/xiao-huoche.html"},
@@ -154,7 +155,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;f
         <h2>${esc(g.zh)}</h2>
         <div class="vi">${esc(g.vi)}</div>
         <p>${esc(g.how)}</p>
-        <div class="meta"><span>${esc(g.type)}</span><span>${esc(g.time)}</span><span>${esc(g.level)}</span>${g.edit ? `<span class="y">${g.id==="dian"?"Nhập danh sách lớp":"Tự soạn câu được"}</span>` : ""}</div>
+        <div class="meta"><span>${esc(g.type)}</span><span>${esc(g.time)}</span><span>${esc(g.level)}</span>${g.edit ? `<span class="y">${g.id==="dian"?"Nhập danh sách lớp":g.id==="flash"?"Chọn từ đã học":"Tự soạn câu được"}</span>` : ""}</div>
         <a class="play" href="${esc(g.url)}">Chơi ngay →</a>
       </div>
     </article>`;
