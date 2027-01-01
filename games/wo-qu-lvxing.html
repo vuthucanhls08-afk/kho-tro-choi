@@ -71,7 +71,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pass{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stamp{aspect-ratio:1;border-radius:50%;border:2px dashed #e6d5c3;display:grid;place-items:center;text-align:center;font:700 13px/1.1 "Noto Sans SC";color:#d9c6b6;padding:4px}
 .stamp.got{border:3px solid var(--c);color:var(--c);transform:rotate(-8deg);background:#fff;animation:stampIn .5s}
-.stamp.got b{display:block;font-size:17px}
+.stamp.got b{display:block;font-size:15px}
+.stamp .flag{width:62%;display:block;margin:0 auto 2px;filter:grayscale(1);opacity:.35}
+.stamp.got .flag{filter:none;opacity:1}
+.stamp span{display:block}
+.ch .flag.big{width:64px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.15);flex:none}
+.cstamps span .flag{width:34px;display:block;margin:0 auto;filter:grayscale(1);opacity:.35}
+.cstamps span.on .flag{filter:none;opacity:1}
 @keyframes stampIn{0%{transform:scale(2) rotate(-20deg);opacity:0}}
 .wm{position:fixed;right:12px;bottom:10px;font:700 14px "Noto Sans SC";opacity:.5;pointer-events:none}
 .plane{transition:transform .45s cubic-bezier(.4,.1,.3,1)}
@@ -233,7 +239,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="cName">
   <div class="card" id="card">
     <button class="x" id="cClose" aria-label="Đóng">✕</button>
-    <div class="ch" id="cHead"><h2 id="cName"></h2><span class="py" id="cPy"></span><span class="vi" id="cVi"></span><span class="hello" id="cHello"></span></div>
+    <div class="ch" id="cHead"><span id="cFlag"></span><h2 id="cName"></h2><span class="py" id="cPy"></span><span class="vi" id="cVi"></span><span class="hello" id="cHello"></span></div>
     <div id="cBody"></div>
   </div>
 </div>
@@ -508,7 +514,7 @@ function drawPass(){
   $("teamList").innerHTML = teams.length > 1 ? teams.map((t,i) => `<li class="${i===turn?"now":""}"><i style="background:${t.col}"></i><b>${esc(t.name)}</b><span>${t.stamps.size}/${N}</span>${i===turn?`<em>Đến lượt</em>`:""}${t.skip?`<em class="sk">Mất lượt</em>`:""}</li>`).join("") : "";
   $("turnLbl").innerHTML = teams.length > 1 ? `Lượt của <b style="color:${me.col}">${esc(me.name)}</b>` : "Gieo xúc xắc để bay";
   $("passTitle").innerHTML = `Hộ chiếu ${teams.length>1?`của <span style="color:${me.col}">${esc(me.name)}</span>`:"của em"} <span style="color:var(--soft);font-size:15px">${me.stamps.size}/${N}</span>`;
-  $("pass").innerHTML = C.map(c => me.stamps.has(c.id) ? `<div class="stamp got" style="--c:${c.col}"><span><b>${c.zh}</b>✓</span></div>` : `<div class="stamp">${c.zh}</div>`).join("");
+  $("pass").innerHTML = C.map(c => me.stamps.has(c.id) ? `<div class="stamp got" style="--c:${c.col}"><span>${flagSvg(c.id,"p")}<b>${c.zh} ✓</b></span></div>` : `<div class="stamp"><span>${flagSvg(c.id,"p")}${c.zh}</span></div>`).join("");
 }
 function nextTurn(){
   if(teams.length > 1) turn = (turn + 1) % teams.length;
@@ -616,7 +622,7 @@ function showCert(final){
   $("certName").innerHTML = win.map(t => `<span style="color:${t.col}">${esc(t.name)}</span>`).join(" · ");
   $("certTxt").textContent = `đã thu thập ${max}/${N} dấu hộ chiếu trong hành trình vòng quanh thế giới`;
   $("certDate").textContent = `Ngày ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
-  $("certStamps").innerHTML = C.map(c => `<span style="--c:${c.col}" class="${win[0].stamps.has(c.id)?"on":""}">${c.zh}</span>`).join("");
+  $("certStamps").innerHTML = C.map(c => `<span style="--c:${c.col}" class="${win[0].stamps.has(c.id)?"on":""}"><span>${flagSvg(c.id,"c")}${c.zh}</span></span>`).join("");
   $("certRev").innerHTML = C.map(c => `<div style="--c:${c.col}"><b>${c.zh}</b> · ${c.land[0][0]} · ${c.food[0][0]}</div>`).join("");
   $("certRank").innerHTML = teams.length > 1 ? [...teams].sort((a,b) => b.stamps.size - a.stamps.size).map((t,i) => `<li><b>${i+1}.</b> <span style="color:${t.col}">${esc(t.name)}</span> – ${t.stamps.size} dấu</li>`).join("") : "";
   $("certOv").classList.add("show"); sOk(); petals(); speak("恭喜你们！环游世界小达人！");
@@ -628,7 +634,7 @@ function openCard(i){
   visited.add(i);
   cur = C[i]; tab = cur.id==="vn" ? "land" : "all";
   $("cHead").style.background = cur.soft;
-  $("cName").textContent = cur.zh; $("cName").style.color = cur.col;
+  $("cName").textContent = cur.zh; $("cName").style.color = cur.col; $("cFlag").innerHTML = flagSvg(cur.id,"big");
   $("cPy").textContent = P.py ? cur.py : ""; $("cVi").textContent = P.vi ? cur.vi : "";
   $("cHello").textContent = cur.hello;
   drawBody(); $("ov").classList.add("show"); $("cClose").focus();
@@ -656,21 +662,22 @@ function drawBody0(){
   const list = cur[tab] || [];
   const isVN = cur.id==="vn";
   const allHtml = `<div class="items">${[["land","景点","Cảnh đẹp"],["food","美食","Món ăn"],["cult","文化","Văn hóa"]].map(([k,z,v]) => `<div><span class="lab"><span>${z}</span>${v}</span>${k==="cult" ? cultHtml(cur.cult[0]) : itemHtml(cur[k][0])}</div>`).join("")}</div>`;
-  $("cBody").innerHTML = `<div class="tabs" role="tablist">${(isVN ? TABS : [["all","全部","Tìm hiểu"]]).concat(MINI[cur.id] ? [["mini","小游戏",MINI[cur.id].name]] : []).map(([k,z,v]) => `<button class="tab" role="tab" aria-selected="${k===tab}" data-tab="${k}"><span>${z}</span>${v}${cur[k] && cur[k].length>1?` (${cur[k].length})`:""}</button>`).join("")}<button class="tab" data-tab="quiz" style="margin-left:auto;background:${T().stamps.has(cur.id)?"#e3f2e8":"#ffe2a8"}">${T().stamps.has(cur.id)?"Đã có dấu ✓":"Nhận dấu hộ chiếu →"}</button></div>
-  ${tab==="quiz" ? quizHtml() : tab==="mini" ? miniHtml() : tab==="all" ? allHtml : `<div class="items">${list.map(it => tab==="cult" ? cultHtml(it) : itemHtml(it)).join("")}</div>`}
+  $("cBody").innerHTML = `<div class="tabs" role="tablist">${(isVN ? TABS : [["all","全部","Tìm hiểu"]]).concat(MINI[cur.id] ? [["mini","小游戏",MINI[cur.id].name]] : []).concat(MINI2[cur.id] ? [["mini2","小游戏",MINI2[cur.id].name]] : []).map(([k,z,v]) => `<button class="tab" role="tab" aria-selected="${k===tab}" data-tab="${k}"><span>${z}</span>${v}${cur[k] && cur[k].length>1?` (${cur[k].length})`:""}</button>`).join("")}<button class="tab" data-tab="quiz" style="margin-left:auto;background:${T().stamps.has(cur.id)?"#e3f2e8":"#ffe2a8"}">${T().stamps.has(cur.id)?"Đã có dấu ✓":"Nhận dấu hộ chiếu →"}</button></div>
+  ${tab==="quiz" ? quizHtml() : (tab==="mini"||tab==="mini2") ? miniHtml() : tab==="all" ? allHtml : `<div class="items">${list.map(it => tab==="cult" ? cultHtml(it) : itemHtml(it)).join("")}</div>`}
   <div class="cf">${footHtml()}</div>`;
   $("cBody").insertAdjacentHTML("afterbegin", stepsHtml());
 }
 function stepsHtml(){
-  const got = T().stamps.has(cur.id), learn = tab!=="quiz"&&tab!=="mini";
-  return `<div class="steps"><span class="${learn?"on":"ok"}">① Tìm hiểu</span>${MINI[cur.id]?`<span class="${tab==="mini"?"on":(tab==="quiz"||got)?"ok":""}">② Mini game</span>`:""}<span class="${got?"ok":tab==="quiz"?"on":""}">③ Lấy dấu ${got?"✓":""}</span></div>`;
+  const got = T().stamps.has(cur.id), isMini = tab==="mini"||tab==="mini2", learn = tab!=="quiz"&&!isMini;
+  return `<div class="steps"><span class="${learn?"on":"ok"}">① Tìm hiểu</span>${MINI[cur.id]?`<span class="${isMini?"on":(tab==="quiz"||got)?"ok":""}">② Mini game</span>`:""}<span class="${got?"ok":tab==="quiz"?"on":""}">③ Lấy dấu ${got?"✓":""}</span></div>`;
 }
 function footHtml(){
   const got = T().stamps.has(cur.id);
   if(got) return `<span style="color:#3f6b56;font-weight:800">Đã có dấu ${esc(cur.zh)} ✓</span><button class="b main" id="cDone">Tiếp tục hành trình →</button>`;
   if(tab==="quiz") return `<button class="skip" id="cDone">Bỏ qua, không lấy dấu</button><span></span>`;
-  const nextTab = (tab!=="mini" && MINI[cur.id]) ? "mini" : "quiz";
-  return `<button class="skip" id="cDone">Bỏ qua</button><button class="b main" data-tab="${nextTab}">${nextTab==="mini"?"Tiếp: chơi mini game →":"Tiếp: trả lời lấy dấu →"}</button>`;
+  const nextTab = (tab!=="mini" && tab!=="mini2" && MINI[cur.id]) ? "mini" : (tab==="mini" && MINI2[cur.id]) ? "mini2" : "quiz";
+  const lbl = nextTab==="mini" ? `Tiếp: ${MINI[cur.id].name} →` : nextTab==="mini2" ? `Tiếp: ${MINI2[cur.id].name} →` : "Tiếp: trả lời lấy dấu →";
+  return `<button class="skip" id="cDone">Bỏ qua</button><button class="b main" data-tab="${nextTab}">${lbl}</button>`;
 }
 /* quiz: which country is this landmark / food in? */
 let Q = null;
@@ -693,7 +700,7 @@ function quizHtml(){
 }
 $("card").addEventListener("click", e => {
   const t = e.target.closest("[data-tab]");
-  if(t){ tab = t.dataset.tab; if(tab==="quiz") makeQ(); if(tab==="mini") MG = null; drawBody(); if(tab==="mini"){ const p = miniPrompt(); if(p) speak(p[0]); } return; }
+  if(t){ tab = t.dataset.tab; if(tab==="quiz") makeQ(); if(tab==="mini"||tab==="mini2") MG = null; drawBody(); if(tab==="mini"||tab==="mini2"){ const p = miniPrompt(); if(p) speak(p[0]); } return; }
   const mg = e.target.closest("[data-mg]"); if(mg){ mgClick(mg); return; }
   const sp = e.target.closest("[data-say]"); if(sp){ speak(sp.dataset.say); return; }
   const o = e.target.closest(".opt");
@@ -716,13 +723,31 @@ function petals(){
   setTimeout(() => $("fx").innerHTML = "", 4200);
 }
 
+
+/* ================= FLAGS (viewBox 60×40, simplified) ================= */
+const STAR5 = (cx,cy,r,fill) => { let d=""; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*.382:r; d+=(i?"L":"M")+(cx+rr*Math.cos(a)).toFixed(2)+" "+(cy+rr*Math.sin(a)).toFixed(2); } return `<path d="${d}Z" fill="${fill}"/>`; };
+function trigram(cx,cy,rot,pat){ return `<g transform="translate(${cx} ${cy}) rotate(${rot})">${pat.map((b,i)=>{const y=(i-1)*2.6; return b?`<rect x="-4" y="${y-.9}" width="8" height="1.8"/>`:`<rect x="-4" y="${y-.9}" width="3.5" height="1.8"/><rect x=".5" y="${y-.9}" width="3.5" height="1.8"/>`;}).join("")}</g>`; }
+const FLAG = {
+  vn:() => `<rect width="60" height="40" fill="#DA251D"/>${STAR5(30,20.5,11,"#FFFF00")}`,
+  jp:() => `<rect width="60" height="40" fill="#fff"/><circle cx="30" cy="20" r="12" fill="#BC002D"/>`,
+  kr:() => `<rect width="60" height="40" fill="#fff"/><g transform="rotate(33.7 30 20)"><circle cx="30" cy="20" r="10" fill="#0047A0"/><path d="M20 20A10 10 0 0 1 40 20A5 5 0 0 1 30 20A5 5 0 0 0 20 20Z" fill="#CD2E3A"/></g><g fill="#000">${trigram(14,9,-56.3,[1,1,1])}${trigram(46,31,-56.3,[0,0,0])}${trigram(46,9,56.3,[0,1,0])}${trigram(14,31,56.3,[1,0,1])}</g>`,
+  ru:() => `<rect width="60" height="40" fill="#fff"/><rect y="13.33" width="60" height="13.34" fill="#0039A6"/><rect y="26.67" width="60" height="13.33" fill="#D52B1E"/>`,
+  de:() => `<rect width="60" height="13.34" fill="#000"/><rect y="13.33" width="60" height="13.34" fill="#DD0000"/><rect y="26.67" width="60" height="13.33" fill="#FFCE00"/>`,
+  fr:() => `<rect width="20" height="40" fill="#0055A4"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#EF4135"/>`,
+  uk:() => `<rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="2.6"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/>`,
+  es:() => `<rect width="60" height="40" fill="#AA151B"/><rect y="10" width="60" height="20" fill="#F1BF00"/>`,
+  ar:() => `<rect width="60" height="40" fill="#f6e2b8"/><circle cx="46" cy="11" r="5" fill="#f2b33d"/><path d="M0 30Q14 20 28 28T60 26V40H0Z" fill="#e2b872"/><path d="M0 36Q18 30 34 35T60 34V40H0Z" fill="#cf9d55"/><path d="M14 27q2-5 5-4q2-4 5-1q3 0 3 3v5h-1v-3h-6v3h-1v-3q-3 0-4-2z" fill="#8a5a2e"/>`
+};
+const flagSvg = (id, cls="") => `<svg class="flag ${cls}" viewBox="0 0 60 40" aria-hidden="true"><clipPath id="fc-${id}-${cls||"x"}"><rect width="60" height="40" rx="3"/></clipPath><g clip-path="url(#fc-${id}-${cls||"x"})">${FLAG[id]()}</g><rect x=".4" y=".4" width="59.2" height="39.2" rx="3" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".8"/></svg>`;
 /* ================= MINI GAMES ================= */
+const MINI2 = {vn:{id:"chung", name:"Gói bánh chưng"}};
 const MINI = {vn:{id:"pho", name:"Nấu phở"}, uk:{id:"clock", name:"Chỉnh đồng hồ Big Ben"}, ru:{id:"doll", name:"Búp bê Matryoshka"}};
 let MG = null;
 const NUMZH = ["","一","两","三","四","五","六","七","八","九","十","十一","十二"];
 const NUMPY = ["","yī","liǎng","sān","sì","wǔ","liù","qī","bā","jiǔ","shí","shíyī","shí'èr"];
 function startMini(){
-  const m = MINI[cur.id];
+  const m = tab==="mini2" ? MINI2[cur.id] : MINI[cur.id];
+  if(m.id==="chung") MG = {id:"chung", step:0, done:false};
   if(m.id==="clock") MG = {id:"clock", round:0, h:12, m:0, target:null};
   if(m.id==="doll") MG = {id:"doll", round:0, order:[], placed:[]};
   if(m.id==="pho") MG = {id:"pho", step:0, done:false};
@@ -738,6 +763,7 @@ function miniPrompt(){
   if(MG.id==="clock"){ const [h,m] = MG.target; return [`现在${NUMZH[h]}点${m?"半":""}。`, `Xiànzài ${NUMPY[h]} diǎn${m?" bàn":""}.`, `Bây giờ là ${h} giờ${m?" rưỡi":""}.`]; }
   if(MG.id==="doll") return MG.round===0 ? ["请从大到小排一排。","Qǐng cóng dà dào xiǎo pái yi pái.","Hãy xếp từ to đến nhỏ."] : ["请从小到大排一排。","Qǐng cóng xiǎo dào dà pái yi pái.","Hãy xếp từ nhỏ đến to."];
   if(MG.id==="pho"){ const s = PHO_STEPS[MG.step]; return s ? [s[0], s[1], s[2]] : null; }
+  if(MG.id==="chung"){ const s = CHUNG_STEPS[MG.step]; return s ? [s[0], s[1], s[2]] : null; }
 }
 function promptHtml(){
   const t = miniPrompt(); if(!t) return "";
@@ -774,6 +800,38 @@ function doll(sz, col){
   const s = .45 + sz*.13;
   return `<svg viewBox="0 0 100 140" style="width:${s*90}px;height:${s*126}px"><ellipse cx="50" cy="96" rx="40" ry="42" fill="${col}"/><circle cx="50" cy="44" r="30" fill="${col}"/><circle cx="50" cy="46" r="21" fill="#ffe9d6"/><path d="M29 38Q50 18 71 38Q60 30 50 32Q40 30 29 38Z" fill="#4a2f35"/><circle cx="42" cy="48" r="3" fill="#4a2f35"/><circle cx="58" cy="48" r="3" fill="#4a2f35"/><circle cx="36" cy="55" r="4" fill="#ff9bb3"/><circle cx="64" cy="55" r="4" fill="#ff9bb3"/><path d="M45 58Q50 62 55 58" stroke="#c0392b" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="102" rx="22" ry="22" fill="#fffaf0"/><g fill="${col}"><circle cx="50" cy="96" r="7"/><circle cx="42" cy="106" r="5"/><circle cx="58" cy="106" r="5"/></g><circle cx="50" cy="96" r="3" fill="#ffd166"/></svg>`;
 }
+/* --- banh chung --- */
+const CHUNG_STEPS = [["先铺粽叶。","Xiān pū zòngyè.","Đầu tiên trải lá dong.","la"],["再放糯米。","Zài fàng nuòmǐ.","Tiếp theo cho gạo nếp.","gao"],["然后放绿豆。","Ránhòu fàng lǜdòu.","Sau đó cho đậu xanh.","dau"],["再放猪肉。","Zài fàng zhūròu.","Tiếp theo cho thịt lợn.","thit"],["把粽子包好。","Bǎ zòngzi bāo hǎo.","Gói bánh lại cho vuông.","goi"],["用绳子绑好。","Yòng shéngzi bǎng hǎo.","Buộc lạt lại thật chặt.","lat"],["最后煮粽子。","Zuìhòu zhǔ zòngzi.","Cuối cùng luộc bánh.","luoc"]];
+const CHUNG_ING = {
+  la:["粽叶","zòngyè",`<path d="M50 90Q14 60 30 18Q50 10 70 18Q86 60 50 90Z" fill="#3f8f4a"/><path d="M50 88V16" stroke="#7fc08a" stroke-width="3"/><path d="M50 40L34 30M50 56L32 46M50 40L66 30M50 56L68 46" stroke="#7fc08a" stroke-width="1.6"/>`],
+  gao:["糯米","nuòmǐ",`<path d="M18 50H82Q80 84 50 84Q20 84 18 50Z" fill="#c98b52"/><ellipse cx="50" cy="50" rx="32" ry="11" fill="#fffdf5"/><g fill="#eee6d6">${Array.from({length:14},(_,i)=>`<ellipse cx="${26+(i%7)*8}" cy="${46+Math.floor(i/7)*6}" rx="2.4" ry="1.3"/>`).join("")}</g>`],
+  dau:["绿豆","lǜdòu",`<path d="M18 50H82Q80 84 50 84Q20 84 18 50Z" fill="#a6c8e0"/><ellipse cx="50" cy="50" rx="32" ry="11" fill="#f3d36a"/><g fill="#e6b93e">${Array.from({length:10},(_,i)=>`<circle cx="${28+(i%5)*11}" cy="${46+Math.floor(i/5)*6}" r="3"/>`).join("")}</g>`],
+  thit:["猪肉","zhūròu",`<rect x="20" y="34" width="60" height="34" rx="6" fill="#e9a3a0"/><rect x="20" y="34" width="60" height="9" rx="4" fill="#fbe6de"/><path d="M24 52H76M24 60H76" stroke="#fbe6de" stroke-width="3"/>`],
+  goi:["包","bāo",`<rect x="26" y="26" width="48" height="48" rx="4" fill="#3f8f4a"/><path d="M26 26L74 74M74 26L26 74" stroke="#2f7a3a" stroke-width="2"/><path d="M14 60Q22 40 30 52M86 60Q78 40 70 52" stroke="#f0c6a4" stroke-width="9" stroke-linecap="round" fill="none"/>`],
+  lat:["绳子","shéngzi",`<path d="M20 30Q50 10 80 30Q50 50 20 70Q50 90 80 70" stroke="#c9a35a" stroke-width="5" fill="none" stroke-linecap="round"/>`],
+  luoc:["煮","zhǔ",`<path d="M16 40H84V76Q84 86 74 86H26Q16 86 16 76Z" fill="#8a96a3"/><rect x="12" y="34" width="76" height="8" rx="4" fill="#6f7b88"/><path d="M34 26Q30 18 36 10M50 26Q46 18 52 10M66 26Q62 18 68 10" stroke="#c9d1d9" stroke-width="3" fill="none"/><path d="M30 90Q36 80 42 90Q48 80 54 90Q60 80 66 90" fill="#f08a3a"/>`],
+};
+function chungCake(){
+  const st = MG.step, has = k => CHUNG_STEPS.slice(0, st).some(s => s[3]===k);
+  const wrapped = has("goi");
+  let g = `<svg viewBox="0 0 220 150" style="width:min(360px,86vw)" aria-label="Bánh chưng">`;
+  if(has("luoc")){
+    g += `<path d="M40 56H180V124Q180 138 166 138H54Q40 138 40 124Z" fill="#8a96a3"/><ellipse cx="110" cy="56" rx="70" ry="10" fill="#5f8fb0"/><rect x="82" y="40" width="56" height="26" rx="3" fill="#3f8f4a"/><path d="M96 40V66M124 40V66M82 50H138" stroke="#c9a35a" stroke-width="3"/><rect x="34" y="50" width="152" height="8" rx="4" fill="#6f7b88"/>
+      <g stroke="#dfe5ea" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"><path d="M80 34Q72 22 82 10"/><path d="M110 32Q102 20 112 8"/><path d="M140 34Q132 22 142 10"/></g><path d="M50 146Q62 128 74 146Q86 128 98 146Q110 128 122 146Q134 128 146 146Q158 128 170 146" fill="#f08a3a"/></svg>`;
+    return g;
+  }
+  g += `<ellipse cx="110" cy="136" rx="86" ry="9" fill="#000" opacity=".1"/><rect x="26" y="40" width="168" height="94" rx="6" fill="#c98b52"/><rect x="26" y="40" width="168" height="8" rx="4" fill="#d9a06a"/>`;
+  if(!wrapped){
+    if(has("la")) g += `<g fill="#3f8f4a"><path d="M50 60L110 52L170 60L176 120L110 128L44 120Z"/></g><path d="M110 54V126M48 90H172" stroke="#2f7a3a" stroke-width="1.5"/>`;
+    if(has("gao")) g += `<rect x="72" y="66" width="76" height="50" rx="3" fill="#fffdf5" stroke="#eee6d6"/>`;
+    if(has("dau")) g += `<rect x="82" y="74" width="56" height="34" rx="3" fill="#f3d36a"/>`;
+    if(has("thit")) g += `<rect x="92" y="80" width="36" height="22" rx="3" fill="#e9a3a0"/><rect x="92" y="80" width="36" height="6" rx="2" fill="#fbe6de"/>`;
+  } else {
+    g += `<rect x="70" y="52" width="80" height="72" rx="4" fill="#3f8f4a"/><path d="M70 52L150 124M150 52L70 124" stroke="#2f7a3a" stroke-width="1.5" opacity=".6"/>`;
+    if(has("lat")) g += `<path d="M96 48V128M124 48V128M66 76H154M66 100H154" stroke="#c9a35a" stroke-width="4"/>`;
+  }
+  return g + `</svg>`;
+}
 /* --- pho --- */
 const PHO_STEPS = [["先放河粉。","Xiān fàng héfěn.","Đầu tiên cho bánh phở.","fen"],["再倒汤。","Zài dào tāng.","Tiếp theo đổ nước dùng.","tang"],["然后放牛肉。","Ránhòu fàng niúròu.","Sau đó cho thịt bò.","rou"],["再放香菜。","Zài fàng xiāngcài.","Tiếp theo cho rau thơm.","cai"],["最后放青柠。","Zuìhòu fàng qīngníng.","Cuối cùng cho chanh.","ning"]];
 const PHO_ING = {fen:["河粉","héfěn",`<g stroke="#fffaf0" stroke-width="4" fill="none"><path d="M14 40Q30 20 50 40T86 40"/><path d="M14 52Q30 32 50 52T86 52"/><path d="M14 64Q30 44 50 64T86 64"/></g><g stroke="#e8dccb" stroke-width="1" fill="none"><path d="M14 40Q30 20 50 40T86 40"/><path d="M14 64Q30 44 50 64T86 64"/></g>`],
@@ -784,6 +842,7 @@ const PHO_ING = {fen:["河粉","héfěn",`<g stroke="#fffaf0" stroke-width="4" f
   egg:["鸡蛋","jīdàn",`<ellipse cx="50" cy="54" rx="24" ry="30" fill="#fff4dc" stroke="#e8c48a" stroke-width="3"/>`],
   rice:["米饭","mǐfàn",`<path d="M18 50H82Q80 84 50 84Q20 84 18 50Z" fill="#fff" stroke="#d6dde4" stroke-width="3"/><ellipse cx="50" cy="48" rx="30" ry="12" fill="#fffdf5"/><g fill="#efe9dc">${Array.from({length:10},(_,i)=>`<ellipse cx="${28+i*5}" cy="${44+(i%3)*3}" rx="2" ry="1.2"/>`).join("")}</g>`],
   bread:["面包","miànbāo",`<path d="M14 60Q16 34 50 34Q84 34 86 60Z" fill="#e8a95c"/><rect x="14" y="58" width="72" height="20" rx="4" fill="#f3c27a"/>`]};
+CHUNG_ING.egg = PHO_ING.egg; CHUNG_ING.bread = PHO_ING.bread;
 function phoBowl(){
   const has = k => PHO_STEPS.slice(0, MG.step).some(s => s[3]===k);
   return `<svg viewBox="0 0 220 140" style="width:min(360px,86vw)" aria-label="Bát phở">
@@ -817,6 +876,12 @@ function miniHtml(){
       <div class="ings">${MG.ord.map(k => `<button class="ing" data-mg="ing" data-k="${k}"><svg viewBox="0 0 100 100">${PHO_ING[k][2]}</svg><b>${PHO_ING[k][0]}</b>${P.py?`<small>${PHO_ING[k][1]}</small>`:""}</button>`).join("")}</div>
       <div class="mgbar"><span>Bước ${Math.min(MG.step+1,5)}/5</span></div>`;
   }
+  if(MG.id==="chung"){
+    if(!MG.ord) MG.ord = Object.keys(CHUNG_ING).sort(() => Math.random()-.5);
+    h += `<div class="mgstage">${chungCake()}</div>
+      <div class="ings">${MG.ord.map(k => `<button class="ing" data-mg="chung" data-k="${k}"><svg viewBox="0 0 100 100">${CHUNG_ING[k][2]}</svg><b>${CHUNG_ING[k][0]}</b>${P.py?`<small>${CHUNG_ING[k][1]}</small>`:""}</button>`).join("")}</div>
+      <div class="mgbar"><span>Bước ${Math.min(MG.step+1,CHUNG_STEPS.length)}/${CHUNG_STEPS.length}</span></div>`;
+  }
   return h + `<div class="res" id="mgres"></div></div>`;
 }
 function mgWin(msg){ sOk(); petals(); setTimeout(() => { const r = $("mgres"); if(r){ r.textContent = msg; r.style.color = "#3f6b56"; } }, 30); }
@@ -839,6 +904,14 @@ function mgClick(t){
         if(MG.round===0){ setTimeout(() => { MG.round = 1; nextMini(); }, 1600); mgWin("对了！Giờ thử xếp ngược lại nhé."); }
         else mgWin("🎉 你真棒！Em đã xếp đúng cả hai lượt!");
       }
+    } else { sNo(); t.classList.remove("no"); void t.offsetWidth; t.classList.add("no"); }
+  }
+  if(a==="chung"){
+    const s = CHUNG_STEPS[MG.step]; if(!s) return;
+    if(t.dataset.k === s[3]){
+      MG.step++; tone(620+MG.step*40,0,.12,"triangle",.14); drawBody();
+      if(MG.step >= CHUNG_STEPS.length){ $("cBody").querySelector(".mg").insertAdjacentHTML("afterbegin", `<div class="mgq"><b>粽子做好了！春节快乐！</b>${P.py?`<div class="p">Zòngzi zuò hǎo le! Chūnjié kuàilè!</div>`:""}${P.vi?`<div class="v">Bánh chưng xong rồi! Chúc mừng năm mới!</div>`:""}</div>`); speak("粽子做好了！春节快乐！"); mgWin("🎉 Em gói bánh chưng khéo quá!"); }
+      else speak(CHUNG_STEPS[MG.step][0]);
     } else { sNo(); t.classList.remove("no"); void t.offsetWidth; t.classList.add("no"); }
   }
   if(a==="ing"){
