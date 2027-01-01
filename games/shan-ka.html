@@ -77,7 +77,7 @@ button{cursor:pointer}
 .dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .dots i{width:20px;height:10px;border-radius:99px;background:#eadfd5}
 .dots i.on{background:#f2a65a}.dots i.done{background:#b9dcc6}
-.cw{--w:max(250px,min(460px,86vw,calc((100svh - 420px) * 10 / 9)));width:var(--w)}
+.cw{--w:max(250px,min(460px,86vw,calc((100svh - 500px) * 10 / 9)));width:var(--w)}
 .flip{width:100%;aspect-ratio:10/9;perspective:1300px;cursor:pointer}
 .flip.deal{animation:deal .5s cubic-bezier(.2,.8,.3,1)}
 @keyframes deal{from{transform:translate(90px,-20px) rotate(12deg);opacity:0}}
@@ -119,6 +119,20 @@ button{cursor:pointer}
 @keyframes burst{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.2);opacity:0}}
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .acts .b{min-height:52px;font-size:17px}
+.b.big{min-height:60px!important;min-width:240px;font-size:21px!important}
+.judge{text-align:center;animation:pop .35s}
+.judge p{margin:0 0 8px;font-weight:800;font-size:18px}
+#jBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.jb{min-height:58px;padding:0 20px;border-radius:18px;border:0;color:#fff;font:800 18px "Baloo 2";box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.jb small{display:block;font-size:12px;opacity:.9;line-height:1}
+.jb.none{background:#eadfd5;color:var(--ink)}
+.steph{margin:0;color:var(--soft);font-weight:700;font-size:14px;text-align:center}
+.rb{background:#fde7c8;color:#9a5a14;border-radius:99px;padding:2px 12px;font-weight:800}
+.rev{text-align:left;max-width:560px;margin:10px auto;background:#fff6ea;border-radius:18px;padding:10px 14px}
+.rev h3{margin:0 0 6px;font:800 17px "Baloo 2";color:#b0566a}
+.rev li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-weight:700}
+.rev li b{font:800 19px "Noto Sans SC"}.rev li small{display:block;color:var(--soft)}
+.rev button{border:0;background:#e3f2e8;border-radius:99px;min-height:40px;padding:0 12px;font-weight:800;flex:none}
 .side{display:flex;flex-direction:column;gap:14px}
 .box{background:var(--card);border-radius:24px;padding:14px;box-shadow:0 6px 18px rgba(74,47,53,.08)}
 .box h2{margin:0 0 8px;font:800 18px "Baloo 2"}
@@ -153,7 +167,7 @@ button{cursor:pointer}
 
 <main class="wrap">
   <section class="stage" aria-live="polite">
-    <div class="prog"><span class="no" id="no">第 1 张</span><span class="gbadge" id="gb" hidden>Thẻ vàng ×2 điểm</span><div class="dots" id="dots"></div></div>
+    <div class="prog"><span class="no" id="no">第 1 张</span><span class="gbadge" id="gb" hidden>Thẻ vàng ×2 điểm</span><span class="rb" id="rbadge" hidden>Ôn lại</span><span class="no" id="cnt" style="background:#e3f2e8;color:#3f6b56"></span><div class="dots" id="dots"></div></div>
     <div class="cw">
       <div class="flip" id="flip"><div class="fin">
         <div class="face back"><i style="left:16%;top:18%">✦</i><i style="right:16%;top:24%">✦</i><i style="left:22%;bottom:18%">✦</i><i style="right:20%;bottom:16%">✦</i><b>?</b><div class="cd" id="cd"></div></div>
@@ -164,15 +178,15 @@ button{cursor:pointer}
     <div class="q" id="q"></div>
     <div class="ans" id="ans"></div>
     <div class="acts">
-      <button class="b teal" id="bFlip">✦ Lật thẻ</button>
-      <button class="b" id="bAgain">Xem lại</button>
-      <button class="b" id="bAns">Đáp án</button>
-      <button class="b main" id="bNext">Thẻ tiếp →</button>
+      <button class="b main big" id="bMain">✦ Lật thẻ</button>
+      <button class="b" id="bAgain" disabled>↺ Xem lại hình</button>
     </div>
+    <div class="judge" id="judge" hidden><p>Ai nói đúng cả câu?</p><div id="jBtns"></div></div>
+    <p class="steph" id="steph"></p>
   </section>
   <aside class="side">
     <div class="box" id="teamBox"><h2>Điểm các đội</h2><div id="teams"></div></div>
-    <div class="box"><h2>Phím tắt</h2><p class="keys"><kbd>Space</kbd> lật thẻ · <kbd>A</kbd> đáp án · <kbd>→</kbd> thẻ tiếp · <kbd>R</kbd> xem lại · phím số <kbd>1</kbd>–<kbd>3</kbd> cộng điểm đội</p></div>
+    <div class="box"><h2>Phím tắt</h2><p class="keys"><kbd>Space</kbd> làm bước tiếp theo · <kbd>1</kbd>–<kbd>3</kbd> đội đúng · <kbd>0</kbd> chưa ai đúng · <kbd>R</kbd> xem lại hình · <kbd>→</kbd> bỏ qua thẻ. Nút +/− ở trên để chỉnh điểm tay.</p></div>
   </aside>
 </main>
 
@@ -267,8 +281,8 @@ button{cursor:pointer}
 <input type="file" id="fPhoto" accept="image/*" hidden>
 <input type="file" id="fJson" accept=".json,application/json" hidden>
 <div class="ov" id="resOv" role="dialog" aria-modal="true" aria-labelledby="resT">
-  <div class="panel res"><h2 id="resT">太棒了！</h2><p id="resTxt" style="font-weight:700"></p><ol id="resList"></ol>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="b" id="resAgain">Chơi lại bộ thẻ này</button><button class="b main" id="resSet">Soạn / chọn bộ thẻ mới</button></div></div>
+  <div class="panel res"><h2 id="resT">太棒了！</h2><p id="resTxt" style="font-weight:700"></p><ol id="resList"></ol><div id="resRev"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="b teal" id="resMiss" hidden>Ôn lại các câu chưa đúng</button><button class="b" id="resAgain">Chơi ván mới cùng bộ thẻ</button><button class="b main" id="resSet">Soạn / chọn bộ thẻ mới</button></div></div>
 </div>
 <div class="fx" id="fx"></div>
 <div class="toast" id="toast" hidden></div>
@@ -579,7 +593,7 @@ function speak(t){if(!PR.snd||!window.speechSynthesis||!t)return;try{speechSynth
 
 /* ===================== GAME ===================== */
 const TEAMC=[["A","#5fae9a"],["B","#e98aa0"],["C","#7fb3d9"]];
-let deck=[],idx=0,scores=[],seen=false,timerId=null,raf=null,cdT=null,busy=false;
+let deck=[],idx=0,scores=[],phase="ready",misses=[],okCount=0,seen=false,timerId=null,raf=null,cdT=null,busy=false;
 function pools(){
  const W=D.who.filter(w=>w.on&&w.zh.trim()), A=D.act.filter(a=>a.on&&a.zh.trim());
  const C=D.custom.filter(c=>(c.a||"").trim()||(c.q||"").trim());
@@ -628,8 +642,8 @@ function drawCard(){
  setTimeout(()=>{$("front").innerHTML=cardArt(c);},320);
  $("q").className="q";$("q").innerHTML=`<b style="color:var(--soft);font-size:clamp(22px,3vw,30px)">${c.gold?"✨ Thẻ vàng! 准备好了吗？":"准备好了吗？ Sẵn sàng chưa?"}</b>`;
  $("ans").className="ans";$("ans").innerHTML="";
- $("bAgain").disabled=true;$("bAns").disabled=true;
- $("bNext").textContent=idx===deck.length-1?"Xem kết quả →":"Thẻ tiếp →";
+ $("bAgain").disabled=true; setPhase("ready");
+ $("rbadge").hidden=!c.retry; $("cnt").textContent=`${idx+1} / ${deck.length}`;
  if(c.gold) setTimeout(sGold,200);
 }
 function showQ(){
@@ -641,7 +655,7 @@ function showQ(){
 function openCard(){
  const fl=$("flip"); fl.classList.add("open","shine"); setTimeout(()=>fl.classList.remove("shine"),1400); sFlip();
  if(!seen){seen=true;setTimeout(showQ,500);}
- $("bAgain").disabled=false;$("bAns").disabled=false;
+ $("bAgain").disabled=false; if(phase==="ready") setPhase("shown");
  clearTimeout(timerId);cancelAnimationFrame(raf);
  if(S.t>0){
   const t0=performance.now(),dur=S.t*1000;
@@ -663,15 +677,39 @@ function showAns(){
  if(busy) stopTimers();
  const {a}=sentence(deck[idx]);
  clearTimeout(timerId);cancelAnimationFrame(raf);
- $("flip").classList.add("open");$("bAgain").disabled=false;$("bAns").disabled=false;
+ $("flip").classList.add("open");$("bAgain").disabled=false;$("tbar").style.width="0";
  if(!seen){seen=true;showQ();}
  $("ans").innerHTML=`<b>${esc(a.zh)}</b>${PR.py&&a.py?`<div class="p">${esc(a.py)}</div>`:""}${PR.vi&&a.vi?`<div class="v">${esc(a.vi)}</div>`:""}`+
   Array.from({length:10},(_,i)=>{const r=90+Math.random()*60,t=i/10*6.28;return `<span class="star" style="--x:${(Math.cos(t)*r).toFixed(0)}px;--y:${(Math.sin(t)*r*.6).toFixed(0)}px">${["⭐","✨","🌸"][i%3]}</span>`;}).join("");
  $("ans").className="ans";void $("ans").offsetWidth;$("ans").classList.add("show");
  tone(988,0,.15,"triangle",.1);tone(1318,.1,.2,"triangle",.09);
  setTimeout(()=>speak(a.zh),250);
+ setPhase("answered");
 }
 function next(){if(!deck.length)return;if(idx>=deck.length-1)return finish();idx++;drawCard();}
+function setPhase(p){
+ phase=p; const m=$("bMain");
+ $("judge").hidden=p!=="answered"; m.hidden=p==="answered";
+ if(p==="ready"){m.textContent="✦ Lật thẻ";$("steph").textContent="Bước 1/3 · Bấm lật thẻ (phím Space) – cả lớp nhìn thật nhanh!";}
+ if(p==="shown"){m.textContent="Xem đáp án";$("steph").textContent="Bước 2/3 · Học sinh giơ tay nói cả câu, rồi bấm xem đáp án (Space).";}
+ if(p==="answered"){
+  const g=deck[idx]&&deck[idx].gold?2:1;
+  $("jBtns").innerHTML=(S.teams?scores.map((_,i)=>`<button class="jb" data-j="${i}" style="background:${TEAMC[i][1]}">Đội ${TEAMC[i][0]} đúng<small>+${g} điểm · phím ${i+1}</small></button>`).join(""):`<button class="jb" data-j="ok" style="background:#5fae9a">Nói đúng rồi ✓<small>phím 1</small></button>`)+`<button class="jb none" data-j="no">Chưa ai đúng<small>thẻ quay lại cuối để ôn · phím 0</small></button>`;
+  $("steph").textContent=idx===deck.length-1?"Bước 3/3 · Chấm xong là xem kết quả.":"Bước 3/3 · Chấm xong game tự sang thẻ tiếp.";
+ }
+}
+function judge(j){
+ if(phase!=="answered") return;
+ const c=deck[idx];
+ if(j==="no"){
+  const key=c.kind==="custom"?c.c:c.w.id+"|"+c.a.id;
+  if(!misses.some(m=>m.key===key)) misses.push({key,card:c});
+  if(!c.retry) deck.push({...c,retry:true,gold:false});
+  tone(330,0,.18,"sine",.1);
+ } else { okCount++; if(j!=="ok") addPoint(+j,1); else sPoint(); }
+ setTimeout(next, j==="no"?350:650);
+ phase="judged";
+}
 function drawTeams(){
  $("teamBox").hidden=S.teams===0;
  const max=Math.max(0,...scores);
@@ -691,6 +729,9 @@ function finish(){
   $("resTxt").textContent=`Đã chơi ${deck.length} thẻ`;
   $("resList").innerHTML=scores.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s).map(o=>`<li style="color:${TEAMC[o.i][1]}">Đội ${TEAMC[o.i][0]}: ${o.s} điểm</li>`).join("");
  } else {$("resT").textContent="太棒了！";$("resTxt").textContent=`Em đã nói xong ${deck.length} câu!`;$("resList").innerHTML="";}
+ $("resTxt").textContent+=` · Nói đúng ${okCount} lượt`;
+ $("resRev").innerHTML=misses.length?`<div class="rev"><h3>Câu cần ôn lại (${misses.length})</h3><ul style="list-style:none;margin:0;padding:0">${misses.map((m,i)=>{const a=sentence(m.card).a;return `<li><span><b>${esc(a.zh)}</b><small>${esc(a.py||"")} · ${esc(a.vi||"")}</small></span><button data-say="${esc(a.zh)}">🔊 Nghe</button></li>`;}).join("")}</ul></div>`:`<p style="font-weight:800;color:#3f6b56">Cả lớp nói đúng hết! 👏</p>`;
+ $("resMiss").hidden=!misses.length;
  $("resOv").classList.add("show");sPoint();petals();
 }
 function petals(){const cols=["#ffb7c9","#bfe3cf","#c9e6f5","#d9c8f0","#ffe08a"];$("fx").innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()-.5)*240}px;animation-delay:${Math.random()*.8}s"></i>`).join("");setTimeout(()=>$("fx").innerHTML="",4200);}
@@ -783,31 +824,36 @@ $("cExp").addEventListener("click",async()=>{const txt=JSON.stringify({app:"shan
 $("cImp").addEventListener("click",()=>{$("fJson").value="";$("fJson").click();});
 $("fJson").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=="shanka")throw 0;if(Array.isArray(d.who))D.who=d.who;if(Array.isArray(d.act))D.act=d.act;if(Array.isArray(d.custom))D.custom=d.custom;saveNow();drawEditor();updCount();toast("Đã mở bộ thẻ");}catch(err){toast("File không đúng định dạng bộ thẻ");}};r.readAsText(f);});
 
-$("setGo").addEventListener("click",()=>{saveNow();build();if(!deck.length){toast("Chưa có thẻ nào");return;}$("setOv").classList.remove("show");drawTeams();drawCard();$("bFlip").focus();});
+$("setGo").addEventListener("click",()=>{saveNow();build();if(!deck.length){toast("Chưa có thẻ nào");return;}$("setOv").classList.remove("show");misses=[];okCount=0;drawTeams();drawCard();$("bMain").focus();});
 $("tSet").addEventListener("click",()=>openSetup());
-$("resAgain").addEventListener("click",()=>{$("resOv").classList.remove("show");build();drawTeams();drawCard();});
+$("resAgain").addEventListener("click",()=>{$("resOv").classList.remove("show");startGame();});
+$("resMiss").addEventListener("click",()=>{$("resOv").classList.remove("show");deck=shuffle(misses.map(m=>({...m.card,retry:false,gold:false})));idx=0;misses=[];okCount=0;scores=scores.map(()=>0);drawTeams();drawCard();});
+$("resRev").addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b)speak(b.dataset.say);});
+function startGame(){build();misses=[];okCount=0;if(!deck.length){openSetup();return;}drawTeams();drawCard();}
 $("resSet").addEventListener("click",()=>{$("resOv").classList.remove("show");openSetup();});
 
 /* ===================== CONTROLS ===================== */
-$("bFlip").addEventListener("click",flash);
-$("bAgain").addEventListener("click",()=>{if(seen)openCard();else flash();});
-$("bAns").addEventListener("click",showAns);
-$("bNext").addEventListener("click",next);
-$("flip").addEventListener("click",()=>{if(seen&&!$("flip").classList.contains("open"))openCard();else if(!seen)flash();});
+function mainAct(){if(phase==="ready")flash();else if(phase==="shown")showAns();}
+$("bMain").addEventListener("click",mainAct);
+$("bAgain").addEventListener("click",()=>{if(seen)openCard();});
+$("judge").addEventListener("click",e=>{const b=e.target.closest("[data-j]");if(b)judge(b.dataset.j);});
+$("flip").addEventListener("click",()=>{if(phase==="ready")flash();else if(seen&&!$("flip").classList.contains("open"))openCard();});
 $("teams").addEventListener("click",e=>{const b=e.target.closest("button");if(b)addPoint(+b.dataset.t,+b.dataset.d);});
 document.addEventListener("keydown",e=>{
  if(document.querySelector(".ov.show")||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
- if(e.key===" "){e.preventDefault();flash();}
- else if(e.key==="a"||e.key==="A")showAns();
+ if(e.key===" "||e.key==="Enter"){if(e.target.tagName==="BUTTON"&&e.key==="Enter")return;e.preventDefault();mainAct();}
+ else if(e.key==="a"||e.key==="A"){if(phase!=="answered"&&phase!=="judged")showAns();}
  else if(e.key==="ArrowRight")next();
  else if(e.key==="r"||e.key==="R"){if(seen)openCard();}
- else if(/^[1-3]$/.test(e.key)&&S.teams)addPoint(+e.key-1,1);
+ else if(phase==="answered"&&e.key==="0")judge("no");
+ else if(phase==="answered"&&/^[1-3]$/.test(e.key)){if(S.teams&&+e.key<=S.teams)judge(String(+e.key-1));else if(!S.teams&&e.key==="1")judge("ok");}
 });
 const tg=(id,k)=>{$(id).setAttribute("aria-pressed",PR[k]);$(id).addEventListener("click",()=>{PR[k]=!PR[k];save();$(id).setAttribute("aria-pressed",PR[k]);if(seen)showQ();if($("ans").classList.contains("show"))showAns();});};
 tg("tPy","py");tg("tVi","vi");tg("tSnd","snd");
 $("tFull").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){}});
 
-build();drawTeams();if(deck.length)drawCard();openSetup();
+let hadSaved=false;try{hadSaved=!!localStorage.getItem("shanka2");}catch(e){}
+build();drawTeams();if(deck.length&&hadSaved)drawCard();else openSetup();
 }
 </script>
 </body>

@@ -123,7 +123,8 @@ button{font:inherit;color:inherit;cursor:pointer}
       <h2 id="turnLbl">Gieo xúc xắc để bay</h2>
       <div class="dice" id="dice" aria-live="polite"></div>
       <button class="go" id="goBtn">掷骰子 · Gieo!</button>
-      <p class="small">Hoặc bấm thẳng vào một nước trên bản đồ.</p>
+      <p class="small" id="goHint">Phím Space cũng gieo được. Chơi một mình thì bấm thẳng vào nước trên bản đồ cũng được.</p>
+      <ol class="how"><li>Gieo xúc xắc, máy bay tự bay</li><li>Tìm hiểu đất nước &amp; chơi mini game</li><li>Trả lời đúng để đóng dấu hộ chiếu</li></ol>
     </div>
     <div class="box" id="teamBox">
       <ol class="tl" id="teamList"></ol>
@@ -171,6 +172,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .opt{min-height:68px;border-radius:18px;border:3px solid var(--line);background:#fff;font:800 22px/1.2 "Noto Sans SC";display:flex;flex-direction:column;align-items:center;justify-content:center}
 .opt small{font:700 13px "Baloo 2";color:#5e8a73}
 .opt.ok{border-color:#7fb98f;background:#e3f2e8}
+.how{text-align:left;margin:10px 0 0;padding-left:20px;font-size:14px;font-weight:700;color:var(--soft)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:12px 22px 0}
+.steps span{flex:1 1 120px;border-radius:12px;padding:4px 10px;background:#f6efe6;font-weight:800;font-size:14px;color:var(--soft);text-align:center}
+.steps span.on{background:#fde3ea;color:#b0566a}.steps span.ok{background:#e3f2e8;color:#3f6b56}
+.skip{border:0;background:none;color:var(--soft);font-weight:700;text-decoration:underline;min-height:44px;padding:0 10px}
+.memc{width:min(620px,100%)}
+.memc .opts{margin-top:12px}
+.rvw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;text-align:left;font:600 12px "Noto Sans SC";color:#6a5058;margin:8px 0}
+.rvw b{color:var(--c)}
+@media(max-width:560px){.rvw{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .opt.no{border-color:#e07a8a;background:#fbe9ec;animation:sh .4s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .res{margin-top:12px;font:800 22px "Baloo 2";min-height:1.4em}
@@ -238,6 +249,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="ov" id="evOv" role="dialog" aria-modal="true" aria-labelledby="evZh">
   <div class="evc"><div class="evi" id="evIcon"></div><h2 id="evZh"></h2><div class="evp" id="evPy"></div><p id="evVi"></p><button class="b main" id="evOk">OK!</button></div>
 </div>
+<div class="ov" id="memOv" role="dialog" aria-modal="true" aria-labelledby="memT">
+  <div class="evc memc"><div style="font-size:44px">🧠</div><h2 id="memT">记忆挑战！<small style="display:block;font:700 16px 'Baloo 2';color:var(--soft)">Thử thách trí nhớ – nhớ lại nước đã đến</small></h2>
+  <div id="memArt"></div><h3 id="memQ" style="font:800 24px 'Noto Sans SC';margin:8px 0 0"></h3><div id="memPy" style="color:#5e8a73;font-weight:700"></div><div id="memVi" style="color:var(--soft);font-weight:700"></div>
+  <div class="opts" id="memOpts"></div><div class="res" id="memRes"></div><button class="b main" id="memOk" hidden>Tiếp tục</button></div>
+</div>
 <div class="ov" id="certOv" role="dialog" aria-modal="true" aria-labelledby="certT">
   <div class="cert">
     <div class="certin">
@@ -249,6 +265,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <div class="cname" id="certName"></div>
       <p id="certTxt"></p>
       <div class="cstamps" id="certStamps"></div>
+      <div class="rvw" id="certRev"></div>
       <ol class="crank" id="certRank"></ol>
       <div class="cfoot"><span id="certDate"></span><span class="sig">淑英所属</span></div>
     </div>
@@ -526,6 +543,7 @@ function land(){
     {zh:"坐火车！", py:"Zuò huǒchē!", vi:"Đi tàu hỏa! Bấm chọn nước muốn đến trên bản đồ.", icon:"train", go:() => { pickMode = true; drawMap(); $("turnLbl").innerHTML = `<b style="color:${me.col}">Bấm vào nước muốn đến</b>`; }},
     {zh:"迷路了！", py:"Mílù le!", vi:"Lạc đường rồi! Lùi về nước trước đó.", icon:"lost", go:() => { me.node = (me.node-1+NN)%NN; movePlanes(); sHop(); setTimeout(land, 520); }}
   ];
+  if(visited.size && Math.random() < .5){ memChallenge(); return; }
   const ev = EV[Math.floor(Math.random()*EV.length)];
   showEvent(ev, ev.go);
 }
@@ -534,6 +552,7 @@ function flyTo(i){
   const me = T();
   if(pickMode){ pickMode = false; me.node = i*2; drawMap(); sHop(); setTimeout(() => { sLand(); openCard(i); }, 500); return; }
   if(me.node === i*2){ openCard(i); return; }
+  if(teams.length > 1){ const h=$("goHint"); h.textContent="Chia đội thì phải gieo xúc xắc nhé!"; h.style.color="#b5596a"; $("goBtn").focus(); return; }
   moving = true; me.node = i*2; movePlanes(); sHop();
   setTimeout(() => { moving = false; sLand(); openCard(i); }, 520);
 }
@@ -552,6 +571,43 @@ function showEvent(ev, after){
   $("evOv").classList.add("show"); $("evOk").focus(); speak(ev.zh); tone(880,0,.15,"triangle",.12); tone(1175,.12,.2,"triangle",.12);
 }
 $("evOk").addEventListener("click", () => { $("evOv").classList.remove("show"); const f = evAfter; evAfter = null; f && f(); });
+/* memory challenge: retrieval practice of visited countries */
+let MQ = null;
+function memChallenge(){
+  const ids = [...visited], ci = ids[Math.floor(Math.random()*ids.length)], c = C[ci];
+  const pool = [...c.land.map(x => ({x,k:"land"})), ...c.food.map(x => ({x,k:"food"}))];
+  const pick = pool[Math.floor(Math.random()*pool.length)];
+  const opts = [c, ...C.filter(o => o.id!==c.id).sort(() => Math.random()-.5).slice(0,2)].sort(() => Math.random()-.5);
+  MQ = {c, ci, done:false};
+  $("memArt").innerHTML = pick.x[4] ? `<svg viewBox="0 0 200 130" style="width:min(260px,70vw);border-radius:18px" aria-hidden="true">${ART[pick.x[4]]()}</svg>` : "";
+  $("memQ").textContent = pick.k==="land" ? `${pick.x[0]}在哪个国家？` : `${pick.x[0]}是哪个国家的美食？`;
+  $("memPy").textContent = P.py ? (pick.k==="land" ? `${pick.x[1]} zài nǎge guójiā?` : `${pick.x[1]} shì nǎge guójiā de měishí?`) : "";
+  $("memVi").textContent = P.vi ? (pick.k==="land" ? `${pick.x[2]} ở nước nào?` : `${pick.x[2]} là món ăn của nước nào?`) : "";
+  $("memOpts").innerHTML = opts.map(o => `<button class="opt" data-id="${o.id}">${esc(o.zh)}${P.py?`<small>${esc(o.py)}</small>`:""}</button>`).join("");
+  $("memRes").textContent = ""; $("memOk").hidden = true;
+  $("memOv").classList.add("show"); speak($("memQ").textContent); tone(660,0,.15,"triangle",.1); tone(990,.12,.2,"triangle",.1);
+}
+$("memOpts").addEventListener("click", e => {
+  const o = e.target.closest(".opt"); if(!o || !MQ || MQ.done) return;
+  MQ.done = true; const me = T(), c = MQ.c;
+  $("memOpts").querySelectorAll(".opt").forEach(b => { if(b.dataset.id===c.id) b.classList.add("ok"); });
+  if(o.dataset.id === c.id){
+    sOk(); petals();
+    if(!me.stamps.has(c.id)){ me.stamps.add(c.id); MQ.after = "stamp"; $("memRes").textContent = `记得真好！Nhớ giỏi quá – nhận luôn dấu ${c.zh}!`; }
+    else { MQ.after = "fly"; $("memRes").textContent = "记得真好！Nhớ giỏi quá – được bay thêm tới nước tiếp theo!"; }
+    $("memRes").style.color = "#3f6b56"; drawPass(); drawMap();
+  } else {
+    o.classList.add("no"); sNo(); MQ.after = "none";
+    $("memRes").textContent = `Đáp án là ${c.zh} (${c.vi}). Lần sau nhớ nhé!`; $("memRes").style.color = "#b5596a";
+  }
+  $("memOk").hidden = false; $("memOk").focus(); speak(c.zh);
+});
+$("memOk").addEventListener("click", () => {
+  $("memOv").classList.remove("show"); const me = T(), a = MQ && MQ.after; MQ = null;
+  if(me.stamps.size === N){ showCert(); return; }
+  if(a === "fly"){ me.node = (me.node+1)%NN; movePlanes(); sHop(); setTimeout(() => { sLand(); openCard(me.node/2); }, 520); return; }
+  nextTurn();
+});
 /* certificate */
 function showCert(final){
   const max = Math.max(...teams.map(t => t.stamps.size));
@@ -561,13 +617,15 @@ function showCert(final){
   $("certTxt").textContent = `đã thu thập ${max}/${N} dấu hộ chiếu trong hành trình vòng quanh thế giới`;
   $("certDate").textContent = `Ngày ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
   $("certStamps").innerHTML = C.map(c => `<span style="--c:${c.col}" class="${win[0].stamps.has(c.id)?"on":""}">${c.zh}</span>`).join("");
+  $("certRev").innerHTML = C.map(c => `<div style="--c:${c.col}"><b>${c.zh}</b> · ${c.land[0][0]} · ${c.food[0][0]}</div>`).join("");
   $("certRank").innerHTML = teams.length > 1 ? [...teams].sort((a,b) => b.stamps.size - a.stamps.size).map((t,i) => `<li><b>${i+1}.</b> <span style="color:${t.col}">${esc(t.name)}</span> – ${t.stamps.size} dấu</li>`).join("") : "";
   $("certOv").classList.add("show"); sOk(); petals(); speak("恭喜你们！环游世界小达人！");
 }
 
 /* ================= CARD ================= */
-let cur = null, tab = "land";
+let cur = null, tab = "land"; const visited = new Set();
 function openCard(i){
+  visited.add(i);
   cur = C[i]; tab = cur.id==="vn" ? "land" : "all";
   $("cHead").style.background = cur.soft;
   $("cName").textContent = cur.zh; $("cName").style.color = cur.col;
@@ -600,7 +658,19 @@ function drawBody0(){
   const allHtml = `<div class="items">${[["land","景点","Cảnh đẹp"],["food","美食","Món ăn"],["cult","文化","Văn hóa"]].map(([k,z,v]) => `<div><span class="lab"><span>${z}</span>${v}</span>${k==="cult" ? cultHtml(cur.cult[0]) : itemHtml(cur[k][0])}</div>`).join("")}</div>`;
   $("cBody").innerHTML = `<div class="tabs" role="tablist">${(isVN ? TABS : [["all","全部","Tìm hiểu"]]).concat(MINI[cur.id] ? [["mini","小游戏",MINI[cur.id].name]] : []).map(([k,z,v]) => `<button class="tab" role="tab" aria-selected="${k===tab}" data-tab="${k}"><span>${z}</span>${v}${cur[k] && cur[k].length>1?` (${cur[k].length})`:""}</button>`).join("")}<button class="tab" data-tab="quiz" style="margin-left:auto;background:${T().stamps.has(cur.id)?"#e3f2e8":"#ffe2a8"}">${T().stamps.has(cur.id)?"Đã có dấu ✓":"Nhận dấu hộ chiếu →"}</button></div>
   ${tab==="quiz" ? quizHtml() : tab==="mini" ? miniHtml() : tab==="all" ? allHtml : `<div class="items">${list.map(it => tab==="cult" ? cultHtml(it) : itemHtml(it)).join("")}</div>`}
-  <div class="cf"><span style="color:var(--soft);font-weight:700">${cur.id==="vn"?"Việt Nam – quê hương của chúng mình":""}</span><button class="b main" id="cDone">Tiếp tục hành trình →</button></div>`;
+  <div class="cf">${footHtml()}</div>`;
+  $("cBody").insertAdjacentHTML("afterbegin", stepsHtml());
+}
+function stepsHtml(){
+  const got = T().stamps.has(cur.id), learn = tab!=="quiz"&&tab!=="mini";
+  return `<div class="steps"><span class="${learn?"on":"ok"}">① Tìm hiểu</span>${MINI[cur.id]?`<span class="${tab==="mini"?"on":(tab==="quiz"||got)?"ok":""}">② Mini game</span>`:""}<span class="${got?"ok":tab==="quiz"?"on":""}">③ Lấy dấu ${got?"✓":""}</span></div>`;
+}
+function footHtml(){
+  const got = T().stamps.has(cur.id);
+  if(got) return `<span style="color:#3f6b56;font-weight:800">Đã có dấu ${esc(cur.zh)} ✓</span><button class="b main" id="cDone">Tiếp tục hành trình →</button>`;
+  if(tab==="quiz") return `<button class="skip" id="cDone">Bỏ qua, không lấy dấu</button><span></span>`;
+  const nextTab = (tab!=="mini" && MINI[cur.id]) ? "mini" : "quiz";
+  return `<button class="skip" id="cDone">Bỏ qua</button><button class="b main" data-tab="${nextTab}">${nextTab==="mini"?"Tiếp: chơi mini game →":"Tiếp: trả lời lấy dấu →"}</button>`;
 }
 /* quiz: which country is this landmark / food in? */
 let Q = null;
@@ -632,6 +702,7 @@ $("card").addEventListener("click", e => {
       Q.done = true; o.classList.add("ok"); sOk(); petals();
       $("qres").textContent = "答对了！Đúng rồi, đóng dấu hộ chiếu!"; $("qres").style.color = "#3f6b56";
       T().stamps.add(cur.id); drawPass(); drawMap();
+      const cf = document.querySelector(".cf"); if(cf) cf.innerHTML = footHtml(); const st = document.querySelector(".steps"); if(st) st.outerHTML = stepsHtml();
       if(T().stamps.size === N) setTimeout(() => { closeCard(true); showCert(); }, 1400);
     } else { o.classList.add("no"); sNo(); $("qres").textContent = "再想想！Thử lại nhé."; $("qres").style.color = "#b5596a"; }
     return;
